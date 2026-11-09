@@ -1,13 +1,25 @@
-# 🚀`zero-one-xxx` 
+# 🚀`zero-one-tms` 
 
-xxx相关概念参考：
+TMS相关概念参考：
 
-- 
-- 
+- https://www.ibm.com/cn-zh/think/topics/transportation-management-systems
+- https://www.sap.cn/resources/what-is-a-transportation-management-system-tms
+- https://cloud.kepuchina.cn/newSearch/imgText?id=6972651496824860672
+- https://m.qt-asia.com/article/1606.html?id=36
+- https://cloud.tencent.com.cn/developer/article/2701706
+- https://www.freightwaves.com/news/augment-brings-institutional-knowledge-into-the-flow-of-freight
 
 ## 📖 项目简介
 
+**零壹TMS** 是面向物流运输行业的专业TMS管理系统，项目功能齐全，覆盖货主、司机、车辆、挂车、运单、费用、财务、报表、审批、油卡、固定资产等核心业务，同时支持**管理后台**与**移动端**协同，能够较好满足物流企业日常运营、调度管理和数据分析需求。
 
+### 项目亮点
+
+1. **业务覆盖全面**：从货主、车辆、司机等基础档案，到订单调度、运单执行、在途费用、财务应收应付，再到统计报表与固定资产管理，形成完整物流业务闭环。
+2. **双端协同**：管理后台与移动端数据打通，调度、司机、审批等角色可在移动端高效协同作业。
+3. **数据驱动决策**：多维度的统计报表体系（客户、销售、客服、运营、车辆、资金流水等），结合AI智能解读与趋势预测，支撑企业精细化运营与毛利分析。
+4. **资产与耗材全周期管理**：固定资产从采购、领用、调拨到报废、折旧全流程覆盖，低值易耗品出入库与盘点清晰可控，并借助AI实现闲置识别、消耗预测与智能补货。
+5. **AI能力深度融合**：围绕智能调度、智能审核、智能预测与智能问答等场景，将AI能力嵌入运输业务、在途费用、财务、资产、报表等核心环节，实现降本增效与智能决策。
 
 ## 🏗️ 系统架构图
 
@@ -16,7 +28,7 @@ xxx相关概念参考：
 ![architecture](./documents/00、preview-pic/architecture.jpg)
 
 ## 📁 项目结构说明
-> `zero-one-xxx`  
+> `zero-one-tms`  
 >
 > > `.gitignore` -- 忽略提交配置
 > >
@@ -24,11 +36,13 @@ xxx相关概念参考：
 > >
 > > `documents` -- 环境搭建、编码规范、项目需求等等文档资源
 > >
-> > `xxx-java` -- `Java`项目主体
+> > `tms-java` -- `Java`项目主体
 > >
-> > `xxx-cpp` -- `C++`项目主体
+> > `tms-cpp` -- `C++`项目主体
 > >
-> > `xxx-frontend` -- 前端项目主体
+> > `tms-frontend` -- 管理端前端项目主体
+> >
+> > `tms-frontmobile` -- 移动端前端项目主体
 
 ## 🛠️ 软件架构
 
@@ -103,6 +117,12 @@ xxx相关概念参考：
 | `pinyin-pro`         | 汉字转拼音库   | latest | https://pinyin-pro.cn/                                       |
 | `FcDesigner`         | 表单设计器     | latest | https://view.form-create.com/                                |
 | `bpmn-js`            | 流程图编辑框架 | latest | https://bpmn.io/toolkit/bpmn-js/<br>https://github.com/bpmn-io/bpmn-js-examples |
+
+#### 📱 移动端技术栈
+
+| 技术                                                   | 说明                                                         | 版本                                                         | 备注                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------- |
+| [`wot-starter`](https://github.com/wot-ui/wot-starter) | 基于[`vitesse-uni-app`](https://github.com/uni-helper/vitesse-uni-app)的深度整合 [`wot-ui`](https://github.com/Moonofweisheng/wot-design-uni) 组件库，现代化的 [`uni-app`](https://www.dcloud.io/) 快速起手项目 | [`v2.0.0`](https://github.com/wot-ui/wot-starter/releases/tree/v2.0.0) | https://starter.wot-ui.cn/<br>https://uni-helper.cn/ |
 
 ### 💻 `CPP`技术栈
 
@@ -183,7 +203,7 @@ xxx相关概念参考：
 
 ## 🙏 特别鸣谢
 
-`zero-one-xxx`的诞生离不开开源软件和社区的支持，感谢以下开源项目及项目维护者：
+`zero-one-tms`的诞生离不开开源软件和社区的支持，感谢以下开源项目及项目维护者：
 
 - `spring`：https://github.com/spring-projects
 - `alibaba`：https://github.com/alibaba
