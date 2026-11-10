@@ -1,0 +1,21 @@
+services:
+  arch-skeleton:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    pull_policy: build
+    # 调整成你的镜像名称
+    image: arch-skeleton:latest
+    # 调整成你的容器名称
+    container_name: arch-skeleton
+    # 开启自动重启
+    restart: always
+    # 环境变量（覆盖默认值）
+    environment:
+      - NA=${NACOS_ADDR:-127.0.0.1:8848}
+      - NU=nacos
+      - NP=${NACOS_PASSWORD:-}
+      - NS=tms-dev
+    # 端口映射
+    ports:
+      - "8090:8090"
