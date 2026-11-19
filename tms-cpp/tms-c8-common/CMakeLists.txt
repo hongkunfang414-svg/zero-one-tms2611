@@ -218,3 +218,8 @@ if(WIN32)
 	# 复制项目配置到可执行文件目录
 	install (DIRECTORY "conf" DESTINATION ${appName})
 endif()
+
+file(GLOB_RECURSE IDE_HEADERS *.hpp *.h)
+target_sources(${appName} PRIVATE ${IDE_HEADERS})
+set_source_files_properties(${IDE_HEADERS} PROPERTIES HEADER_FILE_ONLY ON)
+add_compile_definitions(_RELEASE_DOC_)
