@@ -1,1 +1,68 @@
 test: 测试占位
+
+waybill:
+  tag: 运单与数据选择
+  query-car-cost-category:
+    summary: 获取在途费用类目列表（条件）
+  query:
+    summary: 获取运单列表（条件+分页）
+  query-cost:
+    summary: 获取运单费用
+  modify-cost:
+    summary: 修改运单费用
+  field:
+    keywords: 关键字
+    categoryId: 费用类目ID
+    categoryName: 费用类目名称
+    costType: 费用类型
+    payMode: 支付方式
+    sort: 排序
+    waybillId: 运单ID
+    waybillNumber: 运单号
+    waybillStatus: 运单状态
+    auditStatus: 审核状态
+    orderId: 订单ID
+    orderType: 订单类型
+    shipperId: 货主ID
+    shipperName: 货主名称
+    enterpriseId: 企业ID
+    driverId: 司机ID
+    driverName: 司机名称
+    driverTelephone: 司机手机号
+    vehicleId: 车辆ID
+    vehicleNumber: 车牌号
+    fleetId: 车队ID
+    fleetName: 车队名称
+    receiveAmount: 应收总金额
+    payableAmount: 应付总金额
+    salaryAmount: 司机工资
+    carCostAmount: 在途费用
+    paidAmount: 已支付金额
+    profitAmount: 利润金额
+    payStatus: 付款状态
+    settleType: 结算类型
+    settleMode: 结算方式
+    routeName: 路线名称
+    distance: 运输距离
+    loadTime: 装货时间
+    unloadTime: 卸货时间
+    completeTime: 完成时间
+    createUserName: 创建人名称
+    createTime: 创建时间
+    updateTime: 更新时间
+    startTime: 开始时间
+    endTime: 结束时间
+    waybillCostId: 运单费用ID
+    waybillReceiveCostId: 运单应收费用ID
+    costItemId: 费用项ID
+    costItemType: 费用项类型
+    costItemCategory: 费用项分类
+    costItemName: 费用项名称
+    costAmount: 费用金额
+    paidCostAmount: 已支付费用金额
+    remark: 备注
+    costList: 应付费用列表
+    receiveCostList: 应收费用列表
+    costItemList: 应付费用修改项列表
+    receiveCostItemList: 应收费用修改项列表
+    message: 处理结果说明
