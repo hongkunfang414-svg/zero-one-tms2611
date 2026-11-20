@@ -1,1 +1,42 @@
 test: 测试占位
+# Oil card module
+oilcard:
+  tag: 油卡管理
+  query-all:
+    summary: 获取司机油卡名称列表（条件）
+  field:
+    driver-id: 司机ID
+    enterprise-id: 企业ID
+    oil-card-id: 油卡ID
+    oil-card-no: 油卡号
+# Driver bank card module
+driverbank:
+  tag: 司机银行卡
+  query-all:
+    summary: 获取司机银行卡名称列表（条件）
+  field:
+    driver-id: 司机ID
+    bank-id: 银行卡ID
+    bank-name: 银行名称
+  mock:
+    bank-name-1: 中国银行
+    bank-name-2: 中国工商银行
+# Employee module
+employee:
+  tag: 人员管理
+  query-all:
+    summary: 获取人员名称列表（条件）
+  field:
+    actual-name: 人员姓名
+    department-id: 部门ID
+    employee-id: 人员ID
+  mock:
+    actual-name-1: 张伟
+    actual-name-2: 李娜
+# File module
+file:
+  tag: 文件服务
+  query-by-key:
+    summary: 获取文件URL
+  field:
+    file-key: 文件KEY

@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -19,6 +19,10 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "controller/oilcard/OilCardController.h"
+#include "controller/driverbank/DriverBankController.h"
+#include "controller/employee/EmployeeController.h"
+#include "controller/file/FileController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +44,12 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	// #TIP: Add system extension route definitions below
-	
+	// Bind oil card name list endpoint
+	ROUTER_SIMPLE_BIND(OilCardController);
+	// Bind driver bank card name list endpoint
+	ROUTER_SIMPLE_BIND(DriverBankController);
+	// Bind employee name list endpoint
+	ROUTER_SIMPLE_BIND(EmployeeController);
+	// Bind file URL query endpoint
+	ROUTER_SIMPLE_BIND(FileController);
 }
