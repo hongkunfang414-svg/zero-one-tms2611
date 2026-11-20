@@ -1,1 +1,73 @@
 test: 测试占位
+
+order:
+  tag: 订单管理
+  mock-description: 联调示例接口，返回模拟数据。
+  query-one:
+    summary: 获取订单详情
+  add-order:
+    summary: 新增订单
+  modify-order:
+    summary: 修改订单
+  assign-driver:
+    summary: 分配司机
+  example:
+    status-name: 待运输
+  field:
+    orderId: 订单 ID
+    orderNo: 订单编号
+    orderGoodsId: 已有货物明细 ID，修改时用于标识原明细，新增时省略
+    goodsName: 货物名称
+    goodsType: 货物类型编码
+    goodsUnit: 货物计量单位编码
+    goodsQuantity: 货物数量
+    goodsRemark: 货物备注
+    pathType: 地点类型（10 提箱、20 装货、30 卸货、40 还箱）
+    province: 省级行政区划编码
+    provinceName: 省份名称
+    city: 市级行政区划编码
+    cityName: 城市名称
+    district: 区县行政区划编码
+    districtName: 区县名称
+    address: 详细地址
+    contactName: 地点联系人
+    contactPhone: 地点联系电话
+    shipperId: 货主 ID
+    shipperName: 货主名称
+    scheduleId: 调度员 ID
+    scheduleName: 调度员姓名
+    businessTypeCode: 运输类型编码
+    containerBusinessTypeId: 集装箱业务类型 ID
+    cabinetId: 柜型 ID
+    areaId: 所属区域编码
+    distance: 运输距离（千米）
+    loadTime: 装货时间（yyyy-MM-dd HH:mm:ss）
+    unloadTime: 卸货时间（yyyy-MM-dd HH:mm:ss）
+    latestPackingTime: 最迟装货时间（yyyy-MM-dd HH:mm:ss）
+    shipperContact: 客户联系人
+    shipperOrderNumber: 客户订单号
+    taxPoint: 税点（百分比）
+    singleTripReceiveAmount: 单趟应收金额（元）
+    singleTripFreightAmount: 单趟应付金额（元）
+    remark: 订单备注
+    goods: 货物明细列表
+    paths: 运输地点列表，包含装货地和卸货地
+    previousUpdateTime: 读取详情时获得的更新时间（yyyy-MM-dd HH:mm:ss）
+    updateTime: 订单更新时间（yyyy-MM-dd HH:mm:ss）
+    orderCostId: 订单费用明细 ID
+    costItemId: 费用项 ID
+    costItemType: 费用项类型编码
+    costCategory: 费用分类编码
+    costItemName: 费用项名称
+    costAmount: 费用金额（元）
+    costs: 费用明细列表
+    waybillId: 运单 ID
+    waybillNumber: 运单号
+    driverId: 司机 ID
+    driverName: 司机姓名
+    vehicleId: 车辆 ID
+    vehicleNumber: 车牌号
+    assignments: 已分配的司机、车辆及运单列表
+    status: 订单状态编码
+    statusName: 订单状态名称
+    scheduleFlag: 订单分配状态（0 未分配、1 已分配）

@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "Router.h"
+#include "order/OrderController.h"
 #include "ApiHelper.h"
 
 // If the macro for disabling Swagger documentation is defined
@@ -39,6 +40,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+	ROUTER_SIMPLE_BIND(OrderController);
 	// #TIP: Add system extension route definitions below
 	
 }
