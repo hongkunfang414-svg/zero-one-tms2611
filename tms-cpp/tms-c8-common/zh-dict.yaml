@@ -1,1 +1,24 @@
 test: 测试占位
+c8select:
+  pageIndex: 当前页码，默认1，范围1至1000000000
+  pageSize: 每页条数，默认10，范围1至100
+  tag: 数据选择
+  mock: 接口定义阶段：内存模拟数据，未访问数据库
+  trailer:
+    summary: 获取挂车名称列表（条件＋分页）
+  fleet:
+    summary: 获取车队名称列表（条件＋分页）
+  field:
+    bracketId: 挂车ID
+    bracketNo: 挂车号
+    fleetId: 车队ID
+    fleetName: 车队名称
+  mockData:
+    trailerNo: 沪A1001挂
+    trailerNo1: 沪A1001挂
+    trailerNo2: 沪B1002挂
+    trailerNo3: 苏A1003挂
+    fleetName: 华东运输车队
+    fleetName1: 华东运输车队
+    fleetName2: 华南运输车队
+    fleetName3: 北方物流车队
