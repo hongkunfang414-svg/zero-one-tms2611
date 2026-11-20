@@ -34,14 +34,6 @@ class CarCostCategoryQuery : public oatpp::DTO
     API_DTO_FIELD_DEFAULT(String, keywords, ZH_WORDS_GETTER("waybill.field.keywords"));
     API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("waybill.field.costType"));
     API_DTO_FIELD_DEFAULT(Int32, payMode, ZH_WORDS_GETTER("waybill.field.payMode"));
-
-public:
-    CarCostCategoryQuery()
-    {
-        keywords = "fuel";
-        costType = 10;
-        payMode = 1;
-    }
 };
 
 #include OATPP_CODEGEN_END(DTO)

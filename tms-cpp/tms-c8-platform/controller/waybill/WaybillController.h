@@ -36,52 +36,166 @@ class WaybillController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(WaybillController);
 
 public:
-    API_DEF_ENDPOINT_INFO_QUERY(
+    API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.query-car-cost-category.summary"),
         queryCarCostCategories,
-        CarCostCategoryQuery,
         CarCostCategoryListJsonVO::Wrapper,
-        API_TAG);
-    API_HANDLER_ENDPOINT_QUERY(
+        API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "keywords",
+            ZH_WORDS_GETTER("waybill.field.keywords"),
+            "fuel",
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "costType",
+            ZH_WORDS_GETTER("waybill.field.costType"),
+            10,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "payMode",
+            ZH_WORDS_GETTER("waybill.field.payMode"),
+            1,
+            false);
+    );
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
         "/car/cost/category/query",
         queryCarCostCategories,
         CarCostCategoryQuery,
         execQueryCarCostCategories(query));
 
-    API_DEF_ENDPOINT_INFO_QUERY(
+    API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.query.summary"),
         queryWaybills,
-        WaybillQuery,
         WaybillPageJsonVO::Wrapper,
-        API_TAG);
-    API_HANDLER_ENDPOINT_QUERY(
+        API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(
+            UInt64,
+            "pageIndex",
+            API_PAGE_INDEX_DESC,
+            1,
+            true);
+        API_DEF_ADD_QUERY_PARAMS(
+            UInt64,
+            "pageSize",
+            API_PAGE_SIZE_DESC,
+            10,
+            true);
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "keywords",
+            ZH_WORDS_GETTER("waybill.field.keywords"),
+            "YD202611190001",
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "waybillNumber",
+            ZH_WORDS_GETTER("waybill.field.waybillNumber"),
+            "YD202611190001",
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "orderId",
+            ZH_WORDS_GETTER("waybill.field.orderId"),
+            20001,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "shipperId",
+            ZH_WORDS_GETTER("waybill.field.shipperId"),
+            30001,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "driverId",
+            ZH_WORDS_GETTER("waybill.field.driverId"),
+            40001,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "vehicleId",
+            ZH_WORDS_GETTER("waybill.field.vehicleId"),
+            50001,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "fleetId",
+            ZH_WORDS_GETTER("waybill.field.fleetId"),
+            60001,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "waybillStatus",
+            ZH_WORDS_GETTER("waybill.field.waybillStatus"),
+            20,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "auditStatus",
+            ZH_WORDS_GETTER("waybill.field.auditStatus"),
+            1,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "payStatus",
+            ZH_WORDS_GETTER("waybill.field.payStatus"),
+            0,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "settleType",
+            ZH_WORDS_GETTER("waybill.field.settleType"),
+            10,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            Int32,
+            "settleMode",
+            ZH_WORDS_GETTER("waybill.field.settleMode"),
+            10,
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "startTime",
+            ZH_WORDS_GETTER("waybill.field.startTime"),
+            "2026-11-01",
+            false);
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "endTime",
+            ZH_WORDS_GETTER("waybill.field.endTime"),
+            "2026-11-19",
+            false);
+    );
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
         "/waybill/query",
         queryWaybills,
         WaybillQuery,
         execQueryWaybills(query));
 
-    API_DEF_ENDPOINT_INFO(
+    API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.query-cost.summary"),
         queryWaybillCosts,
         WaybillCostSummaryJsonVO::Wrapper,
         API_TAG,
         info->pathParams["waybillId"].addExample("default", oatpp::Int64(10001));
     );
-    API_HANDLER_ENDPOINT(
+    API_HANDLER_ENDPOINT_AUTH(
         API_M_GET,
         "/waybill/cost/{waybillId}",
         queryWaybillCosts,
         PATH(Int64, waybillId),
         execQueryWaybillCosts(waybillId));
 
-    API_DEF_ENDPOINT_INFO(
+    API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.modify-cost.summary"),
         modifyWaybillCosts,
         WaybillCostResultJsonVO::Wrapper,
         API_TAG);
-    API_HANDLER_ENDPOINT(
+    API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
         "/waybill/cost/modify",
         modifyWaybillCosts,

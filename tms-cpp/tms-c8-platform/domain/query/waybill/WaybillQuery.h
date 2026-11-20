@@ -52,20 +52,6 @@ public:
     {
         pageIndex = 1;
         pageSize = 10;
-        keywords = "YD202611190001";
-        waybillNumber = "YD202611190001";
-        orderId = 20001;
-        shipperId = 30001;
-        driverId = 40001;
-        vehicleId = 50001;
-        fleetId = 60001;
-        waybillStatus = 20;
-        auditStatus = 1;
-        payStatus = 0;
-        settleType = 10;
-        settleMode = 10;
-        startTime = "2026-11-01";
-        endTime = "2026-11-19";
     }
 };
 
