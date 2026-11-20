@@ -17,6 +17,7 @@
  limitations under the License.
 */
 #include "stdafx.h"
+#include "order_lookup/OrderLookupController.h"
 #include "Router.h"
 #include "ApiHelper.h"
 
@@ -41,4 +42,5 @@ void Router::initRouter()
 {
 	// #TIP: Add system extension route definitions below
 	
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 }
