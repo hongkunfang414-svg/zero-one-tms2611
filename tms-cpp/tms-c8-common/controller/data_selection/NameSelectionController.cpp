@@ -35,7 +35,7 @@ typename VO::Wrapper mockPage(std::vector<Row> rows, v_uint64 pageIndex, v_uint6
     for (auto i = start; i < rows.size() && i - start < pageSize; ++i) page->rows->push_back(rows[i]);
     auto result = VO::createShared();
     result->success(page);
-    result->message = ZH_WORDS_GETTER("c8select.mock");
+    result->message = ZH_WORDS_GETTER("data-selection.mock");
     return result;
 }
 }
@@ -51,19 +51,19 @@ TrailerNamePageJsonVO::Wrapper NameSelectionController::execTrailerNames(const T
     {
         auto row = TrailerNameDTO::createShared();
         row->bracketId = "1001";
-        row->bracketNo = ZH_WORDS_GETTER("c8select.mockData.trailerNo1");
+        row->bracketNo = ZH_WORDS_GETTER("data-selection.mockData.trailerNo1");
         if (row->bracketNo->find(keyword) != std::string::npos) rows.push_back(row);
     }
     {
         auto row = TrailerNameDTO::createShared();
         row->bracketId = "1002";
-        row->bracketNo = ZH_WORDS_GETTER("c8select.mockData.trailerNo2");
+        row->bracketNo = ZH_WORDS_GETTER("data-selection.mockData.trailerNo2");
         if (row->bracketNo->find(keyword) != std::string::npos) rows.push_back(row);
     }
     {
         auto row = TrailerNameDTO::createShared();
         row->bracketId = "1003";
-        row->bracketNo = ZH_WORDS_GETTER("c8select.mockData.trailerNo3");
+        row->bracketNo = ZH_WORDS_GETTER("data-selection.mockData.trailerNo3");
         if (row->bracketNo->find(keyword) != std::string::npos) rows.push_back(row);
     }
     return mockPage<TrailerNameDTO::Wrapper, TrailerNamePageDTO, TrailerNamePageJsonVO>(
@@ -81,19 +81,19 @@ FleetNamePageJsonVO::Wrapper NameSelectionController::execFleetNames(const Fleet
     {
         auto row = FleetNameDTO::createShared();
         row->fleetId = "2001";
-        row->fleetName = ZH_WORDS_GETTER("c8select.mockData.fleetName1");
+        row->fleetName = ZH_WORDS_GETTER("data-selection.mockData.fleetName1");
         if (row->fleetName->find(keyword) != std::string::npos) rows.push_back(row);
     }
     {
         auto row = FleetNameDTO::createShared();
         row->fleetId = "2002";
-        row->fleetName = ZH_WORDS_GETTER("c8select.mockData.fleetName2");
+        row->fleetName = ZH_WORDS_GETTER("data-selection.mockData.fleetName2");
         if (row->fleetName->find(keyword) != std::string::npos) rows.push_back(row);
     }
     {
         auto row = FleetNameDTO::createShared();
         row->fleetId = "2003";
-        row->fleetName = ZH_WORDS_GETTER("c8select.mockData.fleetName3");
+        row->fleetName = ZH_WORDS_GETTER("data-selection.mockData.fleetName3");
         if (row->fleetName->find(keyword) != std::string::npos) rows.push_back(row);
     }
     return mockPage<FleetNameDTO::Wrapper, FleetNamePageDTO, FleetNamePageJsonVO>(

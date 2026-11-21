@@ -8,7 +8,7 @@ class FleetNameQuery : public PageQuery {
     DTO_INIT(FleetNameQuery, PageQuery);
     DTO_FIELD(String, fleetName) = "";
     DTO_FIELD_INFO(fleetName) {
-        info->description = ZH_WORDS_GETTER("c8select.field.fleetName");
+        info->description = ZH_WORDS_GETTER("data-selection.field.fleetName");
         info->required = false;
     }
 };

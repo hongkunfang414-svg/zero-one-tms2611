@@ -29,13 +29,13 @@ using namespace oatpp;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("c8select.tag")
+#define API_TAG ZH_WORDS_GETTER("data-selection.tag")
 
 class NameSelectionController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(NameSelectionController);
 public:
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("c8select.trailer.summary"),
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.trailer.summary"),
         queryTrailerNames, TrailerNamePageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(TrailerNameQuery);
         info->queryParams["pageIndex"].required = false;
@@ -53,12 +53,12 @@ public:
     );
 
     // Expand the sample query-info macro to retain the contract examples.
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("c8select.fleet.summary"),
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.fleet.summary"),
         queryFleetNames, FleetNamePageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(FleetNameQuery);
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->description = ZH_WORDS_GETTER("c8select.description");
+        info->description = ZH_WORDS_GETTER("data-selection.fleet.description");
         info->responses[Status::CODE_200].addExample("mock", FleetNamePageJsonVO::createShared());
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");

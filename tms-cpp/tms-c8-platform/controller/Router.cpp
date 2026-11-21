@@ -17,6 +17,7 @@
  limitations under the License.
 */
 #include "stdafx.h"
+#include "order_lookup/OrderLookupController.h"
 #include "Router.h"
 #include "ApiHelper.h"
 #include "waybill/WaybillController.h"
@@ -45,4 +46,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
 	
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 }

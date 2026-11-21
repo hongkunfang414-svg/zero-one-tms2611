@@ -7,7 +7,7 @@ class TrailerNameQuery : public PageQuery {
     DTO_INIT(TrailerNameQuery, PageQuery);
     DTO_FIELD(String, bracketNo) = "";
     DTO_FIELD_INFO(bracketNo) {
-        info->description = ZH_WORDS_GETTER("c8select.field.bracketNo");
+        info->description = ZH_WORDS_GETTER("data-selection.field.bracketNo");
         info->required = false;
     }
 };

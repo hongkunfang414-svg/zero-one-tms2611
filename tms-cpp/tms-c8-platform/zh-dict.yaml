@@ -1,7 +1,7 @@
-test: 测试占位
-
+#运单与数据选择模块
 waybill:
   tag: 运单与数据选择
+  # ---WaybillController 接口
   query-car-cost-category:
     summary: 获取在途费用类目列表（条件）
   query:
@@ -10,6 +10,7 @@ waybill:
     summary: 获取运单费用
   modify-cost:
     summary: 修改运单费用
+  # ---WaybillQuery / WaybillCostQuery 查询条件
   field:
     keywords: 关键字
     categoryId: 费用类目ID
@@ -17,6 +18,7 @@ waybill:
     costType: 费用类型
     payMode: 支付方式
     sort: 排序
+    # ---WaybillVO 运单信息
     waybillId: 运单ID
     waybillNumber: 运单号
     waybillStatus: 运单状态
@@ -52,6 +54,7 @@ waybill:
     updateTime: 更新时间
     startTime: 开始时间
     endTime: 结束时间
+    # ---WaybillCostVO 运单费用
     waybillCostId: 运单费用ID
     waybillReceiveCostId: 运单应收费用ID
     costItemId: 费用项ID
@@ -66,20 +69,21 @@ waybill:
     costItemList: 应付费用修改项列表
     receiveCostItemList: 应收费用修改项列表
     message: 处理结果说明
-test: 测试占位
-c8approval:
-  pageIndex: 当前页码，默认1，范围1至1000000000
-  pageSize: 每页条数，默认10，范围1至100
+
+#流程审批模块
+flow-approval:
   tag: 流程审批
   mock: 接口定义阶段：内存模拟数据，未访问数据库
+  # ---FlowApprovalController 接口
   pending:
     summary: 获取待审批列表（条件＋分页）
     description: 当前员工、当前企业下审核中（auditStatus=2）的事项；本阶段返回固定内存数据。默认第1页、每页10条；日期为闭区间，空日期不限。
   audit:
     summary: 审核（通过或驳回）
     description: 本阶段仅校验并回显，不改库、不推进流程；instanceId与auditStatus必填，3通过、4驳回，驳回备注必填。
-    exampleRemark: 同意本节点申请
     mock: 接口定义阶段：仅回显审核请求，未持久化
+    exampleRemark: 同意本节点申请
+  # ---PendingApprovalQuery / PendingApprovalDTO / ApprovalAuditDTO 字段
   field:
     searchWord: 关键字，默认不限，最多200字符
     flowType: 流程类型，默认0不限；1运单、2油卡充值、3应付款、4应收款
@@ -124,6 +128,7 @@ c8approval:
     extendFieldName9: 扩展标签9
     extendField10: 扩展值10
     extendFieldName10: 扩展标签10
+  # ---文档模式模拟数据
   mockData:
     initiatorName: 张三
     currentTaskName: 财务初审
@@ -131,3 +136,52 @@ c8approval:
     oilCardRemark: 运单油卡充值申请
     waybillRemark: 运单审批申请
     payableRemark: 应付款审批申请
+
+#订单查询模块
+order-lookup:
+  tag: 订单查询
+  # ---OrderLookupController 接口
+  business-types:
+    summary: 获取业务类型名称列表
+    description: 为新增或修改订单提供业务类型选项。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+  cabinet-types:
+    summary: 获取柜型名称列表
+    description: 为集装箱运输订单提供可选柜型。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+  goods:
+    summary: 获取货物名称列表（条件与分页）
+    description: 按货物名称模糊匹配，选中货物后可自动填入货物类型。条件变化时从第 1 页查询。文档模式返回模拟数据。
+  list:
+    summary: 获取订单列表（条件与分页）
+    description: 关键词可匹配订单号或货主简称。同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。条件变化时从第 1 页查询。文档模式返回模拟数据。
+  # ---GoodsLookupQuery / OrderListQuery / OrderLookupDTO 字段
+  field:
+    pageIndex: 页码从 1 开始，省略时为 1。
+    pageSize: 每页条数为 1 至 100，省略时为 10。
+    goodsKeyword: 货物名称关键词，按包含关系匹配。空值表示查询全部可见货物。
+    orderKeyword: 订单号或货主简称关键词，按包含关系匹配。空值表示查询全部可见订单。
+    transportTypes: 运输类型编码，对应订单的 business_type_code。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限，示例仅演示传参格式。
+    statuses: 订单状态编码。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限。原型字典示例为 30 运输中、50 已完成、90 已取消。
+    createdDate: 单个创建日期，格式为 yyyy-MM-dd，对应订单创建时间 create_time。空值表示不限。
+    businessTypeId: 业务类型 ID，十进制字符串，用于填写订单的 containerBusinessTypeId。
+    businessTypeName: 业务类型名称，用于显示选项。
+    cabinetId: 柜型 ID，十进制字符串。
+    cabinetName: 柜型名称，用于显示选项。
+    goodsId: 货物 ID，十进制字符串。
+    goodsName: 货物名称，用于回填订单表单。
+    goodsType: 货物类型文本，选中货物后回填订单表单。
+    orderId: 订单 ID，十进制字符串，用于关联订单的后续操作。
+    orderNo: 订单编号，用于订单卡片展示与搜索。
+    shipperShortName: 货主简称。
+    dispatcherName: 调度员姓名。
+    status: 整数订单状态编码，可用于状态筛选。
+    statusName: 订单状态中文名称，用于订单卡片展示。
+    loadTime: 装货时间，格式为 yyyy-MM-dd HH:mm:ss，暂无时间时字段可省略。
+    unloadTime: 卸货时间，格式为 yyyy-MM-dd HH:mm:ss，暂无时间时字段可省略。
+  # ---文档模式模拟数据
+  example:
+    businessTypeName: 文档示例业务类型
+    goodsName: 螺纹钢
+    goodsType: 钢材
+    shipperName: 文档示例货主
+    dispatcherName: 文档示例调度员
+    statusName: 运输中

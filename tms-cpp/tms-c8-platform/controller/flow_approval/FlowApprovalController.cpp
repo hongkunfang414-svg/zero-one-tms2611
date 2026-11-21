@@ -44,9 +44,9 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(cons
         const int types[] = {2, 1, 3};
         const char* codes[] = {"OIL202611200001", "WAY202611200002", "PAY202611200003"};
         const std::string remarks[] = {
-            ZH_WORDS_GETTER("c8approval.mockData.oilCardRemark"),
-            ZH_WORDS_GETTER("c8approval.mockData.waybillRemark"),
-            ZH_WORDS_GETTER("c8approval.mockData.payableRemark")
+            ZH_WORDS_GETTER("flow-approval.mockData.oilCardRemark"),
+            ZH_WORDS_GETTER("flow-approval.mockData.waybillRemark"),
+            ZH_WORDS_GETTER("flow-approval.mockData.payableRemark")
         };
         row->businessCode = codes[i];
         row->remark = remarks[i];
@@ -70,7 +70,7 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(cons
     for (auto i = first; i < rows.size() && i - first < page->pageSize.getValue(10); ++i) page->rows->push_back(rows[i]);
     auto result = PendingApprovalPageJsonVO::createShared();
     result->success(page);
-    result->message = ZH_WORDS_GETTER("c8approval.mock");
+    result->message = ZH_WORDS_GETTER("flow-approval.mock");
     return result;
 }
 
@@ -103,6 +103,6 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(const ApprovalAud
     data->persisted = false;
     auto result = ApprovalAuditJsonVO::createShared();
     result->success(data);
-    result->message = ZH_WORDS_GETTER("c8approval.audit.mock");
+    result->message = ZH_WORDS_GETTER("flow-approval.audit.mock");
     return result;
 }

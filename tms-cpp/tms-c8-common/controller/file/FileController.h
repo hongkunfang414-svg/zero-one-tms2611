@@ -27,7 +27,6 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("file.tags.t1")
 #define API_TAG ZH_WORDS_GETTER("file.tag")
 
 class FileController : public oatpp::web::server::api::ApiController
@@ -35,14 +34,14 @@ class FileController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(FileController);
 public:
 	//定义文件上传接口
-    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.uploadFile.summary"), uploadFile,
+    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload-file.summary"), uploadFile,
         FileUploadDTO::Wrapper, FileUploadJsonVO::Wrapper, API_TAG);
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/uploadFile", uploadFile,
         REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadFile(request));
     // Endpoint info: query file URL by file key
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("file.query-by-key.summary"), queryFileUrl, StringJsonVO::Wrapper,
                                API_TAG,
-                               API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.file-key"),
+                               API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.fileKey"),
                                                         "group1/M00/00/00/test-dict.xlsx", true););
     // Endpoint binding
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/file/query-by-key", queryFileUrl, QUERY(String, fileKey),
@@ -50,7 +49,7 @@ public:
     // 定义文件下载接口
     ENDPOINT_INFO(downloadFile)
     {
-        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("file.downloadFile.summary"));
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("file.download-file.summary"));
         API_DEF_ADD_TAG(API_TAG);
         API_DEF_ADD_AUTH();
         API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.fileKey"), "", true);

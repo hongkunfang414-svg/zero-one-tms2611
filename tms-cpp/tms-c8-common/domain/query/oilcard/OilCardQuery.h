@@ -34,13 +34,13 @@ class OilCardQuery : public oatpp::DTO
 	DTO_FIELD(String, driverId);
 	DTO_FIELD_INFO(driverId) {
 		info->required = true;
-		info->description = ZH_WORDS_GETTER("oilcard.field.driver-id");
+		info->description = ZH_WORDS_GETTER("oil-card.field.driverId");
 	}
 	// Enterprise ID, optional
 	DTO_FIELD(String, enterpriseId);
 	DTO_FIELD_INFO(enterpriseId) {
 		info->required = false;
-		info->description = ZH_WORDS_GETTER("oilcard.field.enterprise-id");
+		info->description = ZH_WORDS_GETTER("oil-card.field.enterpriseId");
 	}
 };
 

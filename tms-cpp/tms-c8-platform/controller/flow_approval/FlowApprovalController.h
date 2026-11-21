@@ -27,19 +27,19 @@ using namespace oatpp;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("c8approval.tag")
+#define API_TAG ZH_WORDS_GETTER("flow-approval.tag")
 
 class FlowApprovalController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(FlowApprovalController);
 public:
     // Expand the sample query-info macro to retain the contract examples.
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("c8approval.pending.summary"),
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("flow-approval.pending.summary"),
         queryPendingApprovals, PendingApprovalPageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(PendingApprovalQuery);
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->description = ZH_WORDS_GETTER("c8approval.pending.description");
+        info->description = ZH_WORDS_GETTER("flow-approval.pending.description");
         info->responses[Status::CODE_200].addExample("mock", PendingApprovalPageJsonVO::createShared());
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
@@ -52,14 +52,14 @@ public:
         execQueryPending(query)
     );
 
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("c8approval.audit.summary"),
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("flow-approval.audit.summary"),
         auditApproval, ApprovalAuditJsonVO::Wrapper, API_TAG,
-        info->description = ZH_WORDS_GETTER("c8approval.audit.description");
+        info->description = ZH_WORDS_GETTER("flow-approval.audit.description");
         info->responses[Status::CODE_200].addExample("mock", ApprovalAuditJsonVO::createShared());
         auto example = ApprovalAuditDTO::createShared();
         example->instanceId = "3001";
         example->auditStatus = 3;
-        example->auditRemark = ZH_WORDS_GETTER("c8approval.audit.exampleRemark");
+        example->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.exampleRemark");
         info->body.addExample("approve", example);
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");

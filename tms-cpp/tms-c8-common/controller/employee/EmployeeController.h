@@ -53,12 +53,12 @@ private:
 		// Mock item 1
 		auto item1 = EmployeeNameVO::createShared();
 		item1->employeeId = 3001;
-		item1->actualName = ZH_WORDS_GETTER("employee.mock.actual-name-1");
+		item1->actualName = ZH_WORDS_GETTER("employee.mock.actualName1");
 		vo->data->push_back(item1);
 		// Mock item 2
 		auto item2 = EmployeeNameVO::createShared();
 		item2->employeeId = 3002;
-		item2->actualName = ZH_WORDS_GETTER("employee.mock.actual-name-2");
+		item2->actualName = ZH_WORDS_GETTER("employee.mock.actualName2");
 		vo->data->push_back(item2);
 		return vo;
 	}

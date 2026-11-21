@@ -34,12 +34,12 @@ class OilCardNameVO : public oatpp::DTO
 	// Oil card ID
 	DTO_FIELD(Int64, oilCardId) = 1001;
 	DTO_FIELD_INFO(oilCardId) {
-		info->description = ZH_WORDS_GETTER("oilcard.field.oil-card-id");
+		info->description = ZH_WORDS_GETTER("oil-card.field.oilCardId");
 	}
 	// Oil card number
 	DTO_FIELD(String, oilCardNo) = "100023450001";
 	DTO_FIELD_INFO(oilCardNo) {
-		info->description = ZH_WORDS_GETTER("oilcard.field.oil-card-no");
+		info->description = ZH_WORDS_GETTER("oil-card.field.oilCardNo");
 	}
 };
 

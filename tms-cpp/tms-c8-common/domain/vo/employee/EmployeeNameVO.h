@@ -34,12 +34,12 @@ class EmployeeNameVO : public oatpp::DTO
 	// Employee ID
 	DTO_FIELD(Int64, employeeId) = 3001;
 	DTO_FIELD_INFO(employeeId) {
-		info->description = ZH_WORDS_GETTER("employee.field.employee-id");
+		info->description = ZH_WORDS_GETTER("employee.field.employeeId");
 	}
 	// Employee actual name
 	DTO_FIELD(String, actualName) = "";
 	DTO_FIELD_INFO(actualName) {
-		info->description = ZH_WORDS_GETTER("employee.field.actual-name");
+		info->description = ZH_WORDS_GETTER("employee.field.actualName");
 	}
 };
 

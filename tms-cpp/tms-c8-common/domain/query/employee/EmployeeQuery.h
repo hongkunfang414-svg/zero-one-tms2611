@@ -34,13 +34,13 @@ class EmployeeQuery : public oatpp::DTO
 	DTO_FIELD(String, actualName);
 	DTO_FIELD_INFO(actualName) {
 		info->required = false;
-		info->description = ZH_WORDS_GETTER("employee.field.actual-name");
+		info->description = ZH_WORDS_GETTER("employee.field.actualName");
 	}
 	// Department ID, optional
 	DTO_FIELD(String, departmentId);
 	DTO_FIELD_INFO(departmentId) {
 		info->required = false;
-		info->description = ZH_WORDS_GETTER("employee.field.department-id");
+		info->description = ZH_WORDS_GETTER("employee.field.departmentId");
 	}
 };
 

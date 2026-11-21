@@ -10,14 +10,14 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("notice.tags.t1")
+#define API_TAG ZH_WORDS_GETTER("notice.tag")
 
 class NoticeController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(NoticeController);
 public:
 	//定义查询所有公告接口
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("notice.queryAll.summary"), queryAllNotices,
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("notice.query-all.summary"), queryAllNotices,
         NoticePageJsonVO::Wrapper, API_TAG,
         namespace web = oatpp::web;
         API_DEF_QUERY_PARAM_BUILD(NoticeQuery);
@@ -26,7 +26,7 @@ public:
         NoticeQuery, execQueryAllNotices(query, authObject));
 
 	//定义查询单个公告接口
-    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("notice.queryOne.summary"), queryOneNotice,
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("notice.query-one.summary"), queryOneNotice,
         NoticeDetailJsonVO::Wrapper, API_TAG,
         API_DEF_ADD_QUERY_PARAMS(String, "noticeId", ZH_WORDS_GETTER("notice.field.noticeId"), "10086", true);
     );

@@ -34,12 +34,12 @@ class DriverBankNameVO : public oatpp::DTO
 	// Bank card ID
 	DTO_FIELD(Int64, bankId) = 2001;
 	DTO_FIELD_INFO(bankId) {
-		info->description = ZH_WORDS_GETTER("driverbank.field.bank-id");
+		info->description = ZH_WORDS_GETTER("driver-bank.field.bankId");
 	}
 	// Bank name
 	DTO_FIELD(String, bankName) = "";
 	DTO_FIELD_INFO(bankName) {
-		info->description = ZH_WORDS_GETTER("driverbank.field.bank-name");
+		info->description = ZH_WORDS_GETTER("driver-bank.field.bankName");
 	}
 };
 
