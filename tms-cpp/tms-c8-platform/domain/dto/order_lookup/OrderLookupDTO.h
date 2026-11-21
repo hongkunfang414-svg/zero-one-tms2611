@@ -13,96 +13,43 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// All initial values below are synthetic contract examples, not database records.
 class BusinessTypeOptionDTO : public oatpp::DTO
 {
     DTO_INIT(BusinessTypeOptionDTO, DTO);
 
-    DTO_FIELD(String, businessTypeId) = "10001";
-    DTO_FIELD_INFO(businessTypeId) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.businessTypeId");
-    }
-
-    DTO_FIELD(String, businessTypeName) = "Demo business type";
-    DTO_FIELD_INFO(businessTypeName) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.businessTypeName");
-    }
+    API_DTO_FIELD_REQUIRE(String, businessTypeId, ZH_WORDS_GETTER("order-lookup.field.businessTypeId"), true);
+    API_DTO_FIELD_REQUIRE(String, businessTypeName, ZH_WORDS_GETTER("order-lookup.field.businessTypeName"), true);
 };
 
 class CabinetTypeOptionDTO : public oatpp::DTO
 {
     DTO_INIT(CabinetTypeOptionDTO, DTO);
 
-    DTO_FIELD(String, cabinetId) = "20001";
-    DTO_FIELD_INFO(cabinetId) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.cabinetId");
-    }
-
-    DTO_FIELD(String, cabinetName) = "20GP";
-    DTO_FIELD_INFO(cabinetName) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.cabinetName");
-    }
+    API_DTO_FIELD_REQUIRE(String, cabinetId, ZH_WORDS_GETTER("order-lookup.field.cabinetId"), true);
+    API_DTO_FIELD_REQUIRE(String, cabinetName, ZH_WORDS_GETTER("order-lookup.field.cabinetName"), true);
 };
 
 class GoodsOptionDTO : public oatpp::DTO
 {
     DTO_INIT(GoodsOptionDTO, DTO);
 
-    DTO_FIELD(String, goodsId) = "30001";
-    DTO_FIELD_INFO(goodsId) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.goodsId");
-    }
-
-    DTO_FIELD(String, goodsName) = "Demo goods";
-    DTO_FIELD_INFO(goodsName) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.goodsName");
-    }
-
-    DTO_FIELD(String, goodsType) = "Demo goods type";
-    DTO_FIELD_INFO(goodsType) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.goodsType");
-    }
+    API_DTO_FIELD_REQUIRE(String, goodsId, ZH_WORDS_GETTER("order-lookup.field.goodsId"), true);
+    API_DTO_FIELD_REQUIRE(String, goodsName, ZH_WORDS_GETTER("order-lookup.field.goodsName"), true);
+    API_DTO_FIELD_REQUIRE(String, goodsType, ZH_WORDS_GETTER("order-lookup.field.goodsType"), true);
 };
 
 class OrderSummaryDTO : public oatpp::DTO
 {
     DTO_INIT(OrderSummaryDTO, DTO);
 
-    DTO_FIELD(String, orderId) = "40001";
-    DTO_FIELD_INFO(orderId) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.orderId");
-    }
-
-    DTO_FIELD(String, orderNo) = "DOC-ORDER-001";
-    DTO_FIELD_INFO(orderNo) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.orderNo");
-    }
-
-    DTO_FIELD(String, shipperShortName) = "Demo shipper";
-    DTO_FIELD_INFO(shipperShortName) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.shipperShortName");
-    }
-
-    DTO_FIELD(String, dispatcherName) = "Demo dispatcher";
-    DTO_FIELD_INFO(dispatcherName) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.dispatcherName");
-    }
-
-    // The formal status-code dictionary will be agreed with the team.
-    DTO_FIELD(String, status) = "DEMO_STATUS";
-    DTO_FIELD_INFO(status) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.status");
-    }
-
-    DTO_FIELD(String, loadTime) = "2026-11-19 09:00:00";
-    DTO_FIELD_INFO(loadTime) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.loadTime");
-    }
-
-    DTO_FIELD(String, unloadTime) = "2026-11-19 18:00:00";
-    DTO_FIELD_INFO(unloadTime) {
-        info->description = ZH_WORDS_GETTER("order-lookup.field.unloadTime");
-    }
+    API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order-lookup.field.orderId"), true);
+    API_DTO_FIELD_REQUIRE(String, orderNo, ZH_WORDS_GETTER("order-lookup.field.orderNo"), true);
+    API_DTO_FIELD_REQUIRE(String, shipperShortName, ZH_WORDS_GETTER("order-lookup.field.shipperShortName"), true);
+    API_DTO_FIELD_REQUIRE(String, dispatcherName, ZH_WORDS_GETTER("order-lookup.field.dispatcherName"), true);
+    API_DTO_FIELD_REQUIRE(Int32, status, ZH_WORDS_GETTER("order-lookup.field.status"), true);
+    API_DTO_FIELD_REQUIRE(String, statusName, ZH_WORDS_GETTER("order-lookup.field.statusName"), true);
+    API_DTO_FIELD_REQUIRE(String, loadTime, ZH_WORDS_GETTER("order-lookup.field.loadTime"), false);
+    API_DTO_FIELD_REQUIRE(String, unloadTime, ZH_WORDS_GETTER("order-lookup.field.unloadTime"), false);
 };
 
 class GoodsPageDTO : public PageDTO<GoodsOptionDTO::Wrapper>

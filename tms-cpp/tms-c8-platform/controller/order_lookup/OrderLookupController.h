@@ -34,7 +34,7 @@ public:
     ENDPOINT_INFO(queryBusinessTypes) {
         API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.business-types.summary"),
             BusinessTypesJsonVO::Wrapper, API_TAG);
-        info->description = ZH_WORDS_GETTER("order-lookup.description");
+        info->description = ZH_WORDS_GETTER("order-lookup.business-types.detail");
 #ifdef _RELEASE_DOC_
         appendResponseExample(info->description, execQueryBusinessTypes());
 #endif
@@ -45,7 +45,7 @@ public:
     ENDPOINT_INFO(queryCabinetTypes) {
         API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.cabinet-types.summary"),
             CabinetTypesJsonVO::Wrapper, API_TAG);
-        info->description = ZH_WORDS_GETTER("order-lookup.description");
+        info->description = ZH_WORDS_GETTER("order-lookup.cabinet-types.detail");
 #ifdef _RELEASE_DOC_
         appendResponseExample(info->description, execQueryCabinetTypes());
 #endif
@@ -56,38 +56,43 @@ public:
     ENDPOINT_INFO(queryGoods) {
         API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.goods.summary"),
             GoodsPageJsonVO::Wrapper, API_TAG);
-        info->description = ZH_WORDS_GETTER("order-lookup.paged-description");
+        info->description = ZH_WORDS_GETTER("order-lookup.goods.detail");
         API_DEF_QUERY_PARAM_BUILD(GoodsLookupQuery);
+        describePagination(*info);
         info->queryParams["keyword"].addExample("matching", oatpp::String(ZH_WORDS_GETTER("order-lookup.example.goodsName")));
 #ifdef _RELEASE_DOC_
         appendResponseExample(info->description, execQueryGoods(GoodsLookupQuery::createShared()));
 #endif
     }
-    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/platform/orders/goods-options",
-        queryGoods, GoodsLookupQuery, execQueryGoods(query));
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/platform/orders/goods-options",
+        queryGoods, QUERIES(QueryParams, queryParams), execQueryGoods(queryParams));
 
     ENDPOINT_INFO(queryOrders) {
         API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.list.summary"),
             OrdersPageJsonVO::Wrapper, API_TAG);
-        info->description = ZH_WORDS_GETTER("order-lookup.paged-description");
+        info->description = ZH_WORDS_GETTER("order-lookup.list.detail");
         API_DEF_QUERY_PARAM_BUILD(OrderListQuery);
+        describePagination(*info);
         info->queryParams["keyword"].addExample("matching", oatpp::String("DOC-ORDER"));
         info->queryParams["transportTypes"].addExample("format", oatpp::String("1,2"));
-        info->queryParams["statuses"].addExample("format", oatpp::String("1,2"));
+        info->queryParams["statuses"].addExample("selection", oatpp::String("30,50"));
         info->queryParams["createdDate"].addExample("format", oatpp::String("2026-11-19"));
 #ifdef _RELEASE_DOC_
         appendResponseExample(info->description, execQueryOrders(OrderListQuery::createShared()));
 #endif
     }
-    API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/platform/orders",
-        queryOrders, OrderListQuery, execQueryOrders(query));
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/platform/orders",
+        queryOrders, QUERIES(QueryParams, queryParams), execQueryOrders(queryParams));
 
 private:
+    static void describePagination(oatpp::web::server::api::Endpoint::Info& info);
 #ifdef _RELEASE_DOC_
     void appendResponseExample(oatpp::String& description, const oatpp::Void& example) const;
 #endif
     BusinessTypesJsonVO::Wrapper execQueryBusinessTypes();
     CabinetTypesJsonVO::Wrapper execQueryCabinetTypes();
+    GoodsPageJsonVO::Wrapper execQueryGoods(const QueryParams& params);
+    OrdersPageJsonVO::Wrapper execQueryOrders(const QueryParams& params);
     GoodsPageJsonVO::Wrapper execQueryGoods(const GoodsLookupQuery::Wrapper& query);
     OrdersPageJsonVO::Wrapper execQueryOrders(const OrderListQuery::Wrapper& query);
 };

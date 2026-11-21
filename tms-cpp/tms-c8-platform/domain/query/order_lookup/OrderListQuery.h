@@ -13,18 +13,18 @@
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-// Filter values remain optional until the team confirms their business codes.
+// Empty filters leave the corresponding condition unrestricted.
 class OrderListQuery : public PageQuery
 {
     DTO_INIT(OrderListQuery, PageQuery);
 
-    API_DTO_FIELD(String, keyword, ZH_WORDS_GETTER("order-lookup.field.keyword"), false, "");
+    API_DTO_FIELD(String, keyword, ZH_WORDS_GETTER("order-lookup.field.orderKeyword"), false, "");
 
     // The shared query binder accepts scalar values, so multi-select codes use CSV.
     API_DTO_FIELD(String, transportTypes, ZH_WORDS_GETTER("order-lookup.field.transportTypes"), false, "");
     API_DTO_FIELD(String, statuses, ZH_WORDS_GETTER("order-lookup.field.statuses"), false, "");
 
-    // One calendar date in YYYY-MM-DD form; the business time zone is team-defined.
+    // One calendar date in YYYY-MM-DD form, based on the order creation time.
     API_DTO_FIELD(String, createdDate, ZH_WORDS_GETTER("order-lookup.field.createdDate"), false, "");
 };
 

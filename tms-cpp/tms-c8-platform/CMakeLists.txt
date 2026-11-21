@@ -161,6 +161,8 @@ if (NOT DEFINED CLOSE_SWAGGER_DOC)
 endif()
 # 中文词典
 file (COPY "zh-dict.yaml" DESTINATION ${PROJECT_BINARY_DIR}/${appName})
+configure_file("controller/order_lookup/zh-dict.yaml"
+	"${PROJECT_BINARY_DIR}/${appName}/order_lookup/zh-dict.yaml" COPYONLY)
 # 模板文件目录
 file (GLOB tplDir "tpl/*")
 file (COPY ${tplDir} DESTINATION "${PROJECT_BINARY_DIR}/${appName}/tpl")
@@ -197,6 +199,7 @@ if (NOT DEFINED CLOSE_SWAGGER_DOC)
 endif()
 # 中文词典
 install (FILES "zh-dict.yaml" DESTINATION ${appName})
+install (FILES "controller/order_lookup/zh-dict.yaml" DESTINATION "${appName}/order_lookup")
 # 模板文件目录
 install (DIRECTORY "tpl" DESTINATION ${appName})
 # 字体文件目录

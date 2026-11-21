@@ -18,7 +18,7 @@ class GoodsLookupQuery : public PageQuery
 {
     DTO_INIT(GoodsLookupQuery, PageQuery);
 
-    API_DTO_FIELD(String, keyword, ZH_WORDS_GETTER("order-lookup.field.keyword"), false, "");
+    API_DTO_FIELD(String, keyword, ZH_WORDS_GETTER("order-lookup.field.goodsKeyword"), false, "");
 };
 
 #include OATPP_CODEGEN_END(DTO)
