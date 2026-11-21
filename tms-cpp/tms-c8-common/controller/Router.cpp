@@ -19,6 +19,15 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "controller/feedback_controller.hpp"
+#include "controller/oilcard/OilCardController.h"
+#include "controller/agreement_controller.hpp"
+#include "controller/driverbank/DriverBankController.h"
+#include "controller/employee/EmployeeController.h"
+#include "controller/file/FileController.h"
+#include "file/FileController.h"
+#include "notice/NoticeController.h"
+#include "data_selection/NameSelectionController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +49,19 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	// #TIP: Add system extension route definitions below
+	ROUTER_SIMPLE_BIND(FeedbackController);
+	ROUTER_SIMPLE_BIND(AgreementController);
+
+	// Bind oil card name list endpoint
+	ROUTER_SIMPLE_BIND(OilCardController);
+	// Bind driver bank card name list endpoint
+	ROUTER_SIMPLE_BIND(DriverBankController);
+	// Bind employee name list endpoint
+	ROUTER_SIMPLE_BIND(EmployeeController);
+	// Bind file URL query endpoint
+	ROUTER_SIMPLE_BIND(FileController);
+	ROUTER_SIMPLE_BIND(NoticeController);
+	ROUTER_SIMPLE_BIND(NameSelectionController);
 	
 }
+

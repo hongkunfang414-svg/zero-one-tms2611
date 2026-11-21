@@ -75,6 +75,12 @@ private:
 	// 用户拥有的权限
 	std::list<std::string> authorities;
 	// TIP：新增属性字段在后面添加即可
+	// 企业ID
+	int64_t enterpriseId;
+	// 用户类型 1 员工 2 司机 3 货主
+	int32_t userType;
+	// 用户类型描述
+	std::string userTypeDesc;
 public:
 	PayloadDTO();
 	/**
@@ -117,6 +123,12 @@ public:
 	const std::list<std::string>& getAuthorities() const { return authorities; }
 	void setAuthorities(std::list<std::string> val) { authorities = val; }
 	// 注意：新增属性字段后需要补充getter/setter
+	int64_t getEnterpriseId() const { return enterpriseId; }
+	void setEnterpriseId(int64_t val) { enterpriseId = val; }
+	int32_t getUserType() const { return userType; }
+	void setUserType(int32_t val) { userType = val; }
+	std::string getUserTypeDesc() const { return userTypeDesc; }
+	void setUserTypeDesc(std::string val) { userTypeDesc = val; }
 
 	// 添加权限
 	void putAuthority(std::string authstr);
