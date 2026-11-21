@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include <sstream>
+#include <algorithm>
 #include <string>
 #include <iostream>
 #include "oatpp/web/protocol/http/outgoing/ResponseFactory.hpp"
@@ -90,5 +91,63 @@ std::shared_ptr<oatpp::web::server::interceptor::RequestInterceptor::OutgoingRes
 	if (!token || token->empty()) {
 		return createErrorRespone("empty token", m_objectMapper);
 	}
+    // Parse the raw URL without caching query parameters before routing.
+    const auto parameters = oatpp::network::Url::Parser::parseQueryParams(oatpp::String(path));
+    // Validate numeric input before the sample query macro converts it.
+    const auto route = path.substr(0, path.find('?'));
+    if (route == "/flow-approval/query-pending")
+    {
+        {
+            const auto value = parameters.get("pageIndex");
+            if (value)
+            {
+                const auto text = value.getValue("");
+                const bool digits = !text.empty() && text.size() <= 10 &&
+                    std::all_of(text.begin(), text.end(), [](unsigned char c) { return c >= '0' && c <= '9'; });
+                const auto number = digits ? std::stoull(text) : 0;
+                if (!digits || number < 1 || number > 1000000000)
+                {
+                    auto error = NoDataJsonVO::createShared();
+                    error->init(RS_SERVER_ERROR);
+                    error->message = "invalid pageIndex";
+                    return ResponseFactory::createResponse(Status::CODE_400, error, m_objectMapper);
+                }
+            }
+        }
+        {
+            const auto value = parameters.get("pageSize");
+            if (value)
+            {
+                const auto text = value.getValue("");
+                const bool digits = !text.empty() && text.size() <= 10 &&
+                    std::all_of(text.begin(), text.end(), [](unsigned char c) { return c >= '0' && c <= '9'; });
+                const auto number = digits ? std::stoull(text) : 0;
+                if (!digits || number < 1 || number > 100)
+                {
+                    auto error = NoDataJsonVO::createShared();
+                    error->init(RS_SERVER_ERROR);
+                    error->message = "invalid pageSize";
+                    return ResponseFactory::createResponse(Status::CODE_400, error, m_objectMapper);
+                }
+            }
+        }
+        {
+            const auto value = parameters.get("flowType");
+            if (value)
+            {
+                const auto text = value.getValue("");
+                const bool digits = !text.empty() && text.size() <= 10 &&
+                    std::all_of(text.begin(), text.end(), [](unsigned char c) { return c >= '0' && c <= '9'; });
+                const auto number = digits ? std::stoull(text) : 0;
+                if (!digits || number < 0 || number > 4)
+                {
+                    auto error = NoDataJsonVO::createShared();
+                    error->init(RS_SERVER_ERROR);
+                    error->message = "invalid flowType";
+                    return ResponseFactory::createResponse(Status::CODE_400, error, m_objectMapper);
+                }
+            }
+        }
+    }
 	return nullptr;
 }

@@ -27,6 +27,7 @@
 #include "controller/file/FileController.h"
 #include "file/FileController.h"
 #include "notice/NoticeController.h"
+#include "data_selection/NameSelectionController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -61,5 +62,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(FileController);
 	ROUTER_SIMPLE_BIND(FileController);
 	ROUTER_SIMPLE_BIND(NoticeController);
+	ROUTER_SIMPLE_BIND(NameSelectionController);
+	
 }
 
