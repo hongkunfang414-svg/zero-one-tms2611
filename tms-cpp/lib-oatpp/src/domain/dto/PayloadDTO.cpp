@@ -62,6 +62,9 @@ PayloadDTO::PayloadDTO()
 	this->Jti(std::to_string(time(nullptr)));
 	this->setCode(PayloadCode::SUCCESS);
 	// 注意：新增属性字段赋值默认值在后面补充即可
+	this->setEnterpriseId(0);
+	this->setUserType(1);
+	this->setUserTypeDesc("none");
 }
 
 void PayloadDTO::putAuthority(std::string authstr)
@@ -82,6 +85,9 @@ void PayloadDTO::propToJwt(jwt::builder<jwt::default_clock, jwt::traits::kazuho_
 	builder.set_payload_claim("id", jwt::basic_claim<jwt::traits::kazuho_picojson>(id));
 
 	// 提示：新增字段需要在后补充方法
+	builder.set_payload_claim("enterpriseId", jwt::basic_claim<jwt::traits::kazuho_picojson>(picojson::value(enterpriseId)));
+	builder.set_payload_claim("userType", picojson::value(static_cast<int64_t>(userType)));
+	builder.set_payload_claim("userTypeDesc", jwt::basic_claim<jwt::traits::kazuho_picojson>(userTypeDesc));
 }
 
 void PayloadDTO::propToPayload(const jwt::decoded_jwt<jwt::traits::kazuho_picojson>& decoded)
@@ -125,4 +131,46 @@ void PayloadDTO::propToPayload(const jwt::decoded_jwt<jwt::traits::kazuho_picojs
 	}
 
 	// 提示：新增字段需要在后补充方法
+	if (claims.count("enterpriseId")) {
+		const auto& enterprise_value = claims.at("enterpriseId");
+		try {
+			// 尝试作为字符串
+			if (enterprise_value.is<std::string>()) {
+				setEnterpriseId(std::stoll(enterprise_value.get<std::string>()));
+			}
+			// 尝试作为整数
+			else if (enterprise_value.is<int64_t>()) {
+				setEnterpriseId(enterprise_value.get<int64_t>());
+			}
+		}
+		catch (const std::exception& e) {
+			std::cerr << "Error parsing enterpriseId: " << e.what() << std::endl;
+		}
+	}
+	if (claims.count("userType")) {
+		const auto& user_type_value = claims.at("userType");
+		try {
+			// 尝试作为字符串
+			if (user_type_value.is<std::string>()) {
+				setUserType(std::stoi(user_type_value.get<std::string>()));
+			}
+			// 尝试作为整数
+			else if (user_type_value.is<int64_t>()) {
+				setUserType(static_cast<int32_t>(user_type_value.get<int64_t>()));
+			}
+		} catch (const std::exception& e) {
+			std::cerr << "Error parsing userType: " << e.what() << std::endl;
+		}
+	}
+	if (claims.count("userTypeDesc")) {
+		const auto& user_type_desc_value = claims.at("userTypeDesc");
+		try {
+			// 尝试作为字符串
+			if (user_type_desc_value.is<std::string>()) {
+				setUserTypeDesc(user_type_desc_value.get<std::string>());
+			}
+		} catch (const std::exception& e) {
+			std::cerr << "Error parsing userTypeDesc: " << e.what() << std::endl;
+		}
+	}
 }
