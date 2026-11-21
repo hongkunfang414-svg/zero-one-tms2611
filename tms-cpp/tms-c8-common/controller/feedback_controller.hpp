@@ -26,7 +26,7 @@ public:
     }
 
     ENDPOINT_INFO(submitFeedback) {
-        info->summary = "Submit feedback";
+        info->summary = u8"\u63d0\u4ea4\u53cd\u9988";
         info->addConsumes<oatpp::Object<FeedbackSubmitDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }
@@ -37,7 +37,7 @@ public:
     }
 
     ENDPOINT_INFO(listFeedback) {
-        info->summary = "List feedback (Admin)";
+        info->summary = u8"\u83b7\u53d6\u53cd\u9988\u5217\u8868\uff08\u7ba1\u7406\u5458\uff09";
         info->addResponse<oatpp::Vector<oatpp::Object<FeedbackVO>>>(Status::CODE_200, "application/json");
     }
     ENDPOINT("GET", "/api/admin/feedback/list", listFeedback,
@@ -52,7 +52,7 @@ public:
     }
 
     ENDPOINT_INFO(getFeedbackDetail) {
-        info->summary = "Get feedback detail";
+        info->summary = u8"\u83b7\u53d6\u53cd\u9988\u8be6\u60c5";
         info->addResponse<oatpp::Object<FeedbackVO>>(Status::CODE_200, "application/json");
     }
     ENDPOINT("GET", "/api/admin/feedback/detail", getFeedbackDetail,
@@ -62,7 +62,7 @@ public:
     }
 
     ENDPOINT_INFO(updateFeedbackStatus) {
-        info->summary = "Update feedback status";
+        info->summary = u8"\u66f4\u65b0\u53cd\u9988\u72b6\u6001";
         info->addConsumes<oatpp::Object<FeedbackStatusDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }

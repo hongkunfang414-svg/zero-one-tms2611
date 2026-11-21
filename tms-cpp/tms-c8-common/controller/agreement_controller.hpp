@@ -3,7 +3,7 @@
 #include "oatpp/web/server/api/ApiController.hpp"
 #include "oatpp/core/macro/codegen.hpp"
 #include "oatpp/core/macro/component.hpp"
-// 补上这个头文件
+// Required for JSON object mapping
 #include "oatpp/core/data/mapping/ObjectMapper.hpp"
 
 #include "domain/dto/agreement_dto.hpp"
@@ -27,7 +27,7 @@ public:
     }
 
     ENDPOINT_INFO(getAgreement) {
-        info->summary = "Get agreement content";
+        info->summary = u8"\u83b7\u53d6\u534f\u8bae\u5185\u5bb9";
         info->addResponse<oatpp::Object<AgreementVO>>(Status::CODE_200, "application/json");
     }
     ENDPOINT("GET", "/api/user/agreement/get", getAgreement,
@@ -37,7 +37,7 @@ public:
     }
 
     ENDPOINT_INFO(acceptAgreement) {
-        info->summary = "Record agreement acceptance";
+        info->summary = u8"\u8bb0\u5f55\u534f\u8bae\u63a5\u53d7";
         info->addConsumes<oatpp::Object<AgreementAcceptDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }
