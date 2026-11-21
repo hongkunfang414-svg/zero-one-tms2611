@@ -1,1 +1,39 @@
 test: 测试占位
+
+home:
+  tag: 首页
+  carousel-list:
+    summary: 获取轮播图列表
+  field:
+    carousel-type: 轮播图类型
+    pic-id: 图片编号
+    title: 图片标题
+    image-url: 图片访问地址
+    sequence: 显示顺序
+    carousel-list: 轮播图列表
+
+waybill:
+  tag: 运单
+  framework-note: 领域模型与接口框架；当前返回文档示例数据，业务持久化逻辑待实现。
+  detail:
+    summary: 获取运单详情
+  load-unload-record-list:
+    summary: 获取装卸货记录列表
+  load-unload-detail:
+    summary: 获取装卸货详情
+  field:
+    waybill-id: 运单编号
+    waybill-number: 运单号
+    waybill-status: 运单状态
+    route-name: 运输路线名称
+    lead-seal-number: 铅封号
+    driver-name: 司机姓名
+    vehicle-number: 车牌号
+    voucher-id: 装卸货凭证编号
+    load-unload-type: 装卸货类型，1为装货，2为卸货
+    location: 装卸货地点
+    longitude: 经度
+    latitude: 纬度
+    attachment: 装卸货附件引用
+    operate-time: 装卸货操作时间
+    record-list: 装卸货记录列表

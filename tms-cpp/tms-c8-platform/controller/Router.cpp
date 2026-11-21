@@ -19,6 +19,10 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "home/CarouselListController.h"
+#include "waybill/WaybillDetailController.h"
+#include "waybill/LoadUnloadRecordListController.h"
+#include "waybill/LoadUnloadDetailController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -40,5 +44,8 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	// #TIP: Add system extension route definitions below
-	
+	ROUTER_SIMPLE_BIND(CarouselListController);
+	ROUTER_SIMPLE_BIND(WaybillDetailController);
+	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
+	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
 }
