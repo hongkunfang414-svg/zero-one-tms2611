@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "order_lookup/OrderLookupController.h"
 #include "Router.h"
+#include "order/OrderController.h"
 #include "ApiHelper.h"
 #include "waybill/WaybillController.h"
 #include "flow_approval/FlowApprovalController.h"
@@ -42,6 +43,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+	ROUTER_SIMPLE_BIND(OrderController);
 	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
