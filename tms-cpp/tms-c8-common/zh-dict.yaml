@@ -1,1 +1,33 @@
 test: 测试占位
+file:
+  tags:
+    t1: 文件处理
+  uploadFile:
+    summary: 上传文件
+  downloadFile:
+    summary: 下载文件
+  field:
+    file: 文件
+    folderType: 文件夹类型（1 为通用，2 为货主相关）
+    fileId: 文件 ID（字符串）
+    fileKey: 文件键
+    fileName: 文件名称
+    fileSize: 文件大小（字节）
+    fileType: 文件类型
+notice:
+  tags:
+    t1: 通知公告
+  queryAll:
+    summary: 按条件获取通知公告列表
+    title: 公告标题（模糊搜索）
+  queryOne:
+    summary: 获取通知公告详情
+  field:
+    noticeId: 公告 ID
+    title: 公告标题
+    noticeTypeId: 公告类型（1 为公告，2 为动态）
+    noticePushType: 端类型（1 为平台端，2 为司机端）
+    publishTime: 发布时间
+    author: 发布人
+    contentText: 公告正文
+    attachment: 附件引用
