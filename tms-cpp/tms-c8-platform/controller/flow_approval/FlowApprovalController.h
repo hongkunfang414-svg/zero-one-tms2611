@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -33,7 +33,7 @@ class FlowApprovalController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(FlowApprovalController);
 public:
-    // Expand the sample query-info macro to retain the contract examples.
+    // 使用示例项目的宏生成查询文档，并补充响应示例。
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("c8approval.pending.summary"),
         queryPendingApprovals, PendingApprovalPageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(PendingApprovalQuery);
@@ -41,8 +41,16 @@ public:
         info->queryParams["pageSize"].required = false;
         info->description = ZH_WORDS_GETTER("c8approval.pending.description");
         info->responses[Status::CODE_200].addExample("mock", PendingApprovalPageJsonVO::createShared());
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+        auto invalidParameters = NoDataJsonVO::createShared();
+        invalidParameters->code = 9994;
+        invalidParameters->message = ZH_WORDS_GETTER("c8approval.error.invalid");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
+            .addExample("invalid", invalidParameters);
+        auto unauthorized = NoDataJsonVO::createShared();
+        unauthorized->code = 401;
+        unauthorized->message = ZH_WORDS_GETTER("c8approval.error.unauthorized");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
+            .addExample("unauthorized", unauthorized);
     );
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
@@ -61,8 +69,21 @@ public:
         example->auditStatus = 3;
         example->auditRemark = ZH_WORDS_GETTER("c8approval.audit.exampleRemark");
         info->body.addExample("approve", example);
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+        auto rejected = ApprovalAuditDTO::createShared();
+        rejected->instanceId = "3001";
+        rejected->auditStatus = 4;
+        rejected->auditRemark = ZH_WORDS_GETTER("c8approval.audit.rejectRemark");
+        info->body.addExample("reject", rejected);
+        auto invalidParameters = NoDataJsonVO::createShared();
+        invalidParameters->code = 9994;
+        invalidParameters->message = ZH_WORDS_GETTER("c8approval.error.invalid");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
+            .addExample("invalid", invalidParameters);
+        auto unauthorized = NoDataJsonVO::createShared();
+        unauthorized->code = 401;
+        unauthorized->message = ZH_WORDS_GETTER("c8approval.error.unauthorized");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
+            .addExample("unauthorized", unauthorized);
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,

@@ -3,6 +3,7 @@ c8select:
   pageIndex: 当前页码，默认1，范围1至1000000000
   pageSize: 每页条数，默认10，范围1至100
   tag: 数据选择
+  description: 名称包含查询，空条件不限；返回分页模拟数据。
   mock: 接口定义阶段：内存模拟数据，未访问数据库
   trailer:
     summary: 获取挂车名称列表（条件＋分页）
@@ -13,6 +14,9 @@ c8select:
     bracketNo: 挂车号
     fleetId: 车队ID
     fleetName: 车队名称
+  error:
+    invalid: 参数错误
+    unauthorized: 未登录或凭证无效
   mockData:
     trailerNo: 沪A1001挂
     trailerNo1: 沪A1001挂
