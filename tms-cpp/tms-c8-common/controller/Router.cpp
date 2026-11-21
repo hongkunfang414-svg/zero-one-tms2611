@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -19,7 +19,9 @@
 #include "stdafx.h"
 #include "Router.h"
 #include "ApiHelper.h"
+#include "controller/feedback_controller.hpp"
 #include "controller/oilcard/OilCardController.h"
+#include "controller/agreement_controller.hpp"
 #include "controller/driverbank/DriverBankController.h"
 #include "controller/employee/EmployeeController.h"
 #include "controller/file/FileController.h"
@@ -44,6 +46,9 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	// #TIP: Add system extension route definitions below
+	ROUTER_SIMPLE_BIND(FeedbackController);
+	ROUTER_SIMPLE_BIND(AgreementController);
+
 	// Bind oil card name list endpoint
 	ROUTER_SIMPLE_BIND(OilCardController);
 	// Bind driver bank card name list endpoint
@@ -53,3 +58,4 @@ void Router::initRouter()
 	// Bind file URL query endpoint
 	ROUTER_SIMPLE_BIND(FileController);
 }
+
