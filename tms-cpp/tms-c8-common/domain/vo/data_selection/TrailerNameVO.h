@@ -17,6 +17,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
+#ifndef C8_TRAILER_NAME_V_O_H
+#define C8_TRAILER_NAME_V_O_H
+
 
 #include "../../dto/data_selection/TrailerNameDTO.h"
 #include "domain/vo/JsonVO.h"
@@ -25,6 +28,7 @@ class TrailerNamePageJsonVO : public JsonVO<TrailerNamePageDTO::Wrapper> {
     DTO_INIT(TrailerNamePageJsonVO, JsonVO<TrailerNamePageDTO::Wrapper>);
 public:
     TrailerNamePageJsonVO() {
+        message = ZH_WORDS_GETTER("data-selection.mock");
         data = TrailerNamePageDTO::createShared();
         data->pageSize = 10;
         data->rows = {};
@@ -34,3 +38,5 @@ public:
     }
 };
 #include OATPP_CODEGEN_END(DTO)
+
+#endif // C8_TRAILER_NAME_V_O_H

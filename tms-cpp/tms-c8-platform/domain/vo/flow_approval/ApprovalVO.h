@@ -17,6 +17,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
+#ifndef C8_APPROVAL_V_O_H
+#define C8_APPROVAL_V_O_H
+
 
 #include "../../dto/flow_approval/PendingApprovalDTO.h"
 #include "../../dto/flow_approval/ApprovalAuditDTO.h"
@@ -26,17 +29,24 @@ class PendingApprovalPageJsonVO : public JsonVO<PendingApprovalPageDTO::Wrapper>
     DTO_INIT(PendingApprovalPageJsonVO, JsonVO<PendingApprovalPageDTO::Wrapper>);
 public:
     PendingApprovalPageJsonVO() {
+        message = ZH_WORDS_GETTER("flow-approval.mock");
         data = PendingApprovalPageDTO::createShared();
         data->pageSize = 10;
         data->rows = {};
-        data->rows->push_back(PendingApprovalDTO::createShared());
-        data->total = 1;
+        for (v_int32 type : {2, 1, 3, 4})
+            data->rows->push_back(PendingApprovalDTO::createExample(type));
+        data->total = 4;
         data->pages = 1;
     }
 };
 class ApprovalAuditJsonVO : public JsonVO<ApprovalAuditResultDTO::Wrapper> {
     DTO_INIT(ApprovalAuditJsonVO, JsonVO<ApprovalAuditResultDTO::Wrapper>);
 public:
-    ApprovalAuditJsonVO() { data = ApprovalAuditResultDTO::createShared(); }
+    ApprovalAuditJsonVO() {
+        message = ZH_WORDS_GETTER("flow-approval.audit.mock");
+        data = ApprovalAuditResultDTO::createShared();
+    }
 };
 #include OATPP_CODEGEN_END(DTO)
+
+#endif // C8_APPROVAL_V_O_H

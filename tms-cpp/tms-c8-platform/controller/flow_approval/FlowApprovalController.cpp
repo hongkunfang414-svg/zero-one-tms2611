@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: C8 interface contract draft
@@ -36,23 +36,17 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(cons
     OATPP_ASSERT_HTTP(startDate.empty() || endDate.empty() || startDate <= endDate,
         Status::CODE_400, "submitStartDate must not exceed submitEndDate");
     std::vector<PendingApprovalDTO::Wrapper> rows;
-    // The fixture represents the current employee's pending tasks only.
-    // No database, authorization scope query, or workflow transition is executed here.
-    for (int i = 0; i < 3; ++i) {
-        auto row = PendingApprovalDTO::createShared();
-        row->instanceId = std::to_string(3001 + i);
-        const int types[] = {2, 1, 3};
-        const char* codes[] = {"OIL202611200001", "WAY202611200002", "PAY202611200003"};
-        const std::string remarks[] = {
-            ZH_WORDS_GETTER("flow-approval.mockData.oilCardRemark"),
-            ZH_WORDS_GETTER("flow-approval.mockData.waybillRemark"),
-            ZH_WORDS_GETTER("flow-approval.mockData.payableRemark")
-        };
-        row->businessCode = codes[i];
-        row->remark = remarks[i];
-        row->flowType = types[i];
-        const std::string text = row->businessCode.getValue("") + " " + row->remark.getValue("") + " " +
+    // 文档和运行响应共用四类原型样例，不查询数据库、不推进流程。
+    for (v_int32 type : {2, 1, 3, 4}) {
+        auto row = PendingApprovalDTO::createExample(type);
+        std::string text = row->businessCode.getValue("") + " " + row->remark.getValue("") + " " +
             row->initiatorName.getValue("") + " " + row->currentHandlerNames.getValue("");
+        // 关键字同时匹配页面上的摘要标签和值。
+        const std::string summaryNames[] = {row->extendFieldName1.getValue(""), row->extendFieldName2.getValue(""), row->extendFieldName3.getValue(""),
+            row->extendFieldName4.getValue(""), row->extendFieldName5.getValue(""), row->extendFieldName6.getValue("")};
+        const std::string summaryValues[] = {row->extendField1.getValue(""), row->extendField2.getValue(""), row->extendField3.getValue(""),
+            row->extendField4.getValue(""), row->extendField5.getValue(""), row->extendField6.getValue("")};
+        for (int i = 0; i < 6; ++i) text += " " + summaryNames[i] + " " + summaryValues[i];
         if (text.find(keyword) == std::string::npos) continue;
         if (query->flowType != 0 && query->flowType != row->flowType) continue;
         const std::string submitDate = row->createTime->substr(0, 10);
@@ -84,8 +78,8 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(const ApprovalAud
     OATPP_ASSERT_HTTP(id.size() < 19 || id <= "9223372036854775807", Status::CODE_400, "instanceId exceeds signed bigint");
     OATPP_ASSERT_HTTP(dto->auditStatus == 3 || dto->auditStatus == 4, Status::CODE_400, "auditStatus must be 3 or 4");
     const std::string remark = dto->auditRemark.getValue("");
-    OATPP_ASSERT_HTTP(c8contract::textLength(remark) <= 500, Status::CODE_400, "auditRemark is too long");
-    // Rejection reasons are mandatory in this draft contract.
+    OATPP_ASSERT_HTTP(c8contract::textLength(remark) <= 140, Status::CODE_400, "auditRemark is too long");
+    // 与参考管理端保持一致：驳回必须填写审核备注。
     OATPP_ASSERT_HTTP(dto->auditStatus != 4 || std::any_of(remark.begin(), remark.end(),
         [](unsigned char c) { return !std::isspace(c); }), Status::CODE_400, "auditRemark is required for rejection");
     if (dto->extData && !dto->extData->empty()) {
