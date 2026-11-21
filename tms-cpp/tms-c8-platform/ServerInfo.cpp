@@ -25,5 +25,4 @@ void ServerInfo::init()
 	this->dbMax = 25;
 	// Load Chinese dictionary
 	zhDictNode = YAML::LoadFile("zh-dict.yaml");
-	zhDictNode["order-lookup"] = YAML::LoadFile("order_lookup/zh-dict.yaml");
 }
