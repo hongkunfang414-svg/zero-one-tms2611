@@ -274,3 +274,47 @@ waybill:
     complete-time: 完成时间，格式 yyyy-MM-dd
     waybill-status: 运单状态 10待接单 20运输中 30运输完成 50作废
     remark: 备注
+order-lookup:
+  tag: 订单查询
+  business-types:
+    summary: 获取业务类型名称列表
+    detail: 为新增或修改订单提供业务类型选项。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+  cabinet-types:
+    summary: 获取柜型名称列表
+    detail: 为集装箱运输订单提供可选柜型。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+  goods:
+    summary: 获取货物名称列表（条件与分页）
+    detail: 按货物名称模糊匹配，选中货物后可自动填入货物类型。条件变化时从第 1 页查询。文档模式返回模拟数据。
+  list:
+    summary: 获取订单列表（条件与分页）
+    detail: 关键词可匹配订单号或货主简称。同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。条件变化时从第 1 页查询。文档模式返回模拟数据。
+  field:
+    pageIndex: 页码从 1 开始，省略时为 1。
+    pageSize: 每页条数为 1 至 100，省略时为 10。
+    goodsKeyword: 货物名称关键词，按包含关系匹配。空值表示查询全部可见货物。
+    orderKeyword: 订单号或货主简称关键词，按包含关系匹配。空值表示查询全部可见订单。
+    transportTypes: 运输类型编码，对应订单的 business_type_code。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限，示例仅演示传参格式。
+    statuses: 订单状态编码。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限。原型字典示例为 30 运输中、50 已完成、90 已取消。
+    createdDate: 单个创建日期，格式为 yyyy-MM-dd，对应订单创建时间 create_time。空值表示不限。
+    businessTypeId: 业务类型 ID，十进制字符串，用于填写订单的 containerBusinessTypeId。
+    businessTypeName: 业务类型名称，用于显示选项。
+    cabinetId: 柜型 ID，十进制字符串。
+    cabinetName: 柜型名称，用于显示选项。
+    goodsId: 货物 ID，十进制字符串。
+    goodsName: 货物名称，用于回填订单表单。
+    goodsType: 货物类型文本，选中货物后回填订单表单。
+    orderId: 订单 ID，十进制字符串，用于关联订单的后续操作。
+    orderNo: 订单编号，用于订单卡片展示与搜索。
+    shipperShortName: 货主简称。
+    dispatcherName: 调度员姓名。
+    status: 整数订单状态编码，可用于状态筛选。
+    statusName: 订单状态中文名称，用于订单卡片展示。
+    loadTime: 装货时间，格式为 yyyy-MM-dd HH:mm:ss，暂无时间时字段可省略。
+    unloadTime: 卸货时间，格式为 yyyy-MM-dd HH:mm:ss，暂无时间时字段可省略。
+  example:
+    businessTypeName: 文档示例业务类型
+    goodsName: 螺纹钢
+    goodsType: 钢材
+    shipperName: 文档示例货主
+    dispatcherName: 文档示例调度员
+    statusName: 运输中
