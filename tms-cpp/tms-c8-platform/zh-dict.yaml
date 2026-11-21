@@ -258,3 +258,19 @@ order:
     status: 订单状态编码
     statusName: 订单状态名称
     scheduleFlag: 订单分配状态（0 未分配、1 已分配）
+test: 测试占位
+waybill:
+  tags:
+    t1: 运单管理
+  complete:
+    summary: 完成运单
+    description: 将运输中的运单标记为运输完成，并记录完成时间（运单状态 10待接单 20运输中 30运输完成 50作废）
+  cancel:
+    summary: 作废运单
+    description: 将待接单或运输中的运单标记为作废（状态 10待接单 20运输中 30运输完成 50作废）；运单已完成或已作废时返回失败
+  field:
+    waybill-id: 运单ID
+    waybill-number: 运单号
+    complete-time: 完成时间，格式 yyyy-MM-dd
+    waybill-status: 运单状态 10待接单 20运输中 30运输完成 50作废
+    remark: 备注
