@@ -25,6 +25,8 @@
 #include "controller/driverbank/DriverBankController.h"
 #include "controller/employee/EmployeeController.h"
 #include "controller/file/FileController.h"
+#include "file/FileController.h"
+#include "notice/NoticeController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -57,5 +59,7 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(EmployeeController);
 	// Bind file URL query endpoint
 	ROUTER_SIMPLE_BIND(FileController);
+	ROUTER_SIMPLE_BIND(FileController);
+	ROUTER_SIMPLE_BIND(NoticeController);
 }
 
