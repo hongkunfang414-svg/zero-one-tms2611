@@ -36,25 +36,25 @@ class CompleteWaybillVO : public oatpp::DTO
 	// Waybill id
 	DTO_FIELD(String, waybillId) = "1900000000000000001";
 	DTO_FIELD_INFO(waybillId) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-id");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 	}
 
 	// Waybill number, column waybill_number of table t_waybill
 	DTO_FIELD(String, waybillNumber) = "TYD202611210001";
 	DTO_FIELD_INFO(waybillNumber) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-number");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillNumber");
 	}
 
 	// Waybill status after the operation, 30 means transport completed
 	DTO_FIELD(Int32, waybillStatus) = 30;
 	DTO_FIELD_INFO(waybillStatus) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-status");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillStatus");
 	}
 
 	// Complete date written back to the waybill
 	DTO_FIELD(String, completeTime) = "2026-11-21";
 	DTO_FIELD_INFO(completeTime) {
-		info->description = ZH_WORDS_GETTER("waybill.field.complete-time");
+		info->description = ZH_WORDS_GETTER("waybill.field.completeTime");
 	}
 };
 

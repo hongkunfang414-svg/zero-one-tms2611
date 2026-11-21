@@ -60,7 +60,6 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(EmployeeController);
 	// Bind file URL query endpoint
 	ROUTER_SIMPLE_BIND(FileController);
-	ROUTER_SIMPLE_BIND(FileController);
 	ROUTER_SIMPLE_BIND(NoticeController);
 	ROUTER_SIMPLE_BIND(NameSelectionController);
 	

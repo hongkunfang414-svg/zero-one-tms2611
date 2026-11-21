@@ -71,14 +71,14 @@ class CompleteWaybillDTO : public oatpp::DTO
 	// Waybill id, primary key of table t_waybill
 	DTO_FIELD(String, waybillId) = "1900000000000000001";
 	DTO_FIELD_INFO(waybillId) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-id");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 		info->required = true;
 	}
 
 	// Complete date, format yyyy-MM-dd
 	DTO_FIELD(String, completeTime) = "2026-11-21";
 	DTO_FIELD_INFO(completeTime) {
-		info->description = ZH_WORDS_GETTER("waybill.field.complete-time");
+		info->description = ZH_WORDS_GETTER("waybill.field.completeTime");
 		info->required = true;
 	}
 

@@ -1,20 +1,32 @@
-#数据选择模块
+# 数据选择模块
 data-selection:
   tag: 数据选择
-  mock: 接口定义阶段：内存模拟数据，未访问数据库
-  # ---NameSelectionController 接口
   trailer:
     summary: 获取挂车名称列表（条件＋分页）
   fleet:
     summary: 获取车队名称列表（条件＋分页）
     description: 为运单分配车队提供可选车队。按车队名称模糊匹配，查询成功且没有可选项时返回空数组。文档模式返回模拟数据。
-  # ---TrailerNameQuery / FleetNameQuery / TrailerNameDTO / FleetNameDTO 字段
+  oil-card:
+    summary: 获取司机油卡名称列表（条件）
+  driver-bank:
+    summary: 获取司机银行卡名称列表（条件）
+  employee:
+    summary: 获取人员名称列表（条件）
   field:
     bracketId: 挂车ID
     bracketNo: 挂车号
     fleetId: 车队ID
     fleetName: 车队名称
-  # ---文档模式模拟数据
+    driverId: 司机ID
+    enterpriseId: 企业ID
+    oilCardId: 油卡ID
+    oilCardNo: 油卡号
+    bankId: 银行卡ID
+    bankName: 银行名称
+    actualName: 人员姓名
+    departmentId: 部门ID
+    employeeId: 人员ID
+  mock: 接口定义阶段：内存模拟数据，未访问数据库
   mockData:
     trailerNo: 沪A1001挂
     trailerNo1: 沪A1001挂
@@ -24,82 +36,19 @@ data-selection:
     fleetName1: 华东运输车队
     fleetName2: 华南运输车队
     fleetName3: 北方物流车队
-
-#油卡管理模块
-oil-card:
-  tag: 油卡管理
-  # ---OilCardController 接口
-  query-all:
-    summary: 获取司机油卡名称列表（条件）
-  # ---OilCardQuery / OilCardNameVO 字段
-  field:
-    driverId: 司机ID
-    enterpriseId: 企业ID
-    oilCardId: 油卡ID
-    oilCardNo: 油卡号
-
-#司机银行卡模块
-driver-bank:
-  tag: 司机银行卡
-  # ---DriverBankController 接口
-  query-all:
-    summary: 获取司机银行卡名称列表（条件）
-  # ---DriverBankQuery / DriverBankNameVO 字段
-  field:
-    driverId: 司机ID
-    bankId: 银行卡ID
-    bankName: 银行名称
-  # ---文档模式模拟数据
-  mock:
     bankName1: 中国银行
     bankName2: 中国工商银行
-
-#人员管理模块
-employee:
-  tag: 人员管理
-  # ---EmployeeController 接口
-  query-all:
-    summary: 获取人员名称列表（条件）
-  # ---EmployeeQuery / EmployeeNameVO 字段
-  field:
-    actualName: 人员姓名
-    departmentId: 部门ID
-    employeeId: 人员ID
-  # ---文档模式模拟数据
-  mock:
     actualName1: 张伟
     actualName2: 李娜
 
-#文件服务模块
-file:
-  tag: 文件服务
-  # ---FileController 接口
-  upload-file:
-    summary: 上传文件
-  download-file:
-    summary: 下载文件
-  query-by-key:
-    summary: 获取文件URL
-  # ---FileUploadDTO / FileDTO 字段
-  field:
-    file: 文件
-    fileId: 文件ID（字符串）
-    fileKey: 文件键
-    fileName: 文件名称
-    fileSize: 文件大小（字节）
-    fileType: 文件类型
-    folderType: 文件夹类型（1 为通用，2 为货主相关）
-
-#通知公告模块
+# 通知公告模块
 notice:
   tag: 通知公告
-  # ---NoticeController 接口
   query-all:
     summary: 按条件获取通知公告列表
     title: 公告标题（模糊搜索）
   query-one:
     summary: 获取通知公告详情
-  # ---NoticeQuery / NoticeDTO 字段
   field:
     noticeId: 公告 ID
     title: 公告标题
@@ -109,3 +58,22 @@ notice:
     author: 发布人
     contentText: 公告正文
     attachment: 附件引用
+
+# 文件服务模块
+file:
+  tag: 文件服务
+  upload-file:
+    summary: 上传文件
+  download-file:
+    summary: 下载文件
+  query-by-key:
+    summary: 获取文件URL
+  field:
+    file: 文件
+    fileId: 文件ID（字符串）
+    fileKey: 文件键
+    fileName: 文件名称
+    fileSize: 文件大小（字节）
+    fileType: 文件类型
+    folderType: 文件夹类型（1 为通用，2 为货主相关）
+

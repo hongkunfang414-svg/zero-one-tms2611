@@ -22,10 +22,10 @@
 void OrderLookupController::describePagination(oatpp::web::server::api::Endpoint::Info& info)
 {
 	auto& pageIndex = info.queryParams["pageIndex"];
-	pageIndex.description = ZH_WORDS_GETTER("order-lookup.field.pageIndex");
+	pageIndex.description = ZH_WORDS_GETTER("order.list-field.pageIndex");
 	pageIndex.required = false;
 	auto& pageSize = info.queryParams["pageSize"];
-	pageSize.description = ZH_WORDS_GETTER("order-lookup.field.pageSize");
+	pageSize.description = ZH_WORDS_GETTER("order.list-field.pageSize");
 	pageSize.required = false;
 }
 
@@ -53,7 +53,7 @@ BusinessTypesJsonVO::Wrapper OrderLookupController::execQueryBusinessTypes()
 #else
 	auto item = BusinessTypeOptionDTO::createShared();
 	item->businessTypeId = "10001";
-	item->businessTypeName = ZH_WORDS_GETTER("order-lookup.example.businessTypeName");
+	item->businessTypeName = ZH_WORDS_GETTER("order.list-example.businessTypeName");
 	auto rows = oatpp::List<BusinessTypeOptionDTO::Wrapper>::createShared();
 	rows->push_back(item);
 	result->success(rows);
@@ -96,8 +96,8 @@ GoodsPageJsonVO::Wrapper OrderLookupController::execQueryGoods(const GoodsLookup
 	{
 		auto item = GoodsOptionDTO::createShared();
 		item->goodsId = "30001";
-		item->goodsName = ZH_WORDS_GETTER("order-lookup.example.goodsName");
-		item->goodsType = ZH_WORDS_GETTER("order-lookup.example.goodsType");
+		item->goodsName = ZH_WORDS_GETTER("order.list-example.goodsName");
+		item->goodsType = ZH_WORDS_GETTER("order.list-example.goodsType");
 		page->addData(item);
 	}
 	result->success(page);
@@ -124,10 +124,10 @@ OrdersPageJsonVO::Wrapper OrderLookupController::execQueryOrders(const OrderList
 		auto item = OrderSummaryDTO::createShared();
 		item->orderId = "40001";
 		item->orderNo = "TDD202610220009";
-		item->shipperShortName = ZH_WORDS_GETTER("order-lookup.example.shipperName");
-		item->dispatcherName = ZH_WORDS_GETTER("order-lookup.example.dispatcherName");
+		item->shipperShortName = ZH_WORDS_GETTER("order.list-example.shipperName");
+		item->dispatcherName = ZH_WORDS_GETTER("order.list-example.dispatcherName");
 		item->status = 30;
-		item->statusName = ZH_WORDS_GETTER("order-lookup.example.statusName");
+		item->statusName = ZH_WORDS_GETTER("order.list-example.statusName");
 		item->loadTime = "2026-10-22 11:44:00";
 		item->unloadTime = "2026-10-23 11:44:00";
 		page->addData(item);

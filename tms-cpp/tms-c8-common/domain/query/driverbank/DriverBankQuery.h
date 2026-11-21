@@ -34,7 +34,7 @@ class DriverBankQuery : public oatpp::DTO
 	DTO_FIELD(String, driverId);
 	DTO_FIELD_INFO(driverId) {
 		info->required = true;
-		info->description = ZH_WORDS_GETTER("driver-bank.field.driverId");
+		info->description = ZH_WORDS_GETTER("data-selection.field.driverId");
 	}
 };
 

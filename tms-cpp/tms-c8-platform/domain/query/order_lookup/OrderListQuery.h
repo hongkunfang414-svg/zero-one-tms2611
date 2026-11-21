@@ -35,16 +35,16 @@ class OrderListQuery : public PageQuery
 	DTO_INIT(OrderListQuery, PageQuery);
 
 	// Order number or shipper short name, matched by containment
-	API_DTO_FIELD_REQUIRE(String, orderKeyword, ZH_WORDS_GETTER("order-lookup.field.orderKeyword"), false);
+	API_DTO_FIELD_REQUIRE(String, orderKeyword, ZH_WORDS_GETTER("order.list-field.orderKeyword"), false);
 
 	// Transport type codes of t_order.business_type_code, comma separated without spaces
-	API_DTO_FIELD_REQUIRE(String, transportTypes, ZH_WORDS_GETTER("order-lookup.field.transportTypes"), false);
+	API_DTO_FIELD_REQUIRE(String, transportTypes, ZH_WORDS_GETTER("order.list-field.transportTypes"), false);
 
 	// Order status codes of t_order.status, comma separated without spaces
-	API_DTO_FIELD_REQUIRE(String, statuses, ZH_WORDS_GETTER("order-lookup.field.statuses"), false);
+	API_DTO_FIELD_REQUIRE(String, statuses, ZH_WORDS_GETTER("order.list-field.statuses"), false);
 
 	// One creation date in yyyy-MM-dd form, compared with t_order.create_time
-	API_DTO_FIELD_REQUIRE(String, createdDate, ZH_WORDS_GETTER("order-lookup.field.createdDate"), false);
+	API_DTO_FIELD_REQUIRE(String, createdDate, ZH_WORDS_GETTER("order.list-field.createdDate"), false);
 };
 
 #include OATPP_CODEGEN_END(DTO)

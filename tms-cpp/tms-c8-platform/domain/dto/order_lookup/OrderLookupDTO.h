@@ -34,9 +34,9 @@ class BusinessTypeOptionDTO : public oatpp::DTO
 	DTO_INIT(BusinessTypeOptionDTO, DTO);
 
 	// Business type ID, filled into t_order.container_business_type_id
-	API_DTO_FIELD_REQUIRE(String, businessTypeId, ZH_WORDS_GETTER("order-lookup.field.businessTypeId"), true);
+	API_DTO_FIELD_REQUIRE(String, businessTypeId, ZH_WORDS_GETTER("order.list-field.businessTypeId"), true);
 	// Business type name shown in the option list
-	API_DTO_FIELD_REQUIRE(String, businessTypeName, ZH_WORDS_GETTER("order-lookup.field.businessTypeName"), true);
+	API_DTO_FIELD_REQUIRE(String, businessTypeName, ZH_WORDS_GETTER("order.list-field.businessTypeName"), true);
 };
 
 /**
@@ -48,9 +48,9 @@ class CabinetTypeOptionDTO : public oatpp::DTO
 	DTO_INIT(CabinetTypeOptionDTO, DTO);
 
 	// Cabinet type ID
-	API_DTO_FIELD_REQUIRE(String, cabinetId, ZH_WORDS_GETTER("order-lookup.field.cabinetId"), true);
+	API_DTO_FIELD_REQUIRE(String, cabinetId, ZH_WORDS_GETTER("order.list-field.cabinetId"), true);
 	// Cabinet type name, for example 20GP or 40HQ
-	API_DTO_FIELD_REQUIRE(String, cabinetName, ZH_WORDS_GETTER("order-lookup.field.cabinetName"), true);
+	API_DTO_FIELD_REQUIRE(String, cabinetName, ZH_WORDS_GETTER("order.list-field.cabinetName"), true);
 };
 
 /**
@@ -62,11 +62,11 @@ class GoodsOptionDTO : public oatpp::DTO
 	DTO_INIT(GoodsOptionDTO, DTO);
 
 	// Goods ID
-	API_DTO_FIELD_REQUIRE(String, goodsId, ZH_WORDS_GETTER("order-lookup.field.goodsId"), true);
+	API_DTO_FIELD_REQUIRE(String, goodsId, ZH_WORDS_GETTER("order.list-field.goodsId"), true);
 	// Goods name, filled into the order form
-	API_DTO_FIELD_REQUIRE(String, goodsName, ZH_WORDS_GETTER("order-lookup.field.goodsName"), true);
+	API_DTO_FIELD_REQUIRE(String, goodsName, ZH_WORDS_GETTER("order.list-field.goodsName"), true);
 	// Goods type text, filled back into the order form together with the name
-	API_DTO_FIELD_REQUIRE(String, goodsType, ZH_WORDS_GETTER("order-lookup.field.goodsType"), true);
+	API_DTO_FIELD_REQUIRE(String, goodsType, ZH_WORDS_GETTER("order.list-field.goodsType"), true);
 };
 
 /**
@@ -78,21 +78,21 @@ class OrderSummaryDTO : public oatpp::DTO
 	DTO_INIT(OrderSummaryDTO, DTO);
 
 	// Order ID
-	API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order-lookup.field.orderId"), true);
+	API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order.list-field.orderId"), true);
 	// Order number
-	API_DTO_FIELD_REQUIRE(String, orderNo, ZH_WORDS_GETTER("order-lookup.field.orderNo"), true);
+	API_DTO_FIELD_REQUIRE(String, orderNo, ZH_WORDS_GETTER("order.list-field.orderNo"), true);
 	// Shipper short name
-	API_DTO_FIELD_REQUIRE(String, shipperShortName, ZH_WORDS_GETTER("order-lookup.field.shipperShortName"), true);
+	API_DTO_FIELD_REQUIRE(String, shipperShortName, ZH_WORDS_GETTER("order.list-field.shipperShortName"), true);
 	// Dispatcher name
-	API_DTO_FIELD_REQUIRE(String, dispatcherName, ZH_WORDS_GETTER("order-lookup.field.dispatcherName"), true);
+	API_DTO_FIELD_REQUIRE(String, dispatcherName, ZH_WORDS_GETTER("order.list-field.dispatcherName"), true);
 	// Order status code
-	API_DTO_FIELD_REQUIRE(Int32, status, ZH_WORDS_GETTER("order-lookup.field.status"), true);
+	API_DTO_FIELD_REQUIRE(Int32, status, ZH_WORDS_GETTER("order.list-field.status"), true);
 	// Order status name displayed on the order card
-	API_DTO_FIELD_REQUIRE(String, statusName, ZH_WORDS_GETTER("order-lookup.field.statusName"), true);
+	API_DTO_FIELD_REQUIRE(String, statusName, ZH_WORDS_GETTER("order.list-field.statusName"), true);
 	// Loading time, omitted when the order has no loading plan yet
-	API_DTO_FIELD_REQUIRE(String, loadTime, ZH_WORDS_GETTER("order-lookup.field.loadTime"), false);
+	API_DTO_FIELD_REQUIRE(String, loadTime, ZH_WORDS_GETTER("order.list-field.loadTime"), false);
 	// Unloading time, omitted when the order has no unloading plan yet
-	API_DTO_FIELD_REQUIRE(String, unloadTime, ZH_WORDS_GETTER("order-lookup.field.unloadTime"), false);
+	API_DTO_FIELD_REQUIRE(String, unloadTime, ZH_WORDS_GETTER("order.list-field.unloadTime"), false);
 };
 
 /**

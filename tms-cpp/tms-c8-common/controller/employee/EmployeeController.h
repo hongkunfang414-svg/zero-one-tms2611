@@ -28,7 +28,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("employee.tag")
+#define API_TAG ZH_WORDS_GETTER("data-selection.tag")
 
 /**
  * Employee query endpoints for the mobile side.
@@ -39,7 +39,7 @@ class EmployeeController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(EmployeeController);
 public:
 	// Endpoint info: query employee name list by condition
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("employee.query-all.summary"),
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.employee.summary"),
 		queryEmployeeNameList, EmployeeQuery, EmployeeNameVOListVO::Wrapper, API_TAG);
 	// Endpoint binding
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/employee/query-all", queryEmployeeNameList,
@@ -53,12 +53,12 @@ private:
 		// Mock item 1
 		auto item1 = EmployeeNameVO::createShared();
 		item1->employeeId = 3001;
-		item1->actualName = ZH_WORDS_GETTER("employee.mock.actualName1");
+		item1->actualName = ZH_WORDS_GETTER("data-selection.mockData.actualName1");
 		vo->data->push_back(item1);
 		// Mock item 2
 		auto item2 = EmployeeNameVO::createShared();
 		item2->employeeId = 3002;
-		item2->actualName = ZH_WORDS_GETTER("employee.mock.actualName2");
+		item2->actualName = ZH_WORDS_GETTER("data-selection.mockData.actualName2");
 		vo->data->push_back(item2);
 		return vo;
 	}

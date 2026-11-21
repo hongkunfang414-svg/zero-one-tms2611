@@ -34,7 +34,7 @@ class GoodsLookupQuery : public PageQuery
 	DTO_INIT(GoodsLookupQuery, PageQuery);
 
 	// Goods name, matched by containment
-	API_DTO_FIELD_REQUIRE(String, goodsKeyword, ZH_WORDS_GETTER("order-lookup.field.goodsKeyword"), false);
+	API_DTO_FIELD_REQUIRE(String, goodsKeyword, ZH_WORDS_GETTER("order.list-field.goodsKeyword"), false);
 };
 
 #include OATPP_CODEGEN_END(DTO)

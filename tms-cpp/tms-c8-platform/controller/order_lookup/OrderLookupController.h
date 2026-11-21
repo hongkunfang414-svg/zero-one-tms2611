@@ -30,7 +30,7 @@ using namespace oatpp;
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("order-lookup.tag")
+#define API_TAG ZH_WORDS_GETTER("order.tag")
 
 /**
  * Order lookup controller of the platform side.
@@ -45,9 +45,9 @@ class OrderLookupController : public oatpp::web::server::api::ApiController
 public:
 	// 1.1 Describe the business type option interface
 	ENDPOINT_INFO(queryBusinessTypes) {
-		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.business-types.summary"),
+		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.business-types.summary"),
 			BusinessTypesJsonVO::Wrapper, API_TAG);
-		info->description = ZH_WORDS_GETTER("order-lookup.business-types.description");
+		info->description = ZH_WORDS_GETTER("order.business-types.description");
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
 #ifdef _RELEASE_DOC_
@@ -60,9 +60,9 @@ public:
 
 	// 2.1 Describe the cabinet type option interface
 	ENDPOINT_INFO(queryCabinetTypes) {
-		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.cabinet-types.summary"),
+		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.cabinet-types.summary"),
 			CabinetTypesJsonVO::Wrapper, API_TAG);
-		info->description = ZH_WORDS_GETTER("order-lookup.cabinet-types.description");
+		info->description = ZH_WORDS_GETTER("order.cabinet-types.description");
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
 #ifdef _RELEASE_DOC_
@@ -75,13 +75,13 @@ public:
 
 	// 3.1 Describe the goods name option interface
 	ENDPOINT_INFO(queryGoods) {
-		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.goods.summary"),
+		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.goods.summary"),
 			GoodsPageJsonVO::Wrapper, API_TAG);
-		info->description = ZH_WORDS_GETTER("order-lookup.goods.description");
+		info->description = ZH_WORDS_GETTER("order.goods.description");
 		API_DEF_QUERY_PARAM_BUILD(GoodsLookupQuery);
 		describePagination(*info);
 		info->queryParams["goodsKeyword"].addExample("matching",
-			oatpp::String(ZH_WORDS_GETTER("order-lookup.example.goodsName")));
+			oatpp::String(ZH_WORDS_GETTER("order.list-example.goodsName")));
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
 		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
 #ifdef _RELEASE_DOC_
@@ -94,9 +94,9 @@ public:
 
 	// 4.1 Describe the order list interface
 	ENDPOINT_INFO(queryOrders) {
-		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order-lookup.list.summary"),
+		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.list.summary"),
 			OrdersPageJsonVO::Wrapper, API_TAG);
-		info->description = ZH_WORDS_GETTER("order-lookup.list.description");
+		info->description = ZH_WORDS_GETTER("order.list.description");
 		API_DEF_QUERY_PARAM_BUILD(OrderListQuery);
 		describePagination(*info);
 		info->queryParams["orderKeyword"].addExample("matching", oatpp::String("TDD202610220009"));

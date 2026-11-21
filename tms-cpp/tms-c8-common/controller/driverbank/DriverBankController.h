@@ -28,7 +28,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("driver-bank.tag")
+#define API_TAG ZH_WORDS_GETTER("data-selection.tag")
 
 /**
  * Driver bank card query endpoints for the mobile side.
@@ -39,7 +39,7 @@ class DriverBankController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(DriverBankController);
 public:
 	// Endpoint info: query driver bank card name list by condition
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("driver-bank.query-all.summary"),
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.driver-bank.summary"),
 		queryDriverBankNameList, DriverBankQuery, DriverBankNameVOListVO::Wrapper, API_TAG);
 	// Endpoint binding
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/driver-bank/query-all", queryDriverBankNameList,
@@ -53,12 +53,12 @@ private:
 		// Mock item 1
 		auto item1 = DriverBankNameVO::createShared();
 		item1->bankId = 2001;
-		item1->bankName = ZH_WORDS_GETTER("driver-bank.mock.bankName1");
+		item1->bankName = ZH_WORDS_GETTER("data-selection.mockData.bankName1");
 		vo->data->push_back(item1);
 		// Mock item 2
 		auto item2 = DriverBankNameVO::createShared();
 		item2->bankId = 2002;
-		item2->bankName = ZH_WORDS_GETTER("driver-bank.mock.bankName2");
+		item2->bankName = ZH_WORDS_GETTER("data-selection.mockData.bankName2");
 		vo->data->push_back(item2);
 		return vo;
 	}

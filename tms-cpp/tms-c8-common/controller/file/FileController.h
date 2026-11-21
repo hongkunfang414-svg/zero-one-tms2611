@@ -33,7 +33,7 @@ class FileController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(FileController);
 public:
-	//定义文件上传接口
+	// Define the file upload interface
     API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload-file.summary"), uploadFile,
         FileUploadDTO::Wrapper, FileUploadJsonVO::Wrapper, API_TAG);
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/uploadFile", uploadFile,
@@ -46,7 +46,7 @@ public:
     // Endpoint binding
     API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/file/query-by-key", queryFileUrl, QUERY(String, fileKey),
                               execQueryFileUrl(fileKey));
-    // 定义文件下载接口
+    // Define the file download interface
     ENDPOINT_INFO(downloadFile)
     {
         API_DEF_ADD_TITLE(ZH_WORDS_GETTER("file.download-file.summary"));

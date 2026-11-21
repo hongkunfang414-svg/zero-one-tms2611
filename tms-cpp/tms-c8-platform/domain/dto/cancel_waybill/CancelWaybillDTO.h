@@ -36,7 +36,7 @@ class CancelWaybillDTO : public oatpp::DTO
 	// Waybill id, primary key of table t_waybill
 	DTO_FIELD(String, waybillId) = "1900000000000000001";
 	DTO_FIELD_INFO(waybillId) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-id");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 		info->required = true;
 	}
 

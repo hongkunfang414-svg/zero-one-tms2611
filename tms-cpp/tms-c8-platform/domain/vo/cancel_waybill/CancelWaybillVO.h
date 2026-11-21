@@ -36,19 +36,19 @@ class CancelWaybillVO : public oatpp::DTO
 	// Waybill id
 	DTO_FIELD(String, waybillId) = "1900000000000000001";
 	DTO_FIELD_INFO(waybillId) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-id");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 	}
 
 	// Waybill number, column waybill_number of table t_waybill
 	DTO_FIELD(String, waybillNumber) = "TYD202611210001";
 	DTO_FIELD_INFO(waybillNumber) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-number");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillNumber");
 	}
 
 	// Waybill status after the operation, 50 means cancelled
 	DTO_FIELD(Int32, waybillStatus) = 50;
 	DTO_FIELD_INFO(waybillStatus) {
-		info->description = ZH_WORDS_GETTER("waybill.field.waybill-status");
+		info->description = ZH_WORDS_GETTER("waybill.field.waybillStatus");
 	}
 };
 

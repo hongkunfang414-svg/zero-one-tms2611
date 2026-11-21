@@ -37,7 +37,7 @@ class WaybillController : public oatpp::web::server::api::ApiController
 
 public:
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("waybill.query-car-cost-category.summary"),
+        ZH_WORDS_GETTER("data-selection.car-cost-category.summary"),
         queryCarCostCategories,
         CarCostCategoryListJsonVO::Wrapper,
         API_TAG,

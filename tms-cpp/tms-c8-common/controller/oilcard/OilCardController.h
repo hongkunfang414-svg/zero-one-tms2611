@@ -28,7 +28,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("oil-card.tag")
+#define API_TAG ZH_WORDS_GETTER("data-selection.tag")
 
 /**
  * Oil card query endpoints for the mobile side.
@@ -39,7 +39,7 @@ class OilCardController : public oatpp::web::server::api::ApiController
 	API_ACCESS_DECLARE(OilCardController);
 public:
 	// Endpoint info: query oil card name list by condition
-	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("oil-card.query-all.summary"),
+	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.oil-card.summary"),
 		queryOilCardNameList, OilCardQuery, OilCardNameListVO::Wrapper, API_TAG);
 	// Endpoint binding
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/oil-card/query-all", queryOilCardNameList,

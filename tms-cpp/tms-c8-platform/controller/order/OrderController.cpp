@@ -176,7 +176,7 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Int64
     detail->orderId = orderId;
     detail->orderNo = formatOrderNo(orderId);
     detail->status = 10;
-    detail->statusName = ZH_WORDS_GETTER("order.example.status-name");
+    detail->statusName = ZH_WORDS_GETTER("order.example.statusName");
     detail->scheduleFlag = 1;
     detail->shipperName = "Demo Shipper";
     detail->scheduleName = "Demo Dispatcher";
