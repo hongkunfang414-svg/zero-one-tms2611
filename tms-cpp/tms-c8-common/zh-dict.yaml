@@ -106,3 +106,16 @@ file:
     fileType: 文件类型
     folderType: 文件夹类型（1 为通用，2 为货主相关）
 
+# 首页模块
+home:
+  tag: 首页
+  carousel-list:
+    summary: 获取轮播图列表
+  field:
+    carouselType: 轮播图类型
+    picId: 图片编号
+    title: 图片标题
+    imageUrl: 图片访问地址
+    sequence: 显示顺序
+    carouselList: 轮播图列表
+

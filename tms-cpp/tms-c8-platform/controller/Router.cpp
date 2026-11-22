@@ -25,7 +25,6 @@
 #include "flow_approval/FlowApprovalController.h"
 #include "waybill/CompleteWaybillController.h"
 #include "waybill/CancelWaybillController.h"
-#include "home/CarouselListController.h"
 #include "waybill/WaybillDetailController.h"
 #include "waybill/LoadUnloadRecordListController.h"
 #include "waybill/LoadUnloadDetailController.h"
@@ -56,7 +55,6 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	
-	ROUTER_SIMPLE_BIND(CarouselListController);
 	ROUTER_SIMPLE_BIND(WaybillDetailController);
 	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
 	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);

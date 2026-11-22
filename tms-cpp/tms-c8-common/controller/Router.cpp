@@ -11,6 +11,7 @@
 #include "file/FileController.h"
 #include "notice/NoticeController.h"
 #include "controller/data_selection/DataSelectionController.h"
+#include "controller/home/CarouselListController.h"
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
 // Simplified controller binding macro
@@ -37,7 +38,9 @@ void Router::initRouter() {
 	// Bind file URL query endpoint
 	ROUTER_SIMPLE_BIND(FileController);
 	ROUTER_SIMPLE_BIND(NoticeController);
-	// Bind the merged data selection endpoints (area/shipper/driver/vehicle/trailer/fleet)
+	// Bind the merged data selection endpoints (area/shipper/driver/vehicle/trailer/fleet/car-cost-category)
 	ROUTER_SIMPLE_BIND(DataSelectionController);
+	// Bind the home page carousel list endpoint
+	ROUTER_SIMPLE_BIND(CarouselListController);
 }
 
