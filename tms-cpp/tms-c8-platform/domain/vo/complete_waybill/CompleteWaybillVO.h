@@ -51,8 +51,8 @@ class CompleteWaybillVO : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("waybill.field.waybill-status");
 	}
 
-	// Complete date written back to the waybill
-	DTO_FIELD(String, completeTime) = "2026-11-21";
+	// Complete time written back to the waybill
+	DTO_FIELD(String, completeTime) = "2026-11-21 17:45:38";
 	DTO_FIELD_INFO(completeTime) {
 		info->description = ZH_WORDS_GETTER("waybill.field.complete-time");
 	}

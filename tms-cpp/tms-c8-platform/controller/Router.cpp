@@ -21,6 +21,7 @@
 #include "ApiHelper.h"
 #include "complete_waybill/CompleteWaybillController.h"
 #include "cancel_waybill/CancelWaybillController.h"
+#include "payable_settlement/PayableSettlementController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -44,5 +45,6 @@ void Router::initRouter()
 	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
+	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	
 }

@@ -22,7 +22,6 @@
 
 #include "domain/GlobalInclude.h"
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/dto/cancel_waybill/CancelWaybillDTO.h"
 #include "domain/vo/cancel_waybill/CancelWaybillVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -31,8 +30,8 @@
 
 /**
  * Waybill controller.
- * It holds the endpoint used by the client to cancel a waybill which is
- * still pending or in transport.
+ * It holds the endpoint used by the client to cancel a waybill which has not
+ * been cancelled yet.
  */
 class CancelWaybillController : public oatpp::web::server::api::ApiController
 {
@@ -45,14 +44,15 @@ public:
 		CancelWaybillJsonVO::Wrapper,
 		API_TAG,
 		info->description = ZH_WORDS_GETTER("waybill.cancel.description");
+		API_DEF_ADD_PATH_PARAMS(String, "waybillId", ZH_WORDS_GETTER("waybill.field.waybill-id"), "1900000000000000001", true);
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/waybill/cancel", cancelWaybill,
-		BODY_DTO(CancelWaybillDTO::Wrapper, dto),
-		execCancelWaybill(dto, authObject->getPayload()));
+	API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/waybill/cancel/{waybillId}", cancelWaybill,
+		PATH(String, waybillId),
+		execCancelWaybill(waybillId, authObject->getPayload()));
 private:
 	// Set the waybill status to cancelled
-	CancelWaybillJsonVO::Wrapper execCancelWaybill(const CancelWaybillDTO::Wrapper& dto,
+	CancelWaybillJsonVO::Wrapper execCancelWaybill(const String& waybillId,
 		const PayloadDTO& payload);
 };
 

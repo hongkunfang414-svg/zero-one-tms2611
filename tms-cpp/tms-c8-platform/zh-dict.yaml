@@ -7,10 +7,21 @@ waybill:
     description: 将运输中的运单标记为运输完成，并记录完成时间（运单状态 10待接单 20运输中 30运输完成 50作废）
   cancel:
     summary: 作废运单
-    description: 将待接单或运输中的运单标记为作废（状态 10待接单 20运输中 30运输完成 50作废）；运单已完成或已作废时返回失败
+    description: 将运单标记为作废（状态 50）；待接单 10、运输中 20、运输完成 30 均可作废，已作废 50 的运单返回失败
+  payable-settlement:
+    summary: 应付结算
+    description: 提交运单应付结算，写入收款银行、开户名与银行账号，并把运单置为已支付；油卡费用不在本接口结算（走油卡充值流程），已支付的运单返回失败
   field:
     waybill-id: 运单ID
     waybill-number: 运单号
-    complete-time: 完成时间，格式 yyyy-MM-dd
+    complete-time: 完成时间，格式 yyyy-MM-dd HH:mm:ss
     waybill-status: 运单状态 10待接单 20运输中 30运输完成 50作废
-    remark: 备注
+    remark-limit: 备注，最多 140 字
+    receive-bank-name: 收款银行
+    account-name: 开户名
+    bank-account: 银行账号
+    payable-amount: 应付金额（不含油卡费用）
+    pay-status: 应付结算状态 0未申请 1已支付
+  sample:
+    bank-name: 中国工商银行
+    account-name: 成昆
