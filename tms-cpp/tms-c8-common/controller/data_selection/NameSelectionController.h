@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -38,11 +38,20 @@ public:
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.trailer.summary"),
         queryTrailerNames, TrailerNamePageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(TrailerNameQuery);
+        info->description = ZH_WORDS_GETTER("data-selection.description");
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
         info->responses[Status::CODE_200].addExample("mock", TrailerNamePageJsonVO::createShared());
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+        auto invalidParameters = NoDataJsonVO::createShared();
+        invalidParameters->code = 9994;
+        invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
+            .addExample("invalid", invalidParameters);
+        auto unauthorized = NoDataJsonVO::createShared();
+        unauthorized->code = 401;
+        unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
+            .addExample("unauthorized", unauthorized);
     );
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
@@ -52,16 +61,23 @@ public:
         execTrailerNames(query)
     );
 
-    // Expand the sample query-info macro to retain the contract examples.
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.fleet.summary"),
         queryFleetNames, FleetNamePageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(FleetNameQuery);
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->description = ZH_WORDS_GETTER("data-selection.fleet.description");
+        info->description = ZH_WORDS_GETTER("data-selection.description");
         info->responses[Status::CODE_200].addExample("mock", FleetNamePageJsonVO::createShared());
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+        auto invalidParameters = NoDataJsonVO::createShared();
+        invalidParameters->code = 9994;
+        invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
+            .addExample("invalid", invalidParameters);
+        auto unauthorized = NoDataJsonVO::createShared();
+        unauthorized->code = 401;
+        unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
+            .addExample("unauthorized", unauthorized);
     );
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,

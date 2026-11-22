@@ -17,6 +17,9 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
+#ifndef C8_FLEET_NAME_V_O_H
+#define C8_FLEET_NAME_V_O_H
+
 
 #include "../../dto/data_selection/FleetNameDTO.h"
 #include "domain/vo/JsonVO.h"
@@ -25,6 +28,7 @@ class FleetNamePageJsonVO : public JsonVO<FleetNamePageDTO::Wrapper> {
     DTO_INIT(FleetNamePageJsonVO, JsonVO<FleetNamePageDTO::Wrapper>);
 public:
     FleetNamePageJsonVO() {
+        message = ZH_WORDS_GETTER("data-selection.mock");
         data = FleetNamePageDTO::createShared();
         data->pageSize = 10;
         data->rows = {};
@@ -34,3 +38,5 @@ public:
     }
 };
 #include OATPP_CODEGEN_END(DTO)
+
+#endif // C8_FLEET_NAME_V_O_H
