@@ -1,52 +1,60 @@
 #pragma once
-#include "stdafx.h"
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
-// Required for JSON object mapping
-#include "oatpp/core/data/mapping/ObjectMapper.hpp"
+/*
+ Copyright Zero One Star. All rights reserved.
 
-#include "domain/dto/agreement_dto.hpp"
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+#ifndef _AGREEMENT_CONTROLLER_HPP_
+#define _AGREEMENT_CONTROLLER_HPP_
+
+#include "ApiHelper.h"
+#include "ServerInfo.h"
 #include "domain/query/agreement_query.hpp"
-#include "domain/vo/agreement_vo.hpp"
-#include "domain/vo/common_result_vo.hpp"
+#include "domain/vo/agreement/AgreementJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class AgreementController : public oatpp::web::server::api::ApiController {
+#define API_TAG ZH_WORDS_GETTER("agreement.tag")
+
+class AgreementController : public oatpp::web::server::api::ApiController
+{
+    API_ACCESS_DECLARE(AgreementController);
+
 public:
-    explicit AgreementController(const std::shared_ptr<oatpp::data::mapping::ObjectMapper>& objectMapper)
-        : oatpp::web::server::api::ApiController(objectMapper)
-    {}
+    API_DEF_ENDPOINT_INFO_AUTH(
+        ZH_WORDS_GETTER("agreement.query.summary"),
+        getAgreement,
+        AgreementJsonVO::Wrapper,
+        API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(
+            String,
+            "type",
+            ZH_WORDS_GETTER("agreement.field.type"),
+            "user_agreement",
+            true);
+    );
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
+        API_M_GET,
+        "/mine/query-agreement",
+        getAgreement,
+        AgreementQuery,
+        execGetAgreement(query));
 
-    // The object mapper is injected from the application component, so responses
-    // are serialized with the configured mapper instead of a null one.
-    static std::shared_ptr<AgreementController> createShared(
-        OATPP_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, objectMapper))
-    {
-        return std::make_shared<AgreementController>(objectMapper);
-    }
-
-    ENDPOINT_INFO(getAgreement) {
-        info->summary = u8"\u83b7\u53d6\u534f\u8bae\u5185\u5bb9";
-        info->addResponse<oatpp::Object<AgreementVO>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("GET", "/mine/query-agreement", getAgreement,
-        QUERY(oatpp::String, type))
-    {
-        return createDtoResponse(Status::CODE_200, AgreementVO::createShared());
-    }
-
-    ENDPOINT_INFO(acceptAgreement) {
-        info->summary = u8"\u8bb0\u5f55\u534f\u8bae\u63a5\u53d7";
-        info->addConsumes<oatpp::Object<AgreementAcceptDTO>>("application/json");
-        info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("POST", "/mine/accept-agreement", acceptAgreement,
-        BODY_DTO(oatpp::Object<AgreementAcceptDTO>, dto))
-    {
-        return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());
-    }
+private:
+    AgreementJsonVO::Wrapper execGetAgreement(const AgreementQuery::Wrapper& query);
 };
 
+#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
+
+#endif // !_AGREEMENT_CONTROLLER_HPP_

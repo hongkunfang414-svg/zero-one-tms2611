@@ -1,3 +1,39 @@
+# 意见反馈模块
+feedback:
+  tag: 意见反馈
+  submit:
+    summary: 提交反馈
+  query:
+    summary: 分页查询反馈列表
+  detail:
+    summary: 查询反馈详情
+  field:
+    content: 反馈内容
+    attachment: 反馈附件
+    feedbackId: 反馈ID
+    userId: 用户ID
+    userName: 用户名称
+    departmentId: 部门ID
+    departmentName: 部门名称
+    userType: 用户类型
+    userTypeDesc: 用户类型描述
+    pageIndex: 当前页码
+    pageSize: 每页数据条数
+    searchWord: 搜索词
+    startDate: 开始日期
+    endDate: 结束日期
+    createTime: 创建时间
+    updateTime: 更新时间
+
+# 协议模块
+agreement:
+  tag: 协议管理
+  query:
+    summary: 获取协议内容
+  field:
+    type: 协议类型
+    content: 协议内容
+
 # 数据选择模块
 data-selection:
   description: 名称包含查询，空条件不限；返回分页模拟数据。

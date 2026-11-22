@@ -1,78 +1,95 @@
 #pragma once
-#include "stdafx.h"
-#include "oatpp/web/server/api/ApiController.hpp"
-#include "oatpp/core/macro/codegen.hpp"
-#include "oatpp/core/macro/component.hpp"
-#include "oatpp/core/data/mapping/ObjectMapper.hpp"
+/*
+ Copyright Zero One Star. All rights reserved.
 
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+#ifndef _FEEDBACK_CONTROLLER_HPP_
+#define _FEEDBACK_CONTROLLER_HPP_
+
+#include "ApiHelper.h"
+#include "CustomerAuthorizeHandler.h"
+#include "ServerInfo.h"
 #include "domain/dto/feedback_dto.hpp"
 #include "domain/query/feedback_query.hpp"
-#include "domain/vo/feedback_vo.hpp"
-#include "domain/vo/common_result_vo.hpp"
+#include "domain/vo/BaseJsonVO.h"
+#include "domain/vo/feedback/FeedbackJsonVO.h"
+#include "domain/vo/feedback/FeedbackPageJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-class FeedbackController : public oatpp::web::server::api::ApiController {
+#define API_TAG ZH_WORDS_GETTER("feedback.tag")
+
+class FeedbackController : public oatpp::web::server::api::ApiController
+{
+    API_ACCESS_DECLARE(FeedbackController);
+
 public:
-    explicit FeedbackController(const std::shared_ptr<oatpp::data::mapping::ObjectMapper>& objectMapper)
-        : oatpp::web::server::api::ApiController(objectMapper)
-    {}
+    API_DEF_ENDPOINT_INFO_AUTH(
+        ZH_WORDS_GETTER("feedback.submit.summary"),
+        submitFeedback,
+        StringJsonVO::Wrapper,
+        API_TAG,
+        info->addConsumes<FeedbackSubmitDTO::Wrapper>("application/json");
+    );
+    API_HANDLER_ENDPOINT_AUTH(
+        API_M_POST,
+        "/mine/add-feedback",
+        submitFeedback,
+        BODY_DTO(FeedbackSubmitDTO::Wrapper, dto),
+        execSubmitFeedback(dto, authObject->getPayload()));
 
-    // The object mapper is injected from the application component, so responses
-    // are serialized with the configured mapper instead of a null one.
-    static std::shared_ptr<FeedbackController> createShared(
-        OATPP_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, objectMapper))
-    {
-        return std::make_shared<FeedbackController>(objectMapper);
-    }
+    API_DEF_ENDPOINT_INFO_AUTH(
+        ZH_WORDS_GETTER("feedback.query.summary"),
+        queryFeedback,
+        FeedbackPageJsonVO::Wrapper,
+        API_TAG,
+        API_DEF_ADD_QUERY_PARAMS(UInt64, "pageIndex", ZH_WORDS_GETTER("feedback.field.pageIndex"), 1, true);
+        API_DEF_ADD_QUERY_PARAMS(UInt64, "pageSize", ZH_WORDS_GETTER("feedback.field.pageSize"), 10, true);
+        API_DEF_ADD_QUERY_PARAMS(String, "searchWord", ZH_WORDS_GETTER("feedback.field.searchWord"), "加载", false);
+        API_DEF_ADD_QUERY_PARAMS(String, "startDate", ZH_WORDS_GETTER("feedback.field.startDate"), "2026-11-01", false);
+        API_DEF_ADD_QUERY_PARAMS(String, "endDate", ZH_WORDS_GETTER("feedback.field.endDate"), "2026-11-22", false);
+    );
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
+        API_M_GET,
+        "/admin/feedback/query-all",
+        queryFeedback,
+        FeedbackQuery,
+        execQueryFeedback(query));
 
-    ENDPOINT_INFO(submitFeedback) {
-        info->summary = u8"\u63d0\u4ea4\u53cd\u9988";
-        info->addConsumes<oatpp::Object<FeedbackSubmitDTO>>("application/json");
-        info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("POST", "/mine/add-feedback", submitFeedback,
-        BODY_DTO(oatpp::Object<FeedbackSubmitDTO>, dto))
-    {
-        return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());
-    }
+    API_DEF_ENDPOINT_INFO_QUERY_AUTH(
+        ZH_WORDS_GETTER("feedback.detail.summary"),
+        getFeedbackDetail,
+        FeedbackDetailQuery,
+        FeedbackJsonVO::Wrapper,
+        API_TAG
+    );
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
+        API_M_GET,
+        "/admin/feedback/query-one",
+        getFeedbackDetail,
+        FeedbackDetailQuery,
+        execGetFeedbackDetail(query));
 
-    ENDPOINT_INFO(listFeedback) {
-        info->summary = u8"\u83b7\u53d6\u53cd\u9988\u5217\u8868\uff08\u7ba1\u7406\u5458\uff09";
-        info->addResponse<oatpp::Vector<oatpp::Object<FeedbackVO>>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("GET", "/admin/feedback/query-all", listFeedback,
-        QUERY(oatpp::Int32, pageNum),
-        QUERY(oatpp::Int32, pageSize),
-        QUERY(oatpp::String, userName),
-        QUERY(oatpp::String, status),
-        QUERY(oatpp::String, submitTimeStart))
-    {
-        auto list = oatpp::Vector<oatpp::Object<FeedbackVO>>::createShared();
-        return createDtoResponse(Status::CODE_200, list);
-    }
-
-    ENDPOINT_INFO(getFeedbackDetail) {
-        info->summary = u8"\u83b7\u53d6\u53cd\u9988\u8be6\u60c5";
-        info->addResponse<oatpp::Object<FeedbackVO>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("GET", "/admin/feedback/query-one", getFeedbackDetail,
-        QUERY(oatpp::Int64, id))
-    {
-        return createDtoResponse(Status::CODE_200, FeedbackVO::createShared());
-    }
-
-    ENDPOINT_INFO(updateFeedbackStatus) {
-        info->summary = u8"\u66f4\u65b0\u53cd\u9988\u72b6\u6001";
-        info->addConsumes<oatpp::Object<FeedbackStatusDTO>>("application/json");
-        info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
-    }
-    ENDPOINT("PUT", "/admin/feedback/modify-status", updateFeedbackStatus,
-        BODY_DTO(oatpp::Object<FeedbackStatusDTO>, dto))
-    {
-        return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());
-    }
+private:
+    StringJsonVO::Wrapper execSubmitFeedback(
+        const FeedbackSubmitDTO::Wrapper& dto,
+        const PayloadDTO& payload);
+    FeedbackPageJsonVO::Wrapper execQueryFeedback(const FeedbackQuery::Wrapper& query);
+    FeedbackJsonVO::Wrapper execGetFeedbackDetail(const FeedbackDetailQuery::Wrapper& query);
 };
 
+#undef API_TAG
 #include OATPP_CODEGEN_END(ApiController)
 
+#endif // !_FEEDBACK_CONTROLLER_HPP_
