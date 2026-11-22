@@ -24,22 +24,21 @@
 #include <string>
 
 /**
- * Check whether the text matches the pattern yyyy-MM-dd.
- * Only the date part is required, hour/minute/second are not allowed.
- * @param text date text
- * @return true when the text is a valid date text
+ * Check whether the text matches the pattern yyyy-MM-dd HH:mm:ss.
+ * @param text date time text
+ * @return true when the text is a valid date time text
  */
-inline bool isValidDateText(const std::string& text)
+inline bool isValidDateTimeText(const std::string& text)
 {
-	if (text.size() != 10)
+	if (text.size() != 19)
 		return false;
 	// Check the separators first
-	if (text[4] != '-' || text[7] != '-')
+	if (text[4] != '-' || text[7] != '-' || text[10] != ' ' || text[13] != ':' || text[16] != ':')
 		return false;
 	// Every other character must be a digit
 	for (size_t index = 0; index < text.size(); ++index)
 	{
-		if (index == 4 || index == 7)
+		if (index == 4 || index == 7 || index == 10 || index == 13 || index == 16)
 			continue;
 		if (text[index] < '0' || text[index] > '9')
 			return false;
@@ -47,6 +46,9 @@ inline bool isValidDateText(const std::string& text)
 	int year = std::stoi(text.substr(0, 4));
 	int month = std::stoi(text.substr(5, 2));
 	int day = std::stoi(text.substr(8, 2));
+	int hour = std::stoi(text.substr(11, 2));
+	int minute = std::stoi(text.substr(14, 2));
+	int second = std::stoi(text.substr(17, 2));
 	if (year < 1970 || month < 1 || month > 12 || day < 1)
 		return false;
 	// Days of each month, February depends on the leap year
@@ -55,7 +57,11 @@ inline bool isValidDateText(const std::string& text)
 	bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
 	if (month == 2 && isLeapYear)
 		maxDay = 29;
-	return day <= maxDay;
+	if (day > maxDay)
+		return false;
+	if (hour > 23 || minute > 59 || second > 59)
+		return false;
+	return true;
 }
 
 #include OATPP_CODEGEN_BEGIN(DTO)
@@ -75,18 +81,13 @@ class CompleteWaybillDTO : public oatpp::DTO
 		info->required = true;
 	}
 
-	// Complete date, format yyyy-MM-dd
-	DTO_FIELD(String, completeTime) = "2026-11-21";
+	// Complete time, format yyyy-MM-dd HH:mm:ss
+	DTO_FIELD(String, completeTime) = "2026-11-21 17:45:38";
 	DTO_FIELD_INFO(completeTime) {
 		info->description = ZH_WORDS_GETTER("waybill.field.completeTime");
 		info->required = true;
 	}
 
-	// Remark
-	DTO_FIELD(String, remark) = "";
-	DTO_FIELD_INFO(remark) {
-		info->description = ZH_WORDS_GETTER("waybill.field.remark");
-	}
 public:
 	/**
 	 * Validate the request parameters before the business logic runs.
@@ -100,7 +101,7 @@ public:
 			return "waybillId invalidate.";
 		if (!completeTime || completeTime->empty())
 			return "completeTime invalidate.";
-		if (!isValidDateText(*completeTime))
+		if (!isValidDateTimeText(*completeTime))
 			return "completeTime invalidate.";
 		return "";
 	}

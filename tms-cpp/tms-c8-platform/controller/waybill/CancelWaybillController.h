@@ -31,8 +31,8 @@
 
 /**
  * Waybill controller.
- * It holds the endpoint used by the client to cancel a waybill which is
- * still pending or in transport.
+ * It holds the endpoint used by the client to cancel a waybill which has not
+ * been cancelled yet.
  */
 class CancelWaybillController : public oatpp::web::server::api::ApiController
 {
@@ -47,7 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.cancel.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/waybill/cancel", cancelWaybill,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/cancel", cancelWaybill,
 		BODY_DTO(CancelWaybillDTO::Wrapper, dto),
 		execCancelWaybill(dto, authObject->getPayload()));
 private:

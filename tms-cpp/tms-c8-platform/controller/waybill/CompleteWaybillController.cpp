@@ -31,12 +31,15 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 	if (!dto)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
+		jvo->message = "request body invalidate.";
 		return jvo;
 	}
 	std::string errmsg = dto->validate();
 	if (errmsg != "")
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
+		// Return the detailed reason so the client knows which field is wrong
+		jvo->message = errmsg;
 		return jvo;
 	}
 

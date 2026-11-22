@@ -31,19 +31,21 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 	if (!dto)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
+		jvo->message = "request body invalidate.";
 		return jvo;
 	}
 	std::string errmsg = dto->validate();
 	if (errmsg != "")
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
+		// Return the detailed reason so the client knows which field is wrong
+		jvo->message = errmsg;
 		return jvo;
 	}
 
 	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks whether the waybill status is 10 (pending)
-	// or 20 (in transport) and updates the status to 50 (cancelled),
-	// will be implemented in a later work order.
+	// The service layer, which checks that the waybill status is not 50 (already cancelled)
+	// and updates the status to 50 (cancelled), will be implemented in a later work order.
 	// For now the sample data defined in CancelWaybillVO is returned, so that the
 	// Swagger document is able to show a complete response example.
 	auto vo = CancelWaybillVO::createShared();

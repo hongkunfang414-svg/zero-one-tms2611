@@ -2,8 +2,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: qibai
- @Date: 2026/11/21 21:29:29
+ @Author: erstwhile
+ @Date: 2026/11/22 15:00:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -27,7 +27,8 @@
 
 /**
  * Request body of the endpoint "cancel waybill".
- * Field names are kept the same as the columns of table t_waybill.
+ * The fields are exactly the fields of the cancel form: the waybill to cancel
+ * and the optional cancel remark.
  */
 class CancelWaybillDTO : public oatpp::DTO
 {
@@ -40,11 +41,12 @@ class CancelWaybillDTO : public oatpp::DTO
 		info->required = true;
 	}
 
-	// Cancel reason, column remark of table t_waybill
+	// Cancel remark, at most 200 characters
 	DTO_FIELD(String, remark) = "";
 	DTO_FIELD_INFO(remark) {
-		info->description = ZH_WORDS_GETTER("waybill.field.remark");
+		info->description = ZH_WORDS_GETTER("waybill.field.remarkLimit");
 	}
+
 public:
 	/**
 	 * Validate the request parameters before the business logic runs.
@@ -56,9 +58,12 @@ public:
 			return "waybillId invalidate.";
 		if (waybillId->find_first_not_of("0123456789") != std::string::npos)
 			return "waybillId invalidate.";
+		if (remark && remark->size() > 200)
+			return "remark invalidate.";
 		return "";
 	}
 };
 
 #include OATPP_CODEGEN_END(DTO)
+
 #endif // !_CANCEL_WAYBILL_DTO_
