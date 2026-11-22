@@ -11,12 +11,21 @@ waybill:
   payable-settlement:
     summary: 应付结算
     description: 提交运单应付结算，写入收款银行、开户名与银行账号，并把运单置为已支付；油卡费用不在本接口结算（走油卡充值流程），已支付的运单返回失败
+  oil-card-recharge:
+    summary: 油卡充值
+    description: 从运单提交油卡充值申请，选择充值油卡并生成充值单走审批流；运单须为运输完成且未申请应付结算，且油卡费用未提交过充值，否则返回失败
   field:
     waybill-id: 运单ID
     waybill-number: 运单号
     complete-time: 完成时间，格式 yyyy-MM-dd HH:mm:ss
     waybill-status: 运单状态 10待接单 20运输中 30运输完成 50作废
     remark-limit: 备注，最多 140 字
+    oil-card-id: 充值油卡ID（t_oil_card.oil_card_id）
+    oil-card-no: 油卡卡号
+    recharge-apply-id: 充值申请ID
+    recharge-apply-no: 充值单号
+    amount: 充值金额（取运单油卡应付合计）
+    audit-status: 审核状态 1待审核 2审核中 3通过 4驳回 9撤销
     receive-bank-name: 收款银行
     account-name: 开户名
     bank-account: 银行账号

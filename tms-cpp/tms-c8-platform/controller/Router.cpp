@@ -22,6 +22,7 @@
 #include "complete_waybill/CompleteWaybillController.h"
 #include "cancel_waybill/CancelWaybillController.h"
 #include "payable_settlement/PayableSettlementController.h"
+#include "oil_card_recharge/OilCardRechargeController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -46,5 +47,6 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
+	ROUTER_SIMPLE_BIND(OilCardRechargeController);
 	
 }
