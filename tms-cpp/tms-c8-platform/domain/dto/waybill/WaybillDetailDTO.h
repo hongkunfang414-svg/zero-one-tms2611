@@ -19,19 +19,19 @@ class WaybillDetailDTO : public oatpp::DTO
     DTO_INIT(WaybillDetailDTO, DTO);
 
     DTO_FIELD(Int64, waybillId);
-    DTO_FIELD_INFO(waybillId) { info->description = ZH_WORDS_GETTER("waybill.field.waybill-id"); }
+    DTO_FIELD_INFO(waybillId) { info->description = ZH_WORDS_GETTER("waybill.field.waybillId"); }
     DTO_FIELD(String, waybillNumber);
-    DTO_FIELD_INFO(waybillNumber) { info->description = ZH_WORDS_GETTER("waybill.field.waybill-number"); }
+    DTO_FIELD_INFO(waybillNumber) { info->description = ZH_WORDS_GETTER("waybill.field.waybillNumber"); }
     DTO_FIELD(Int32, waybillStatus);
-    DTO_FIELD_INFO(waybillStatus) { info->description = ZH_WORDS_GETTER("waybill.field.waybill-status"); }
+    DTO_FIELD_INFO(waybillStatus) { info->description = ZH_WORDS_GETTER("waybill.field.waybillStatus"); }
     DTO_FIELD(String, routeName);
-    DTO_FIELD_INFO(routeName) { info->description = ZH_WORDS_GETTER("waybill.field.route-name"); }
+    DTO_FIELD_INFO(routeName) { info->description = ZH_WORDS_GETTER("waybill.field.routeName"); }
     DTO_FIELD(String, leadSealNumber);
-    DTO_FIELD_INFO(leadSealNumber) { info->description = ZH_WORDS_GETTER("waybill.field.lead-seal-number"); }
+    DTO_FIELD_INFO(leadSealNumber) { info->description = ZH_WORDS_GETTER("waybill.field.leadSealNumber"); }
     DTO_FIELD(String, driverName);
-    DTO_FIELD_INFO(driverName) { info->description = ZH_WORDS_GETTER("waybill.field.driver-name"); }
+    DTO_FIELD_INFO(driverName) { info->description = ZH_WORDS_GETTER("waybill.field.driverName"); }
     DTO_FIELD(String, vehicleNumber);
-    DTO_FIELD_INFO(vehicleNumber) { info->description = ZH_WORDS_GETTER("waybill.field.vehicle-number"); }
+    DTO_FIELD_INFO(vehicleNumber) { info->description = ZH_WORDS_GETTER("waybill.field.vehicleNumber"); }
 };
 
 #include OATPP_CODEGEN_END(DTO)

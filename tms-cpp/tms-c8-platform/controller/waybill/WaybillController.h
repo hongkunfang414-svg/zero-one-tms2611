@@ -20,9 +20,7 @@
 #ifndef _WAYBILL_CONTROLLER_H_
 #define _WAYBILL_CONTROLLER_H_
 
-#include "domain/query/waybill/CarCostCategoryQuery.h"
 #include "domain/query/waybill/WaybillQuery.h"
-#include "domain/vo/waybill/CarCostCategoryVO.h"
 #include "domain/vo/waybill/WaybillVO.h"
 #include "domain/vo/waybill/WaybillCostVO.h"
 #include "domain/dto/waybill/WaybillCostUpdateDTO.h"
@@ -36,37 +34,6 @@ class WaybillController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(WaybillController);
 
 public:
-    API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("data-selection.car-cost-category.summary"),
-        queryCarCostCategories,
-        CarCostCategoryListJsonVO::Wrapper,
-        API_TAG,
-        API_DEF_ADD_QUERY_PARAMS(
-            String,
-            "keywords",
-            ZH_WORDS_GETTER("waybill.field.keywords"),
-            "fuel",
-            false);
-        API_DEF_ADD_QUERY_PARAMS(
-            Int32,
-            "costType",
-            ZH_WORDS_GETTER("waybill.field.costType"),
-            10,
-            false);
-        API_DEF_ADD_QUERY_PARAMS(
-            Int32,
-            "payMode",
-            ZH_WORDS_GETTER("waybill.field.payMode"),
-            1,
-            false);
-    );
-    API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET,
-        "/car/cost/category/query",
-        queryCarCostCategories,
-        CarCostCategoryQuery,
-        execQueryCarCostCategories(query));
-
     API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.query.summary"),
         queryWaybills,
@@ -171,7 +138,7 @@ public:
     );
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/waybill/query",
+        "/waybill/query-all",
         queryWaybills,
         WaybillQuery,
         execQueryWaybills(query));
@@ -181,13 +148,18 @@ public:
         queryWaybillCosts,
         WaybillCostSummaryJsonVO::Wrapper,
         API_TAG,
-        info->pathParams["waybillId"].addExample("default", oatpp::Int64(10001));
+        API_DEF_ADD_QUERY_PARAMS(
+            Int64,
+            "waybillId",
+            ZH_WORDS_GETTER("waybill.field.waybillId"),
+            10001,
+            true);
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_GET,
-        "/waybill/cost/{waybillId}",
+        "/waybill/query-cost",
         queryWaybillCosts,
-        PATH(Int64, waybillId),
+        QUERY(Int64, waybillId),
         execQueryWaybillCosts(waybillId));
 
     API_DEF_ENDPOINT_INFO_AUTH(
@@ -197,13 +169,12 @@ public:
         API_TAG);
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
-        "/waybill/cost/modify",
+        "/waybill/modify-cost",
         modifyWaybillCosts,
         BODY_DTO(WaybillCostUpdateDTO::Wrapper, dto),
         execModifyWaybillCosts(dto));
 
 private:
-    CarCostCategoryListJsonVO::Wrapper execQueryCarCostCategories(const CarCostCategoryQuery::Wrapper& query);
     WaybillPageJsonVO::Wrapper execQueryWaybills(const WaybillQuery::Wrapper& query);
     WaybillCostSummaryJsonVO::Wrapper execQueryWaybillCosts(const Int64& waybillId);
     WaybillCostResultJsonVO::Wrapper execModifyWaybillCosts(const WaybillCostUpdateDTO::Wrapper& dto);

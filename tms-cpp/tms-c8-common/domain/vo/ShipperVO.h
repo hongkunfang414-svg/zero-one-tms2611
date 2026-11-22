@@ -1,28 +1,49 @@
+#pragma once
+/*
+ Copyright Zero One Star. All rights reserved.
+
+ @Author: erstwhile
+ @Date: 2026/11/22 12:30:00
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
 #ifndef _SHIPPER_VO_H_
 #define _SHIPPER_VO_H_
 
-#include "oatpp/core/macro/codegen.hpp"
-#include "domain/vo/JsonVO.h"
-#include "domain/dto/PageDTO.h"
-
-using namespace oatpp;
+#include "domain/GlobalInclude.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
-/*
- * 货主项：ID + 名称
+/**
+ * One shipper item of the shipper selector: ID and name.
  */
-class ShipperVO : public oatpp::DTO {
-    DTO_INIT(ShipperVO, DTO)
+class ShipperVO : public oatpp::DTO
+{
+	DTO_INIT(ShipperVO, DTO);
 
-    DTO_FIELD(Int64, shipperId);
-    DTO_FIELD(String, consignor);
+	// Shipper ID
+	API_DTO_FIELD_REQUIRE(Int64, shipperId, ZH_WORDS_GETTER("data-selection.field.shipperId"), true);
+	// Shipper name
+	API_DTO_FIELD_REQUIRE(String, consignor, ZH_WORDS_GETTER("data-selection.field.consignor"), true);
 
-    ShipperVO() {
-        shipperId = 1001;
-        consignor = "ACME Logistics";
-    }
+public:
+	ShipperVO()
+	{
+		shipperId = 1001;
+		consignor = "ACME Logistics";
+	}
 };
 
 #include OATPP_CODEGEN_END(DTO)
-#endif
+
+#endif // !_SHIPPER_VO_H_

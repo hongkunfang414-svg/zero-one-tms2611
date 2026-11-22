@@ -2,8 +2,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: zhouyiyekaixin
- @Date: 2026/11/19 10:00:00
+ @Author: erstwhile
+ @Date: 2026/11/22 13:55:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -29,11 +29,14 @@
  */
 class CarCostCategoryQuery : public oatpp::DTO
 {
-    DTO_INIT(CarCostCategoryQuery, DTO);
+	DTO_INIT(CarCostCategoryQuery, DTO);
 
-    API_DTO_FIELD_DEFAULT(String, keywords, ZH_WORDS_GETTER("waybill.field.keywords"));
-    API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("waybill.field.costType"));
-    API_DTO_FIELD_DEFAULT(Int32, payMode, ZH_WORDS_GETTER("waybill.field.payMode"));
+	// Keyword of the category name
+	API_DTO_FIELD_DEFAULT(String, keywords, ZH_WORDS_GETTER("data-selection.field.keywords"));
+	// Cost type
+	API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("data-selection.field.costType"));
+	// Payment mode
+	API_DTO_FIELD_DEFAULT(Int32, payMode, ZH_WORDS_GETTER("data-selection.field.payMode"));
 };
 
 #include OATPP_CODEGEN_END(DTO)

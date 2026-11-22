@@ -21,7 +21,7 @@ class LoadUnloadDetailQuery : public oatpp::DTO
     DTO_FIELD(Int64, voucherId) = 20001;
     DTO_FIELD_INFO(voucherId)
     {
-        info->description = ZH_WORDS_GETTER("waybill.field.voucher-id");
+        info->description = ZH_WORDS_GETTER("waybill.field.voucherId");
         info->required = true;
     }
 };

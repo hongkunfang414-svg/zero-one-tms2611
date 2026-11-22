@@ -21,7 +21,7 @@ class WaybillDetailQuery : public oatpp::DTO
     DTO_FIELD(Int64, waybillId) = 10001;
     DTO_FIELD_INFO(waybillId)
     {
-        info->description = ZH_WORDS_GETTER("waybill.field.waybill-id");
+        info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
         info->required = true;
     }
 };

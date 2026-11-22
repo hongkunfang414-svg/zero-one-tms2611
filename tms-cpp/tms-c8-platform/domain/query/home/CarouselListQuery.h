@@ -21,7 +21,7 @@ class CarouselListQuery : public oatpp::DTO
     DTO_FIELD(Int32, type) = 1;
     DTO_FIELD_INFO(type)
     {
-        info->description = ZH_WORDS_GETTER("home.field.carousel-type");
+        info->description = ZH_WORDS_GETTER("home.field.carouselType");
         info->required = false;
     }
 };

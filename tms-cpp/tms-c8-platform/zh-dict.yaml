@@ -128,13 +128,14 @@ waybill:
   cancel:
     summary: 作废运单
     description: 将待接单或运输中的运单标记为作废（状态 10待接单 20运输中 30运输完成 50作废）；运单已完成或已作废时返回失败
+  detail:
+    summary: 获取运单详情
+  load-unload-record-list:
+    summary: 获取装卸货记录列表
+  load-unload-detail:
+    summary: 获取装卸货详情
   field:
     keywords: 关键字
-    categoryId: 费用类目ID
-    categoryName: 费用类目名称
-    costType: 费用类型
-    payMode: 支付方式
-    sort: 排序
     waybillId: 运单ID
     waybillNumber: 运单号
     waybillStatus: 运单状态 10待接单 20运输中 30运输完成 50作废
@@ -184,13 +185,21 @@ waybill:
     costItemList: 应付费用修改项列表
     receiveCostItemList: 应收费用修改项列表
     message: 处理结果说明
+    leadSealNumber: 铅封号
+    voucherId: 装卸货凭证编号
+    loadUnloadType: 装卸货类型，1为装货，2为卸货
+    location: 装卸货地点
+    longitude: 经度
+    latitude: 纬度
+    attachment: 装卸货附件引用
+    operateTime: 装卸货操作时间
+    recordList: 装卸货记录列表
 
 # 流程审批模块
 flow-approval:
+  tag: 流程审批
   pageIndex: 当前页码，默认1，范围1至1000000000
   pageSize: 每页条数，默认10，范围1至100
-  tag: 流程审批
-  mock: 接口定义阶段：内存模拟数据，未访问数据库
   pending:
     summary: 获取待审批列表（条件＋分页）
     description: 当前员工、当前企业下审核中（auditStatus=2）的事项；本阶段返回固定内存数据。默认第1页、每页10条；日期为闭区间，空日期不限。
@@ -200,6 +209,9 @@ flow-approval:
     exampleRemark: 同意
     rejectRemark: 请补充资料
     mock: 接口定义阶段：仅回显审核请求，未持久化
+  error:
+    invalid: 参数错误
+    unauthorized: 未登录或凭证无效
   field:
     searchWord: 关键字，默认不限，最多200字符
     flowType: 审核类型，0不限；1运单调度审核、2油卡充值审核、3付款审核、4收款审核
@@ -245,9 +257,7 @@ flow-approval:
     extendFieldName9: 扩展标签9
     extendField10: 扩展值10
     extendFieldName10: 扩展标签10
-  error:
-    invalid: 参数错误
-    unauthorized: 未登录或凭证无效
+  mock: 接口定义阶段：内存模拟数据，未访问数据库
   mockData:
     waybill:
       initiatorName: 习杜
@@ -318,47 +328,16 @@ flow-approval:
       name6: ""
       value6: ""
 
-# 数据选择模块
-data-selection:
-  car-cost-category:
-    summary: 获取在途费用类目列表（条件）
-
-test: 测试占位
-
+# 首页模块
 home:
   tag: 首页
   carousel-list:
     summary: 获取轮播图列表
   field:
-    carousel-type: 轮播图类型
-    pic-id: 图片编号
+    carouselType: 轮播图类型
+    picId: 图片编号
     title: 图片标题
-    image-url: 图片访问地址
+    imageUrl: 图片访问地址
     sequence: 显示顺序
-    carousel-list: 轮播图列表
+    carouselList: 轮播图列表
 
-waybill:
-  tag: 运单
-  framework-note: 领域模型与接口框架；当前返回文档示例数据，业务持久化逻辑待实现。
-  detail:
-    summary: 获取运单详情
-  load-unload-record-list:
-    summary: 获取装卸货记录列表
-  load-unload-detail:
-    summary: 获取装卸货详情
-  field:
-    waybill-id: 运单编号
-    waybill-number: 运单号
-    waybill-status: 运单状态
-    route-name: 运输路线名称
-    lead-seal-number: 铅封号
-    driver-name: 司机姓名
-    vehicle-number: 车牌号
-    voucher-id: 装卸货凭证编号
-    load-unload-type: 装卸货类型，1为装货，2为卸货
-    location: 装卸货地点
-    longitude: 经度
-    latitude: 纬度
-    attachment: 装卸货附件引用
-    operate-time: 装卸货操作时间
-    record-list: 装卸货记录列表

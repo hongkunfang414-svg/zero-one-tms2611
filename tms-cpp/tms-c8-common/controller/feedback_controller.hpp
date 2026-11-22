@@ -18,11 +18,12 @@ public:
         : oatpp::web::server::api::ApiController(objectMapper)
     {}
 
-    inline static std::shared_ptr<oatpp::data::mapping::ObjectMapper> s_objectMapper;
-
-    static std::shared_ptr<FeedbackController> createShared()
+    // The object mapper is injected from the application component, so responses
+    // are serialized with the configured mapper instead of a null one.
+    static std::shared_ptr<FeedbackController> createShared(
+        OATPP_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, objectMapper))
     {
-        return std::make_shared<FeedbackController>(s_objectMapper);
+        return std::make_shared<FeedbackController>(objectMapper);
     }
 
     ENDPOINT_INFO(submitFeedback) {
@@ -30,7 +31,7 @@ public:
         info->addConsumes<oatpp::Object<FeedbackSubmitDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("POST", "/api/user/feedback/submit", submitFeedback,
+    ENDPOINT("POST", "/mine/add-feedback", submitFeedback,
         BODY_DTO(oatpp::Object<FeedbackSubmitDTO>, dto))
     {
         return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());
@@ -40,7 +41,7 @@ public:
         info->summary = u8"\u83b7\u53d6\u53cd\u9988\u5217\u8868\uff08\u7ba1\u7406\u5458\uff09";
         info->addResponse<oatpp::Vector<oatpp::Object<FeedbackVO>>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("GET", "/api/admin/feedback/list", listFeedback,
+    ENDPOINT("GET", "/admin/feedback/query-all", listFeedback,
         QUERY(oatpp::Int32, pageNum),
         QUERY(oatpp::Int32, pageSize),
         QUERY(oatpp::String, userName),
@@ -55,7 +56,7 @@ public:
         info->summary = u8"\u83b7\u53d6\u53cd\u9988\u8be6\u60c5";
         info->addResponse<oatpp::Object<FeedbackVO>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("GET", "/api/admin/feedback/detail", getFeedbackDetail,
+    ENDPOINT("GET", "/admin/feedback/query-one", getFeedbackDetail,
         QUERY(oatpp::Int64, id))
     {
         return createDtoResponse(Status::CODE_200, FeedbackVO::createShared());
@@ -66,7 +67,7 @@ public:
         info->addConsumes<oatpp::Object<FeedbackStatusDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("PUT", "/api/admin/feedback/status", updateFeedbackStatus,
+    ENDPOINT("PUT", "/admin/feedback/modify-status", updateFeedbackStatus,
         BODY_DTO(oatpp::Object<FeedbackStatusDTO>, dto))
     {
         return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());

@@ -2,8 +2,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: zhouyiyekaixin
- @Date: 2026/11/19 10:00:00
+ @Author: erstwhile
+ @Date: 2026/11/22 13:55:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -21,16 +21,16 @@
 #define _CAR_COST_CATEGORY_VO_
 
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/dto/waybill/CarCostCategoryDTO.h"
+#include "domain/dto/data_selection/CarCostCategoryDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
  * JSON response containing in-transit cost categories.
  */
-class CarCostCategoryListJsonVO : public JsonVO<List<CarCostCategoryDTO::Wrapper>>
+class CarCostCategoryListJsonVO : public JsonVO<oatpp::List<CarCostCategoryDTO::Wrapper>>
 {
-    DTO_INIT(CarCostCategoryListJsonVO, JsonVO<List<CarCostCategoryDTO::Wrapper>>);
+	DTO_INIT(CarCostCategoryListJsonVO, JsonVO<oatpp::List<CarCostCategoryDTO::Wrapper>>);
 };
 
 #include OATPP_CODEGEN_END(DTO)

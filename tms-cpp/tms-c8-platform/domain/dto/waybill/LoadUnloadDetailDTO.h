@@ -19,11 +19,11 @@ class LoadUnloadDetailDTO : public oatpp::DTO
     DTO_INIT(LoadUnloadDetailDTO, DTO);
 
     DTO_FIELD(Int64, voucherId);
-    DTO_FIELD_INFO(voucherId) { info->description = ZH_WORDS_GETTER("waybill.field.voucher-id"); }
+    DTO_FIELD_INFO(voucherId) { info->description = ZH_WORDS_GETTER("waybill.field.voucherId"); }
     DTO_FIELD(Int64, waybillId);
-    DTO_FIELD_INFO(waybillId) { info->description = ZH_WORDS_GETTER("waybill.field.waybill-id"); }
+    DTO_FIELD_INFO(waybillId) { info->description = ZH_WORDS_GETTER("waybill.field.waybillId"); }
     DTO_FIELD(Int32, type);
-    DTO_FIELD_INFO(type) { info->description = ZH_WORDS_GETTER("waybill.field.load-unload-type"); }
+    DTO_FIELD_INFO(type) { info->description = ZH_WORDS_GETTER("waybill.field.loadUnloadType"); }
     DTO_FIELD(String, location);
     DTO_FIELD_INFO(location) { info->description = ZH_WORDS_GETTER("waybill.field.location"); }
     DTO_FIELD(String, longitude);
@@ -33,7 +33,7 @@ class LoadUnloadDetailDTO : public oatpp::DTO
     DTO_FIELD(String, attachment);
     DTO_FIELD_INFO(attachment) { info->description = ZH_WORDS_GETTER("waybill.field.attachment"); }
     DTO_FIELD(String, operateTime);
-    DTO_FIELD_INFO(operateTime) { info->description = ZH_WORDS_GETTER("waybill.field.operate-time"); }
+    DTO_FIELD_INFO(operateTime) { info->description = ZH_WORDS_GETTER("waybill.field.operateTime"); }
 };
 
 #include OATPP_CODEGEN_END(DTO)

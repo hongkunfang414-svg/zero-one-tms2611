@@ -19,18 +19,19 @@ public:
         : oatpp::web::server::api::ApiController(objectMapper)
     {}
 
-    inline static std::shared_ptr<oatpp::data::mapping::ObjectMapper> s_objectMapper;
-
-    static std::shared_ptr<AgreementController> createShared()
+    // The object mapper is injected from the application component, so responses
+    // are serialized with the configured mapper instead of a null one.
+    static std::shared_ptr<AgreementController> createShared(
+        OATPP_COMPONENT(std::shared_ptr<oatpp::data::mapping::ObjectMapper>, objectMapper))
     {
-        return std::make_shared<AgreementController>(s_objectMapper);
+        return std::make_shared<AgreementController>(objectMapper);
     }
 
     ENDPOINT_INFO(getAgreement) {
         info->summary = u8"\u83b7\u53d6\u534f\u8bae\u5185\u5bb9";
         info->addResponse<oatpp::Object<AgreementVO>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("GET", "/api/user/agreement/get", getAgreement,
+    ENDPOINT("GET", "/mine/query-agreement", getAgreement,
         QUERY(oatpp::String, type))
     {
         return createDtoResponse(Status::CODE_200, AgreementVO::createShared());
@@ -41,7 +42,7 @@ public:
         info->addConsumes<oatpp::Object<AgreementAcceptDTO>>("application/json");
         info->addResponse<oatpp::Object<CommonResultVO>>(Status::CODE_200, "application/json");
     }
-    ENDPOINT("POST", "/api/user/agreement/accept", acceptAgreement,
+    ENDPOINT("POST", "/mine/accept-agreement", acceptAgreement,
         BODY_DTO(oatpp::Object<AgreementAcceptDTO>, dto))
     {
         return createDtoResponse(Status::CODE_200, CommonResultVO::createShared());

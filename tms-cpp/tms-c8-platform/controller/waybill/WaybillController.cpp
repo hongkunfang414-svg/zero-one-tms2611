@@ -21,27 +21,11 @@
 
 namespace
 {
-    CarCostCategoryDTO::Wrapper createCarCostCategoryExample()
-    {
-        return CarCostCategoryDTO::createShared();
-    }
-
     WaybillDTO::Wrapper createWaybillExample()
     {
         return WaybillDTO::createShared();
     }
 
-}
-
-CarCostCategoryListJsonVO::Wrapper WaybillController::execQueryCarCostCategories(
-    const CarCostCategoryQuery::Wrapper& query)
-{
-    auto rows = oatpp::List<CarCostCategoryDTO::Wrapper>::createShared();
-    rows->push_back(createCarCostCategoryExample());
-
-    auto result = CarCostCategoryListJsonVO::createShared();
-    result->success(rows);
-    return result;
 }
 
 WaybillPageJsonVO::Wrapper WaybillController::execQueryWaybills(const WaybillQuery::Wrapper& query)

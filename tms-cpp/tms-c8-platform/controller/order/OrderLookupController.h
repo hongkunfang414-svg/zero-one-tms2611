@@ -21,10 +21,10 @@
 #define _ORDER_LOOKUP_CONTROLLER_H_
 
 #include "domain/vo/BaseJsonVO.h"
-#include "domain/query/order_lookup/GoodsLookupQuery.h"
-#include "domain/query/order_lookup/OrderListQuery.h"
-#include "domain/dto/order_lookup/OrderLookupDTO.h"
-#include "domain/vo/order_lookup/OrderLookupVO.h"
+#include "domain/query/order/GoodsLookupQuery.h"
+#include "domain/query/order/OrderListQuery.h"
+#include "domain/dto/order/OrderLookupDTO.h"
+#include "domain/vo/order/OrderLookupVO.h"
 
 using namespace oatpp;
 
@@ -55,7 +55,7 @@ public:
 #endif
 	}
 	// 1.2 Bind the business type option interface
-	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/platform/orders/business-types",
+	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/order/query-business-types",
 		queryBusinessTypes, execQueryBusinessTypes());
 
 	// 2.1 Describe the cabinet type option interface
@@ -70,7 +70,7 @@ public:
 #endif
 	}
 	// 2.2 Bind the cabinet type option interface
-	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/platform/orders/cabinet-types",
+	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/order/query-cabinet-types",
 		queryCabinetTypes, execQueryCabinetTypes());
 
 	// 3.1 Describe the goods name option interface
@@ -89,7 +89,7 @@ public:
 #endif
 	}
 	// 3.2 Bind the goods name option interface
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/platform/orders/goods-options",
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/order/query-goods",
 		queryGoods, GoodsLookupQuery, execQueryGoods(query));
 
 	// 4.1 Describe the order list interface
@@ -110,7 +110,7 @@ public:
 #endif
 	}
 	// 4.2 Bind the order list interface
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/platform/orders",
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/order/query-all",
 		queryOrders, OrderListQuery, execQueryOrders(query));
 
 private:

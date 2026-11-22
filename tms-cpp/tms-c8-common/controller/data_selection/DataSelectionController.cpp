@@ -1,8 +1,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: C8 interface contract draft
- @Date: 2026/11/20
+ @Author: erstwhile
+ @Date: 2026/11/22 13:40:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "NameSelectionController.h"
+#include "DataSelectionController.h"
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -40,7 +40,46 @@ typename VO::Wrapper mockPage(std::vector<Row> rows, v_uint64 pageIndex, v_uint6
 }
 }
 
-TrailerNamePageJsonVO::Wrapper NameSelectionController::execTrailerNames(const TrailerNameQuery::Wrapper& query)
+AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query t_area by parent code.
+    (void)query;
+    auto result = AreaJsonVO::createShared();
+    auto rows = oatpp::List<Object<AreaVO>>::createShared();
+    rows->push_back(AreaVO::createShared());
+    result->success(rows);
+    result->message = ZH_WORDS_GETTER("data-selection.mock");
+    return result;
+}
+
+ShipperJsonVO::Wrapper DataSelectionController::execQueryShipperPage(const ShipperQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query t_shipper by name.
+    std::vector<ShipperVO::Wrapper> rows;
+    rows.push_back(ShipperVO::createShared());
+    return mockPage<ShipperVO::Wrapper, ShipperPageVO, ShipperJsonVO>(
+        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+}
+
+DriverJsonVO::Wrapper DataSelectionController::execQueryDriverPage(const DriverQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query t_driver by name.
+    std::vector<DriverVO::Wrapper> rows;
+    rows.push_back(DriverVO::createShared());
+    return mockPage<DriverVO::Wrapper, DriverPageVO, DriverJsonVO>(
+        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+}
+
+VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(const VehicleQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query t_vehicle by number.
+    std::vector<VehicleVO::Wrapper> rows;
+    rows.push_back(VehicleVO::createShared());
+    return mockPage<VehicleVO::Wrapper, VehiclePageVO, VehicleJsonVO>(
+        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+}
+
+TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(const TrailerNameQuery::Wrapper& query)
 {
     OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
         query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
@@ -70,7 +109,7 @@ TrailerNamePageJsonVO::Wrapper NameSelectionController::execTrailerNames(const T
         rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
 }
 
-FleetNamePageJsonVO::Wrapper NameSelectionController::execFleetNames(const FleetNameQuery::Wrapper& query)
+FleetNamePageJsonVO::Wrapper DataSelectionController::execFleetNames(const FleetNameQuery::Wrapper& query)
 {
     OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
         query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
@@ -98,4 +137,18 @@ FleetNamePageJsonVO::Wrapper NameSelectionController::execFleetNames(const Fleet
     }
     return mockPage<FleetNameDTO::Wrapper, FleetNamePageDTO, FleetNamePageJsonVO>(
         rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+}
+
+CarCostCategoryListJsonVO::Wrapper DataSelectionController::execQueryCarCostCategories(
+    const CarCostCategoryQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query the in-transit cost category table.
+    (void)query;
+    auto rows = oatpp::List<CarCostCategoryDTO::Wrapper>::createShared();
+    rows->push_back(CarCostCategoryDTO::createShared());
+
+    auto result = CarCostCategoryListJsonVO::createShared();
+    result->success(rows);
+    result->message = ZH_WORDS_GETTER("data-selection.mock");
+    return result;
 }

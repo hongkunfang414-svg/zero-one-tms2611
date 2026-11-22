@@ -2,8 +2,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: zhouyiyekaixin
- @Date: 2026/11/19 10:00:00
+ @Author: erstwhile
+ @Date: 2026/11/22 13:55:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -29,23 +29,28 @@
  */
 class CarCostCategoryDTO : public oatpp::DTO
 {
-    DTO_INIT(CarCostCategoryDTO, DTO);
+	DTO_INIT(CarCostCategoryDTO, DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, categoryId, ZH_WORDS_GETTER("waybill.field.categoryId"));
-    API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("waybill.field.costType"));
-    API_DTO_FIELD_DEFAULT(String, categoryName, ZH_WORDS_GETTER("waybill.field.categoryName"));
-    API_DTO_FIELD_DEFAULT(Int32, payMode, ZH_WORDS_GETTER("waybill.field.payMode"));
-    API_DTO_FIELD_DEFAULT(Int32, sort, ZH_WORDS_GETTER("waybill.field.sort"));
+	// Cost category ID
+	API_DTO_FIELD_DEFAULT(Int64, categoryId, ZH_WORDS_GETTER("data-selection.field.categoryId"));
+	// Cost type
+	API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("data-selection.field.costType"));
+	// Cost category name
+	API_DTO_FIELD_DEFAULT(String, categoryName, ZH_WORDS_GETTER("data-selection.field.categoryName"));
+	// Payment mode
+	API_DTO_FIELD_DEFAULT(Int32, payMode, ZH_WORDS_GETTER("data-selection.field.payMode"));
+	// Sort number
+	API_DTO_FIELD_DEFAULT(Int32, sort, ZH_WORDS_GETTER("data-selection.field.sort"));
 
 public:
-    CarCostCategoryDTO()
-    {
-        categoryId = 1;
-        costType = 10;
-        categoryName = "Cash cost";
-        payMode = 1;
-        sort = 10;
-    }
+	CarCostCategoryDTO()
+	{
+		categoryId = 1;
+		costType = 10;
+		categoryName = "Cash cost";
+		payMode = 1;
+		sort = 10;
+	}
 };
 
 #include OATPP_CODEGEN_END(DTO)

@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -17,14 +17,14 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "order_lookup/OrderLookupController.h"
+#include "order/OrderLookupController.h"
 #include "Router.h"
 #include "order/OrderController.h"
 #include "ApiHelper.h"
 #include "waybill/WaybillController.h"
 #include "flow_approval/FlowApprovalController.h"
-#include "complete_waybill/CompleteWaybillController.h"
-#include "cancel_waybill/CancelWaybillController.h"
+#include "waybill/CompleteWaybillController.h"
+#include "waybill/CancelWaybillController.h"
 #include "home/CarouselListController.h"
 #include "waybill/WaybillDetailController.h"
 #include "waybill/LoadUnloadRecordListController.h"
