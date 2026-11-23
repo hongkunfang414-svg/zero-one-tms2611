@@ -19,7 +19,6 @@
 
 #include "ApiHelper.h"
 #include "ServerInfo.h"
-#include "domain/query/agreement_query.hpp"
 #include "domain/vo/agreement/AgreementJsonVO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
@@ -31,27 +30,34 @@ class AgreementController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(AgreementController);
 
 public:
+    // 1. Get user agreement
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("agreement.query.summary"),
-        getAgreement,
+        ZH_WORDS_GETTER("agreement.user.summary"),
+        getUserAgreement,
         AgreementJsonVO::Wrapper,
-        API_TAG,
-        API_DEF_ADD_QUERY_PARAMS(
-            String,
-            "type",
-            ZH_WORDS_GETTER("agreement.field.type"),
-            "user_agreement",
-            true);
+        API_TAG
     );
-    API_HANDLER_ENDPOINT_QUERY_AUTH(
+    API_HANDLER_ENDPOINT_NOPARAM_AUTH(
         API_M_GET,
-        "/mine/query-agreement",
-        getAgreement,
-        AgreementQuery,
-        execGetAgreement(query));
+        "/mine/user-agreement",
+        getUserAgreement,
+        execGetAgreement("user_agreement"));
+
+    // 2. Get privacy policy
+    API_DEF_ENDPOINT_INFO_AUTH(
+        ZH_WORDS_GETTER("agreement.privacy.summary"),
+        getPrivacyPolicy,
+        AgreementJsonVO::Wrapper,
+        API_TAG
+    );
+    API_HANDLER_ENDPOINT_NOPARAM_AUTH(
+        API_M_GET,
+        "/mine/privacy-policy",
+        getPrivacyPolicy,
+        execGetAgreement("privacy"));
 
 private:
-    AgreementJsonVO::Wrapper execGetAgreement(const AgreementQuery::Wrapper& query);
+    AgreementJsonVO::Wrapper execGetAgreement(const std::string& type);
 };
 
 #undef API_TAG

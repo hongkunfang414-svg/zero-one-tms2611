@@ -60,28 +60,6 @@ namespace
         }
     }
 
-    FeedbackVO::Wrapper toFeedbackVO(const PtrFeedbackDO& data)
-    {
-        auto vo = FeedbackVO::createShared();
-        vo->feedbackId = oatpp::Int64(static_cast<v_int64>(data->getFeedbackId()));
-        vo->content = data->getFeedbackContent();
-        if (data->getFeedbackAttachmentPtr())
-        {
-            vo->attachment = data->getFeedbackAttachment();
-        }
-        vo->userId = oatpp::Int64(static_cast<v_int64>(data->getCreateUserId()));
-        vo->userName = data->getCreateUserName();
-        vo->departmentId = oatpp::Int64(static_cast<v_int64>(data->getDepartmentId()));
-        if (data->getDepartmentNamePtr())
-        {
-            vo->departmentName = data->getDepartmentName();
-        }
-        vo->userType = oatpp::Int32(static_cast<v_int32>(data->getCreateUserType()));
-        vo->userTypeDesc = data->getCreateUserTypeDesc();
-        vo->createTime = data->getCreateTime();
-        vo->updateTime = data->getUpdateTime();
-        return vo;
-    }
 }
 
 std::string FeedbackService::submit(const FeedbackSubmitDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -125,46 +103,4 @@ std::string FeedbackService::submit(const FeedbackSubmitDTO::Wrapper& dto, const
     return std::to_string(data.getFeedbackId());
 }
 
-FeedbackPageDTO::Wrapper FeedbackService::query(const FeedbackQuery::Wrapper& query)
-{
-    const std::string error = query->validate();
-    if (!error.empty())
-    {
-        throw std::invalid_argument(error);
-    }
 
-    auto page = FeedbackPageDTO::createShared();
-    page->pageIndex = query->pageIndex;
-    page->pageSize = query->pageSize;
-
-    FeedbackDAO dao;
-    const uint64_t total = dao.count(query);
-    page->total = oatpp::Int64(static_cast<v_int64>(total));
-    page->calcPages();
-    if (total == 0)
-    {
-        return page;
-    }
-
-    for (const auto& item : dao.selectWithPage(query))
-    {
-        page->rows->push_back(toFeedbackVO(item));
-    }
-    return page;
-}
-
-FeedbackVO::Wrapper FeedbackService::detail(uint64_t feedbackId)
-{
-    if (feedbackId == 0)
-    {
-        throw std::invalid_argument("feedbackId must be greater than 0");
-    }
-
-    FeedbackDAO dao;
-    const auto data = dao.selectById(feedbackId);
-    if (!data)
-    {
-        throw std::runtime_error("feedback was not found");
-    }
-    return toFeedbackVO(data);
-}

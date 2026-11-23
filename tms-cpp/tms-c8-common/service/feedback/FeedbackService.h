@@ -27,8 +27,6 @@ class FeedbackService
 {
 public:
     std::string submit(const FeedbackSubmitDTO::Wrapper& dto, const PayloadDTO& payload);
-    FeedbackPageDTO::Wrapper query(const FeedbackQuery::Wrapper& query);
-    FeedbackVO::Wrapper detail(uint64_t feedbackId);
 };
 
 #endif // !_FEEDBACK_SERVICE_H_

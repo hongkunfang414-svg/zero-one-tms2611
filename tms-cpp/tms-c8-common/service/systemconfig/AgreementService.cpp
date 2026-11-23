@@ -18,23 +18,26 @@
 
 #include "dao/systemconfig/SystemConfigDAO.h"
 
-AgreementVO::Wrapper AgreementService::getContent(const AgreementQuery::Wrapper& query)
+AgreementVO::Wrapper AgreementService::getContentByType(const std::string& type)
 {
-    const std::string error = query->validate();
-    if (!error.empty())
+    // 1.判断传进来的 type 是否为空
+    if (type.empty())
     {
-        throw std::invalid_argument(error);
+        throw std::invalid_argument("agreement type cannot be empty");
     }
 
     SystemConfigDAO dao;
-    const auto config = dao.selectByKey(query->type.getValue(""));
+    // 2. 直接把 type 传给 DAO 查询
+    const auto config = dao.selectByKey(type);
     if (!config)
     {
-        throw std::runtime_error("agreement config was not found");
+        // 3. 把 type 拼到报错信息里
+        throw std::runtime_error("agreement config was not found for type: " + type);
     }
 
     auto result = AgreementVO::createShared();
-    result->type = query->type;
+    // 4. 直接赋值字符串
+    result->type = type;
     result->content = config->getConfigValue();
     return result;
 }

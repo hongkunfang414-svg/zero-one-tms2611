@@ -15,31 +15,14 @@
 */
 #include "stdafx.h"
 #include "agreement_controller.hpp"
-
 #include "service/systemconfig/AgreementService.h"
 
-AgreementJsonVO::Wrapper AgreementController::execGetAgreement(
-    const AgreementQuery::Wrapper& query)
+AgreementJsonVO::Wrapper AgreementController::execGetAgreement(const std::string& type)
 {
     auto result = AgreementJsonVO::createShared();
-    if (!query)
-    {
-        result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = "query is required";
-        return result;
-    }
-
-    const std::string error = query->validate();
-    if (!error.empty())
-    {
-        result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = error;
-        return result;
-    }
-
     try
     {
-        result->success(AgreementService().getContent(query));
+        result->success(AgreementService().getContentByType(type));
     }
     catch (const std::invalid_argument& e)
     {

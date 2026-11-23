@@ -17,13 +17,12 @@
 #ifndef _AGREEMENT_SERVICE_H_
 #define _AGREEMENT_SERVICE_H_
 
-#include "domain/query/agreement_query.hpp"
 #include "domain/vo/agreement_vo.hpp"
 
 class AgreementService
 {
 public:
-    AgreementVO::Wrapper getContent(const AgreementQuery::Wrapper& query);
+    AgreementVO::Wrapper getContentByType(const std::string& type);
 };
 
 #endif // !_AGREEMENT_SERVICE_H_

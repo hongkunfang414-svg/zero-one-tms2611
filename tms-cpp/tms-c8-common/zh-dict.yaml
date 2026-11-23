@@ -3,6 +3,8 @@ feedback:
   tag: 意见反馈
   submit:
     summary: 提交反馈
+  contact:
+    summary: 提交联系客服
   query:
     summary: 分页查询反馈列表
   detail:
@@ -30,6 +32,10 @@ agreement:
   tag: 协议管理
   query:
     summary: 获取协议内容
+  user:
+    summary: 获取用户协议
+  privacy:
+    summary: 获取隐私条款
   field:
     type: 协议类型
     content: 协议内容

@@ -16,7 +16,8 @@
 #include "stdafx.h"
 #include "feedback_controller.hpp"
 
-#include "service/feedback/FeedbackService.h"
+#include "../../service/feedback/FeedbackService.h"
+#include "../../service/contactcustomer/ContactCustomerService.h"
 
 StringJsonVO::Wrapper FeedbackController::execSubmitFeedback(
     const FeedbackSubmitDTO::Wrapper& dto,
@@ -60,18 +61,19 @@ StringJsonVO::Wrapper FeedbackController::execSubmitFeedback(
     return result;
 }
 
-FeedbackPageJsonVO::Wrapper FeedbackController::execQueryFeedback(
-    const FeedbackQuery::Wrapper& query)
+StringJsonVO::Wrapper FeedbackController::execSubmitContactCustomer(
+    const ContactCustomerSubmitDTO::Wrapper& dto,
+    const PayloadDTO& payload)
 {
-    auto result = FeedbackPageJsonVO::createShared();
-    if (!query)
+    auto result = StringJsonVO::createShared();
+    if (!dto)
     {
         result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = "query is required";
+        result->message = "request body is required";
         return result;
     }
 
-    const std::string error = query->validate();
+    const std::string error = dto->validate();
     if (!error.empty())
     {
         result->init(nullptr, RS_PARAMS_INVALID);
@@ -81,7 +83,7 @@ FeedbackPageJsonVO::Wrapper FeedbackController::execQueryFeedback(
 
     try
     {
-        result->success(FeedbackService().query(query));
+        result->success(ContactCustomerService().submit(dto, payload));
     }
     catch (const std::invalid_argument& e)
     {
@@ -101,44 +103,4 @@ FeedbackPageJsonVO::Wrapper FeedbackController::execQueryFeedback(
     return result;
 }
 
-FeedbackJsonVO::Wrapper FeedbackController::execGetFeedbackDetail(
-    const FeedbackDetailQuery::Wrapper& query)
-{
-    auto result = FeedbackJsonVO::createShared();
-    if (!query)
-    {
-        result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = "query is required";
-        return result;
-    }
 
-    const std::string error = query->validate();
-    if (!error.empty())
-    {
-        result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = error;
-        return result;
-    }
-
-    try
-    {
-        result->success(FeedbackService().detail(
-            static_cast<uint64_t>(query->feedbackId.getValue(0))));
-    }
-    catch (const std::invalid_argument& e)
-    {
-        result->init(nullptr, RS_PARAMS_INVALID);
-        result->message = e.what();
-    }
-    catch (const std::runtime_error& e)
-    {
-        result->init(nullptr, RS_FAIL);
-        result->message = e.what();
-    }
-    catch (const std::exception& e)
-    {
-        result->init(nullptr, RS_SERVER_ERROR);
-        result->message = e.what();
-    }
-    return result;
-}
