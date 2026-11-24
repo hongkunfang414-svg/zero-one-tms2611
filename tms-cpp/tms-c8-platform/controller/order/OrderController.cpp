@@ -18,28 +18,30 @@
 */
 #include "stdafx.h"
 #include "OrderController.h"
+#include "mysql/jdbc.h"
+#include "service/order/OrderService.h"
 
 namespace
 {
-    constexpr v_int64 EXAMPLE_DRIVER_ID = 40001;
-    constexpr v_int64 EXAMPLE_VEHICLE_ID = 50001;
-    constexpr v_int64 EXAMPLE_ORDER_GOODS_ID = 70001;
+    constexpr const char* EXAMPLE_DRIVER_ID = "40001";
+    constexpr const char* EXAMPLE_VEHICLE_ID = "50001";
+    constexpr const char* EXAMPLE_ORDER_GOODS_ID = "70001";
     constexpr const char* EXAMPLE_UPDATE_TIME = "2026-11-20 09:30:00";
     constexpr v_int32 LOAD_PATH_TYPE = 20;
     constexpr v_int32 UNLOAD_PATH_TYPE = 30;
 
-    oatpp::String formatOrderNo(const oatpp::Int64& orderId)
+    oatpp::String formatOrderNo(const oatpp::String& orderId)
     {
-        return "ORD-" + std::to_string(*orderId);
+        return "ORD-" + *orderId;
     }
 
     void fillOrderExample(OrderAddDTO& order)
     {
-        order.shipperId = 20001;
-        order.scheduleId = 30001;
+        order.shipperId = "20001";
+        order.scheduleId = "30001";
         order.businessTypeCode = 10;
-        order.containerBusinessTypeId = 1001;
-        order.cabinetId = 1101;
+        order.containerBusinessTypeId = "1001";
+        order.cabinetId = "1101";
         order.areaId = "310115";
         order.distance = 85;
         order.loadTime = "2026-11-21 08:00:00";
@@ -86,10 +88,10 @@ namespace
         order.paths = {loadPath, unloadPath};
     }
 
-    void fillAssignmentExample(OrderAssignmentVO& assignment, const oatpp::Int64& driverId,
-        const oatpp::Int64& vehicleId)
+    void fillAssignmentExample(OrderAssignmentVO& assignment, const oatpp::String& driverId,
+        const oatpp::String& vehicleId)
     {
-        assignment.waybillId = 60001;
+        assignment.waybillId = "60001";
         assignment.waybillNumber = "WB-60001";
         assignment.driverId = driverId;
         assignment.driverName = "Demo Driver";
@@ -97,46 +99,31 @@ namespace
         assignment.vehicleNumber = u8"\u6CAA" "A00001";
     }
 
-    bool hasPositiveId(const oatpp::Int64& id)
+    template<class Response, class Operation>
+    typename Response::Wrapper runOrderOperation(Operation operation)
     {
-        return id.getValue(0) > 0;
-    }
-
-    bool hasText(const oatpp::String& text)
-    {
-        return text && !text->empty();
-    }
-
-    bool hasRequiredOrderFields(const OrderAddDTO& order)
-    {
-        if (!hasPositiveId(order.shipperId) || !hasPositiveId(order.scheduleId)
-            || !order.businessTypeCode.get() || !order.goods || order.goods->empty()
-            || !order.paths) {
-            return false;
+        auto response = Response::createShared();
+#ifdef _RELEASE_DOC_
+        (void)operation;
+        response->init(nullptr, RS_API_UN_IMPL);
+#else
+        try {
+            response->success(operation());
+        } catch (const ResultStatus& status) {
+            response->init(nullptr, status);
+        } catch (const sql::SQLException& error) {
+            OATPP_LOGE("OrderController", "Database error %d (%s)", error.getErrorCode(), error.getSQLStateCStr());
+            response->init(nullptr, RS_SERVER_ERROR);
+        } catch (const std::exception&) {
+            OATPP_LOGE("OrderController", "Order operation failed");
+            response->init(nullptr, RS_SERVER_ERROR);
         }
-
-        for (const auto& goods : *order.goods) {
-            if (!goods || !hasText(goods->goodsName) || !hasText(goods->goodsType)
-                || !goods->goodsUnit.get() || !goods->goodsQuantity.get()) {
-                return false;
-            }
-        }
-
-        bool hasLoadPath = false;
-        bool hasUnloadPath = false;
-        for (const auto& path : *order.paths) {
-            if (!path || !path->type.get() || !hasText(path->province)
-                || !hasText(path->city) || !hasText(path->address)) {
-                return false;
-            }
-            hasLoadPath |= *path->type == LOAD_PATH_TYPE;
-            hasUnloadPath |= *path->type == UNLOAD_PATH_TYPE;
-        }
-        return hasLoadPath && hasUnloadPath;
+#endif
+        return response;
     }
 }
 
-OrderDetailQuery::Wrapper OrderController::buildDetailQuery(const Int64& orderId)
+OrderDetailQuery::Wrapper OrderController::buildDetailQuery(const String& orderId)
 {
     auto query = OrderDetailQuery::createShared();
     query->orderId = orderId;
@@ -169,7 +156,7 @@ OrderAssignDriverDTO::Wrapper OrderController::createAssignDriverExample()
     return dto;
 }
 
-OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Int64& orderId)
+OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const String& orderId)
 {
     auto detail = OrderDetailVO::createShared();
     fillOrderExample(*detail.get());
@@ -184,8 +171,8 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Int64
     detail->goods->front()->orderGoodsId = EXAMPLE_ORDER_GOODS_ID;
 
     auto cost = OrderCostVO::createShared();
-    cost->orderCostId = 80001;
-    cost->costItemId = 81001;
+    cost->orderCostId = "80001";
+    cost->costItemId = "81001";
     cost->costItemType = 1;
     cost->category = 1;
     cost->costItemName = "Loading fee";
@@ -201,7 +188,7 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Int64
     return result;
 }
 
-OrderIdentityJsonVO::Wrapper OrderController::createOrderIdentityExample(const Int64& orderId)
+OrderIdentityJsonVO::Wrapper OrderController::createOrderIdentityExample(const String& orderId)
 {
     auto order = OrderIdentityVO::createShared();
     order->orderId = orderId;
@@ -223,42 +210,34 @@ OrderAssignDriverJsonVO::Wrapper OrderController::createOrderAssignDriverExample
     return result;
 }
 
-OrderDetailJsonVO::Wrapper OrderController::execQueryOneOrder(const OrderDetailQuery::Wrapper& query)
+OrderDetailJsonVO::Wrapper OrderController::execQueryOneOrder(const OrderDetailQuery::Wrapper& query,
+    const PayloadDTO& payload)
 {
-    if (hasPositiveId(query->orderId)) {
-        return createOrderDetailExample(query->orderId);
-    }
-    auto result = OrderDetailJsonVO::createShared();
-    result->init(nullptr, RS_PARAMS_INVALID);
-    return result;
+    return runOrderOperation<OrderDetailJsonVO>([&] {
+        return OrderService().queryOrderDetail(query, payload);
+    });
 }
 
-OrderIdentityJsonVO::Wrapper OrderController::execAddOrder(const OrderAddDTO::Wrapper& dto)
+OrderIdentityJsonVO::Wrapper OrderController::execAddOrder(const OrderAddDTO::Wrapper& dto,
+    const PayloadDTO& payload)
 {
-    if (hasRequiredOrderFields(*dto.get())) {
-        return createOrderIdentityExample(EXAMPLE_ORDER_ID);
-    }
-    auto result = OrderIdentityJsonVO::createShared();
-    result->init(nullptr, RS_PARAMS_INVALID);
-    return result;
+    return runOrderOperation<OrderIdentityJsonVO>([&] {
+        return OrderService().addOrder(dto, payload);
+    });
 }
 
-OrderIdentityJsonVO::Wrapper OrderController::execModifyOrder(const OrderModifyDTO::Wrapper& dto)
+OrderIdentityJsonVO::Wrapper OrderController::execModifyOrder(const OrderModifyDTO::Wrapper& dto,
+    const PayloadDTO& payload)
 {
-    if (hasPositiveId(dto->orderId) && hasRequiredOrderFields(*dto.get())) {
-        return createOrderIdentityExample(dto->orderId);
-    }
-    auto result = OrderIdentityJsonVO::createShared();
-    result->init(nullptr, RS_PARAMS_INVALID);
-    return result;
+    return runOrderOperation<OrderIdentityJsonVO>([&] {
+        return OrderService().modifyOrder(dto, payload);
+    });
 }
 
-OrderAssignDriverJsonVO::Wrapper OrderController::execAssignDriver(const OrderAssignDriverDTO::Wrapper& dto)
+OrderAssignDriverJsonVO::Wrapper OrderController::execAssignDriver(const OrderAssignDriverDTO::Wrapper& dto,
+    const PayloadDTO& payload)
 {
-    if (hasPositiveId(dto->orderId) && hasPositiveId(dto->driverId) && hasPositiveId(dto->vehicleId)) {
-        return createOrderAssignDriverExample(dto);
-    }
-    auto result = OrderAssignDriverJsonVO::createShared();
-    result->init(nullptr, RS_PARAMS_INVALID);
-    return result;
+    return runOrderOperation<OrderAssignDriverJsonVO>([&] {
+        return OrderService().assignDriver(dto, payload);
+    });
 }
