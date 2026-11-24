@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -17,18 +17,16 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "order_lookup/OrderLookupController.h"
 #include "Router.h"
-#include "order/OrderController.h"
 #include "ApiHelper.h"
-#include "home/CarouselListController.h"
-#include "waybill/WaybillDetailController.h"
-#include "waybill/LoadUnloadRecordListController.h"
-#include "waybill/LoadUnloadDetailController.h"
+#include "order/OrderController.h"
+#include "order/OrderLookupController.h"
 #include "waybill/WaybillController.h"
 #include "flow_approval/FlowApprovalController.h"
-#include "complete_waybill/CompleteWaybillController.h"
-#include "cancel_waybill/CancelWaybillController.h"
+#include "waybill/CompleteWaybillController.h"
+#include "waybill/CancelWaybillController.h"
+#include "waybill/PayableSettlementController.h"
+#include "waybill/OilCardRechargeController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -50,14 +48,12 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	ROUTER_SIMPLE_BIND(OrderController);
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 	// #TIP: Add system extension route definitions below
-	ROUTER_SIMPLE_BIND(CarouselListController);
-	ROUTER_SIMPLE_BIND(WaybillDetailController);
-	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
-	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
-	ROUTER_SIMPLE_BIND(OrderLookupController);
+	ROUTER_SIMPLE_BIND(PayableSettlementController);
+	ROUTER_SIMPLE_BIND(OilCardRechargeController);
 }

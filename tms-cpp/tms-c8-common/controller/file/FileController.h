@@ -36,7 +36,7 @@ public:
 	// Define the file upload interface
     API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload-file.summary"), uploadFile,
         FileUploadDTO::Wrapper, FileUploadJsonVO::Wrapper, API_TAG);
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/uploadFile", uploadFile,
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/upload-file", uploadFile,
         REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadFile(request));
     // Endpoint info: query file URL by file key
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("file.query-by-key.summary"), queryFileUrl, StringJsonVO::Wrapper,
@@ -55,7 +55,7 @@ public:
         API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.fileKey"), "", true);
         info->addResponse<oatpp::swagger::Binary>(Status::CODE_200, "application/octet-stream");
     }
-    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/file/downloadFile", downloadFile, QUERY(String, fileKey),
+    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/file/download-file", downloadFile, QUERY(String, fileKey),
                                      return execDownloadFile(fileKey, authObject););
 
 private:

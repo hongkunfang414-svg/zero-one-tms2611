@@ -7,10 +7,21 @@
 
 class AgreementQuery : public oatpp::DTO {
     DTO_INIT(AgreementQuery, DTO)
-        DTO_FIELD(oatpp::String, type);
+    DTO_FIELD(oatpp::String, type);
 
-    AgreementQuery() {
-        type = "user_agreement";
+public:
+    std::string validate() const
+    {
+        if (!type)
+        {
+            return "agreement type is required";
+        }
+        const std::string value = type.getValue("");
+        if (value != "user_agreement" && value != "privacy_agreement")
+        {
+            return "unsupported agreement type";
+        }
+        return "";
     }
 };
 

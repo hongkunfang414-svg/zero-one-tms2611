@@ -12,99 +12,6 @@ home:
     sequence: 显示顺序
     carousel-list: 轮播图列表
 
-waybill:
-  tag: 运单
-  framework-note: 领域模型与接口框架；当前返回文档示例数据，业务持久化逻辑待实现。
-  detail:
-    summary: 获取运单详情
-  load-unload-record-list:
-    summary: 获取装卸货记录列表
-  load-unload-detail:
-    summary: 获取装卸货详情
-  query:
-    summary: 获取运单列表（条件+分页）
-  query-cost:
-    summary: 获取运单费用
-  modify-cost:
-    summary: 修改运单费用
-  complete:
-    summary: 完成运单
-    description: 将运输中的运单标记为运输完成，并记录完成时间（运单状态 10待接单 20运输中 30运输完成 50作废）
-  cancel:
-    summary: 作废运单
-    description: 将待接单或运输中的运单标记为作废（状态 10待接单 20运输中 30运输完成 50作废）；运单已完成或已作废时返回失败
-  field:
-    waybill-id: 运单编号
-    waybill-number: 运单号
-    waybill-status: 运单状态
-    route-name: 运输路线名称
-    lead-seal-number: 铅封号
-    driver-name: 司机姓名
-    vehicle-number: 车牌号
-    voucher-id: 装卸货凭证编号
-    load-unload-type: 装卸货类型，1为装货，2为卸货
-    location: 装卸货地点
-    longitude: 经度
-    latitude: 纬度
-    attachment: 装卸货附件引用
-    operate-time: 装卸货操作时间
-    record-list: 装卸货记录列表
-    keywords: 关键字
-    categoryId: 费用类目ID
-    categoryName: 费用类目名称
-    costType: 费用类型
-    payMode: 支付方式
-    sort: 排序
-    waybillId: 运单ID
-    waybillNumber: 运单号
-    waybillStatus: 运单状态 10待接单 20运输中 30运输完成 50作废
-    auditStatus: 审核状态
-    orderId: 订单ID
-    orderType: 订单类型
-    shipperId: 货主ID
-    shipperName: 货主名称
-    enterpriseId: 企业ID
-    driverId: 司机ID
-    driverName: 司机名称
-    driverTelephone: 司机手机号
-    vehicleId: 车辆ID
-    vehicleNumber: 车牌号
-    fleetId: 车队ID
-    fleetName: 车队名称
-    receiveAmount: 应收总金额
-    payableAmount: 应付总金额
-    salaryAmount: 司机工资
-    carCostAmount: 在途费用
-    paidAmount: 已支付金额
-    profitAmount: 利润金额
-    payStatus: 付款状态
-    settleType: 结算类型
-    settleMode: 结算方式
-    routeName: 路线名称
-    distance: 运输距离
-    loadTime: 装货时间
-    unloadTime: 卸货时间
-    completeTime: 完成时间，格式 yyyy-MM-dd
-    createUserName: 创建人名称
-    createTime: 创建时间
-    updateTime: 更新时间
-    startTime: 开始时间
-    endTime: 结束时间
-    waybillCostId: 运单费用ID
-    waybillReceiveCostId: 运单应收费用ID
-    costItemId: 费用项ID
-    costItemType: 费用项类型
-    costItemCategory: 费用项分类
-    costItemName: 费用项名称
-    costAmount: 费用金额
-    paidCostAmount: 已支付费用金额
-    remark: 备注
-    costList: 应付费用列表
-    receiveCostList: 应收费用列表
-    costItemList: 应付费用修改项列表
-    receiveCostItemList: 应收费用修改项列表
-    message: 处理结果说明
-
 # 订单模块
 order:
   tag: 订单
@@ -220,12 +127,97 @@ order:
   example:
     statusName: 待运输
 
+# 运单模块
+waybill:
+  tag: 运单
+  query:
+    summary: 获取运单列表（条件+分页）
+  query-cost:
+    summary: 获取运单费用
+  modify-cost:
+    summary: 修改运单费用
+  complete:
+    summary: 完成运单
+    description: 将运输中的运单标记为运输完成，并记录完成时间（运单状态 10待接单 20运输中 30运输完成 50作废）
+  cancel:
+    summary: 作废运单
+    description: 将运单标记为作废（状态 50）；待接单 10、运输中 20、运输完成 30 均可作废，已作废 50 的运单返回失败
+  payable-settlement:
+    summary: 应付结算
+    description: 提交运单应付结算，写入收款银行、开户名与银行账号，并把运单置为已支付；油卡费用不在本接口结算（走油卡充值流程），已支付的运单返回失败
+  oil-card-recharge:
+    summary: 油卡充值
+    description: 从运单提交油卡充值申请，选择充值油卡并生成充值单走审批流；运单须为运输完成且未申请应付结算，且油卡费用未提交过充值，否则返回失败
+  field:
+    keywords: 关键字
+    waybillId: 运单ID
+    waybillNumber: 运单号
+    waybillStatus: 运单状态 10待接单 20运输中 30运输完成 50作废
+    auditStatus: 审核状态
+    orderId: 订单ID
+    orderType: 订单类型
+    shipperId: 货主ID
+    shipperName: 货主名称
+    enterpriseId: 企业ID
+    driverId: 司机ID
+    driverName: 司机名称
+    driverTelephone: 司机手机号
+    vehicleId: 车辆ID
+    vehicleNumber: 车牌号
+    fleetId: 车队ID
+    fleetName: 车队名称
+    receiveAmount: 应收总金额
+    payableAmount: 应付总金额
+    salaryAmount: 司机工资
+    carCostAmount: 在途费用
+    paidAmount: 已支付金额
+    profitAmount: 利润金额
+    payStatus: 付款状态
+    settleType: 结算类型
+    settleMode: 结算方式
+    routeName: 路线名称
+    distance: 运输距离
+    loadTime: 装货时间
+    unloadTime: 卸货时间
+    completeTime: 完成时间，格式 yyyy-MM-dd
+    createUserName: 创建人名称
+    createTime: 创建时间
+    updateTime: 更新时间
+    startTime: 开始时间
+    endTime: 结束时间
+    waybillCostId: 运单费用ID
+    waybillReceiveCostId: 运单应收费用ID
+    costItemId: 费用项ID
+    costItemType: 费用项类型
+    costItemCategory: 费用项分类
+    costItemName: 费用项名称
+    costAmount: 费用金额
+    paidCostAmount: 已支付费用金额
+    remark: 备注
+    costList: 应付费用列表
+    receiveCostList: 应收费用列表
+    costItemList: 应付费用修改项列表
+    receiveCostItemList: 应收费用修改项列表
+    message: 处理结果说明
+    receiveBankName: 收款银行名称
+    accountName: 收款账户名称
+    bankAccount: 收款银行账号
+    remarkLimit: 备注，最多200字符
+    oilCardId: 油卡ID
+    oilCardNo: 油卡号
+    rechargeApplyId: 油卡充值申请ID
+    rechargeApplyNo: 油卡充值申请单号
+    amount: 充值金额
+  # ---文档模式示例数据
+  example:
+    bankName: 中国工商银行
+    accountName: 零壹运输有限公司
+
 # 流程审批模块
 flow-approval:
+  tag: 流程审批
   pageIndex: 当前页码，默认1，范围1至1000000000
   pageSize: 每页条数，默认10，范围1至100
-  tag: 流程审批
-  mock: 接口定义阶段：内存模拟数据，未访问数据库
   pending:
     summary: 获取待审批列表（条件＋分页）
     description: 当前员工、当前企业下审核中（auditStatus=2）的事项；本阶段返回固定内存数据。默认第1页、每页10条；日期为闭区间，空日期不限。
@@ -235,6 +227,9 @@ flow-approval:
     exampleRemark: 同意
     rejectRemark: 请补充资料
     mock: 接口定义阶段：仅回显审核请求，未持久化
+  error:
+    invalid: 参数错误
+    unauthorized: 未登录或凭证无效
   field:
     searchWord: 关键字，默认不限，最多200字符
     flowType: 审核类型，0不限；1运单调度审核、2油卡充值审核、3付款审核、4收款审核
@@ -280,9 +275,7 @@ flow-approval:
     extendFieldName9: 扩展标签9
     extendField10: 扩展值10
     extendFieldName10: 扩展标签10
-  error:
-    invalid: 参数错误
-    unauthorized: 未登录或凭证无效
+  mock: 接口定义阶段：内存模拟数据，未访问数据库
   mockData:
     waybill:
       initiatorName: 习杜
@@ -352,8 +345,3 @@ flow-approval:
       value5: ""
       name6: ""
       value6: ""
-
-# 数据选择模块
-data-selection:
-  car-cost-category:
-    summary: 获取在途费用类目列表（条件）
