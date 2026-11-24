@@ -2,7 +2,7 @@
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
- @Date: 2026/11/21 21:29:29
+ @Date: 2026/11/24 09:03:18
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 #include "CancelWaybillController.h"
 
 CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
-	const String& waybillId, const PayloadDTO& payload)
+	const CancelWaybillDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto jvo = CancelWaybillJsonVO::createShared();
 	// The token payload is not used yet, it will be used by the service layer
@@ -28,11 +28,18 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 	(void)payload;
 
 	// Parameter validation
-	std::string id = waybillId ? std::string(waybillId->c_str()) : std::string();
-	if (id.empty() || id.find_first_not_of("0123456789") != std::string::npos)
+	if (!dto)
 	{
 		jvo->init(nullptr, RS_PARAMS_INVALID);
-		jvo->message = "waybillId invalidate.";
+		jvo->message = "request body invalidate.";
+		return jvo;
+	}
+	std::string errmsg = dto->validate();
+	if (errmsg != "")
+	{
+		jvo->init(nullptr, RS_PARAMS_INVALID);
+		// Return the detailed reason so the client knows which field is wrong
+		jvo->message = errmsg;
 		return jvo;
 	}
 
