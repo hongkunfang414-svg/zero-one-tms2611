@@ -45,23 +45,8 @@ public:
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/employee/query-all", queryEmployeeNameList,
 		EmployeeQuery, execQueryEmployeeNameList(query));
 private:
-	// Execute employee name list query, mock data for now
-	EmployeeNameVOListVO::Wrapper execQueryEmployeeNameList(const EmployeeQuery::Wrapper& query)
-	{
-		// TODO: call service layer to query real data later
-		auto vo = EmployeeNameVOListVO::createShared();
-		// Mock item 1
-		auto item1 = EmployeeNameVO::createShared();
-		item1->employeeId = 3001;
-		item1->actualName = ZH_WORDS_GETTER("data-selection.mockData.actualName1");
-		vo->data->push_back(item1);
-		// Mock item 2
-		auto item2 = EmployeeNameVO::createShared();
-		item2->employeeId = 3002;
-		item2->actualName = ZH_WORDS_GETTER("data-selection.mockData.actualName2");
-		vo->data->push_back(item2);
-		return vo;
-	}
+	// Execute employee name list query, implemented in the cpp file
+	EmployeeNameVOListVO::Wrapper execQueryEmployeeNameList(const EmployeeQuery::Wrapper& query);
 };
 
 #undef API_TAG

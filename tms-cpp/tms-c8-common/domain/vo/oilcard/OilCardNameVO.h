@@ -46,9 +46,9 @@ class OilCardNameVO : public oatpp::DTO
 /**
  * Oil card name list response wrapper.
  */
-class OilCardNameListVO : public JsonVO<List<OilCardNameVO::Wrapper>>
+class OilCardNameListVO : public JsonVO<oatpp::List<OilCardNameVO::Wrapper>>
 {
-	DTO_INIT(OilCardNameListVO, JsonVO<List<OilCardNameVO::Wrapper>>);
+	DTO_INIT(OilCardNameListVO, JsonVO<oatpp::List<OilCardNameVO::Wrapper>>);
 public:
 	// Instantiate the data list in constructor
 	OilCardNameListVO() {

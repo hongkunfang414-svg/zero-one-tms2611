@@ -46,9 +46,9 @@ class DriverBankNameVO : public oatpp::DTO
 /**
  * DriverBankNameVO list response wrapper.
  */
-class DriverBankNameVOListVO : public JsonVO<List<DriverBankNameVO::Wrapper>>
+class DriverBankNameVOListVO : public JsonVO<oatpp::List<DriverBankNameVO::Wrapper>>
 {
-	DTO_INIT(DriverBankNameVOListVO, JsonVO<List<DriverBankNameVO::Wrapper>>);
+	DTO_INIT(DriverBankNameVOListVO, JsonVO<oatpp::List<DriverBankNameVO::Wrapper>>);
 public:
 	// Instantiate the data list in constructor
 	DriverBankNameVOListVO() {
