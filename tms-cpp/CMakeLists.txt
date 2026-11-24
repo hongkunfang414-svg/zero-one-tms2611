@@ -164,4 +164,5 @@ if(UNIX)
 	add_subdirectory ("nacos-register")
 endif()
 # 在后面添加你的模块
+add_subdirectory ("tms-c8-common")
 add_subdirectory ("tms-c8-platform")

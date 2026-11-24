@@ -1,4 +1,4 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -17,12 +17,16 @@
  limitations under the License.
 */
 #include "stdafx.h"
+#include "order/OrderLookupController.h"
 #include "Router.h"
+#include "order/OrderController.h"
 #include "ApiHelper.h"
-#include "complete_waybill/CompleteWaybillController.h"
-#include "cancel_waybill/CancelWaybillController.h"
-#include "payable_settlement/PayableSettlementController.h"
-#include "oil_card_recharge/OilCardRechargeController.h"
+#include "waybill/WaybillController.h"
+#include "flow_approval/FlowApprovalController.h"
+#include "waybill/CompleteWaybillController.h"
+#include "waybill/CancelWaybillController.h"
+#include "waybill/PayableSettlementController.h"
+#include "waybill/OilCardRechargeController.h"
 
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
@@ -43,10 +47,13 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+	ROUTER_SIMPLE_BIND(OrderController);
 	// #TIP: Add system extension route definitions below
+	ROUTER_SIMPLE_BIND(WaybillController);
+	ROUTER_SIMPLE_BIND(FlowApprovalController);
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	ROUTER_SIMPLE_BIND(OilCardRechargeController);
-	
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 }
