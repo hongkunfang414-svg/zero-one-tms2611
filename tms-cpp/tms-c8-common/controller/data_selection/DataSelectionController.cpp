@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "DataSelectionController.h"
+#include "service/data_selection/AreaService.h"
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -42,14 +43,7 @@ typename VO::Wrapper mockPage(std::vector<Row> rows, v_uint64 pageIndex, v_uint6
 
 AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
 {
-    // Stub data: the service layer will query t_area by parent code.
-    (void)query;
-    auto result = AreaJsonVO::createShared();
-    auto rows = oatpp::List<Object<AreaVO>>::createShared();
-    rows->push_back(AreaVO::createShared());
-    result->success(rows);
-    result->message = ZH_WORDS_GETTER("data-selection.mock");
-    return result;
+    return AreaService().queryAreaChildren(query);
 }
 
 ShipperJsonVO::Wrapper DataSelectionController::execQueryShipperPage(const ShipperQuery::Wrapper& query)
