@@ -152,3 +152,31 @@ CarCostCategoryListJsonVO::Wrapper DataSelectionController::execQueryCarCostCate
     result->message = ZH_WORDS_GETTER("data-selection.mock");
     return result;
 }
+
+DictNameListJsonVO::Wrapper DataSelectionController::execQueryDictNames(const DictNameQuery::Wrapper& query)
+{
+    // Stub data: the service layer will query t_dict_key / t_dict_value by dictKeyCode.
+    (void)query;
+    auto rows = oatpp::List<DictValueDTO::Wrapper>::createShared();
+    {
+        auto row = DictValueDTO::createShared();
+        row->dictValueId = 1;
+        row->valueCode = "10";
+        row->valueName = ZH_WORDS_GETTER("data-selection.mockData.dictValueName1");
+        row->sort = 1;
+        rows->push_back(row);
+    }
+    {
+        auto row = DictValueDTO::createShared();
+        row->dictValueId = 2;
+        row->valueCode = "20";
+        row->valueName = ZH_WORDS_GETTER("data-selection.mockData.dictValueName2");
+        row->sort = 2;
+        rows->push_back(row);
+    }
+
+    auto result = DictNameListJsonVO::createShared();
+    result->success(rows);
+    result->message = ZH_WORDS_GETTER("data-selection.mock");
+    return result;
+}

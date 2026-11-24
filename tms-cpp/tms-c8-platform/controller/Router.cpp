@@ -25,9 +25,6 @@
 #include "flow_approval/FlowApprovalController.h"
 #include "waybill/CompleteWaybillController.h"
 #include "waybill/CancelWaybillController.h"
-#include "waybill/WaybillDetailController.h"
-#include "waybill/LoadUnloadRecordListController.h"
-#include "waybill/LoadUnloadDetailController.h"
 #include "waybill/PayableSettlementController.h"
 #include "waybill/OilCardRechargeController.h"
 
@@ -58,9 +55,5 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	ROUTER_SIMPLE_BIND(OilCardRechargeController);
-	
-	ROUTER_SIMPLE_BIND(WaybillDetailController);
-	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
-	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
 	ROUTER_SIMPLE_BIND(OrderLookupController);
 }

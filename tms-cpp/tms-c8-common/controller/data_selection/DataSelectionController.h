@@ -26,9 +26,11 @@ using namespace oatpp;
 #include "domain/query/data_selection/FleetNameQuery.h"
 #include "domain/query/data_selection/DataSelectionQueries.h"
 #include "domain/query/data_selection/CarCostCategoryQuery.h"
+#include "domain/query/data_selection/DictNameQuery.h"
 #include "domain/vo/data_selection/TrailerNameVO.h"
 #include "domain/vo/data_selection/FleetNameVO.h"
 #include "domain/vo/data_selection/CarCostCategoryVO.h"
+#include "domain/vo/data_selection/DictNameVO.h"
 #include "domain/vo/AreaJsonVO.h"
 #include "domain/vo/ShipperJsonVO.h"
 #include "domain/vo/DriverJsonVO.h"
@@ -188,6 +190,22 @@ public:
         execQueryCarCostCategories(query)
     );
 
+    // 8.1 Describe the dictionary name interface
+    API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.dict-name.summary"),
+        queryDictNames, DictNameListJsonVO::Wrapper, API_TAG,
+        API_DEF_QUERY_PARAM_BUILD(DictNameQuery);
+        info->description = ZH_WORDS_GETTER("data-selection.dict-name.description");
+        info->queryParams["keyword"].required = false;
+    );
+    // 8.2 Bind the dictionary name interface
+    API_HANDLER_ENDPOINT_QUERY_AUTH(
+        API_M_GET,
+        "/data-selection/dict-name/query-all",
+        queryDictNames,
+        DictNameQuery,
+        execQueryDictNames(query)
+    );
+
 private:
     // Execute the child area query
     AreaJsonVO::Wrapper execQueryAreaChildren(const AreaQuery::Wrapper& query);
@@ -203,6 +221,8 @@ private:
     FleetNamePageJsonVO::Wrapper execFleetNames(const FleetNameQuery::Wrapper& query);
     // Execute the in-transit cost category query
     CarCostCategoryListJsonVO::Wrapper execQueryCarCostCategories(const CarCostCategoryQuery::Wrapper& query);
+    // Execute the dictionary name query
+    DictNameListJsonVO::Wrapper execQueryDictNames(const DictNameQuery::Wrapper& query);
 };
 
 #undef API_TAG

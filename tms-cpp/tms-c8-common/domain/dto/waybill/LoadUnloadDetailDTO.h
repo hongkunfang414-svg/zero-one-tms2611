@@ -32,6 +32,12 @@ class LoadUnloadDetailDTO : public oatpp::DTO
     DTO_FIELD_INFO(latitude) { info->description = ZH_WORDS_GETTER("waybill.field.latitude"); }
     DTO_FIELD(String, attachment);
     DTO_FIELD_INFO(attachment) { info->description = ZH_WORDS_GETTER("waybill.field.attachment"); }
+    DTO_FIELD(String, sceneAttachment);
+    DTO_FIELD_INFO(sceneAttachment) { info->description = ZH_WORDS_GETTER("waybill.field.sceneAttachment"); }
+    DTO_FIELD(String, poundListAttachment);
+    DTO_FIELD_INFO(poundListAttachment) { info->description = ZH_WORDS_GETTER("waybill.field.poundListAttachment"); }
+    DTO_FIELD(Float64, poundWeight);
+    DTO_FIELD_INFO(poundWeight) { info->description = ZH_WORDS_GETTER("waybill.field.poundWeight"); }
     DTO_FIELD(String, operateTime);
     DTO_FIELD_INFO(operateTime) { info->description = ZH_WORDS_GETTER("waybill.field.operateTime"); }
 };

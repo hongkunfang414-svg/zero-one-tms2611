@@ -12,6 +12,12 @@
 #include "notice/NoticeController.h"
 #include "controller/data_selection/DataSelectionController.h"
 #include "controller/home/CarouselListController.h"
+#include "controller/waybill/WaybillDetailController.h"
+#include "controller/waybill/LoadUnloadRecordListController.h"
+#include "controller/waybill/LoadUnloadDetailController.h"
+#include "controller/waybill/AddLoadUnloadController.h"
+#include "controller/waybill/ModifyLoadUnloadController.h"
+#include "controller/waybill/ModifyLeadSealController.h"
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
 // Simplified controller binding macro
@@ -42,5 +48,12 @@ void Router::initRouter() {
 	ROUTER_SIMPLE_BIND(DataSelectionController);
 	// Bind the home page carousel list endpoint
 	ROUTER_SIMPLE_BIND(CarouselListController);
+	// Bind the waybill public endpoints (detail / load-unload / lead seal)
+	ROUTER_SIMPLE_BIND(WaybillDetailController);
+	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
+	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
+	ROUTER_SIMPLE_BIND(AddLoadUnloadController);
+	ROUTER_SIMPLE_BIND(ModifyLoadUnloadController);
+	ROUTER_SIMPLE_BIND(ModifyLeadSealController);
 }
 

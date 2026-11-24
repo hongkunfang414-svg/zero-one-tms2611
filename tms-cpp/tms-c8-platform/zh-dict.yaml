@@ -134,12 +134,6 @@ waybill:
   oil-card-recharge:
     summary: 油卡充值
     description: 从运单提交油卡充值申请，选择充值油卡并生成充值单走审批流；运单须为运输完成且未申请应付结算，且油卡费用未提交过充值，否则返回失败
-  detail:
-    summary: 获取运单详情
-  load-unload-record-list:
-    summary: 获取装卸货记录列表
-  load-unload-detail:
-    summary: 获取装卸货详情
   field:
     keywords: 关键字
     waybillId: 运单ID
@@ -185,25 +179,12 @@ waybill:
     costItemName: 费用项名称
     costAmount: 费用金额
     paidCostAmount: 已支付费用金额
-    waybill-id: 运单ID
-    waybill-number: 运单号
-    complete-time: 完成时间，格式 yyyy-MM-dd HH:mm:ss
-    waybill-status: 运单状态 10待接单 20运输中 30运输完成 50作废
     remark: 备注
     costList: 应付费用列表
     receiveCostList: 应收费用列表
     costItemList: 应付费用修改项列表
     receiveCostItemList: 应收费用修改项列表
     message: 处理结果说明
-    leadSealNumber: 铅封号
-    voucherId: 装卸货凭证编号
-    loadUnloadType: 装卸货类型，1为装货，2为卸货
-    location: 装卸货地点
-    longitude: 经度
-    latitude: 纬度
-    attachment: 装卸货附件引用
-    operateTime: 装卸货操作时间
-    recordList: 装卸货记录列表
     receiveBankName: 收款银行名称
     accountName: 收款账户名称
     bankAccount: 收款银行账号
