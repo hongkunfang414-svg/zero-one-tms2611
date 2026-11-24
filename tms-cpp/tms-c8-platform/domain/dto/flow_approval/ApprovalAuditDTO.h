@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -26,25 +26,27 @@
 
 class ApprovalAuditDTO : public oatpp::DTO {
     DTO_INIT(ApprovalAuditDTO, DTO);
-    // 流程实例ID
     DTO_FIELD(String, instanceId);
     DTO_FIELD_INFO(instanceId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.instanceId");
         info->required = true;
     }
-    // 审核决定，3通过、4驳回，必填
+    DTO_FIELD(String, currentTaskId);
+    DTO_FIELD_INFO(currentTaskId) {
+        info->description = ZH_WORDS_GETTER("flow-approval.field.auditTaskId");
+        info->required = true;
+    }
+
     DTO_FIELD(Int32, auditStatus);
     DTO_FIELD_INFO(auditStatus) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.auditDecision");
         info->required = true;
     }
-    // 审核备注，最多140字符；驳回必填
     DTO_FIELD(String, auditRemark) = "";
     DTO_FIELD_INFO(auditRemark) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.auditRemark");
         info->required = false;
     }
-    // 扩展数据JSON字符串，默认{}
     DTO_FIELD(String, extData) = "{}";
     DTO_FIELD_INFO(extData) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.extData");
@@ -53,19 +55,16 @@ class ApprovalAuditDTO : public oatpp::DTO {
 };
 class ApprovalAuditResultDTO : public oatpp::DTO {
     DTO_INIT(ApprovalAuditResultDTO, DTO);
-    // 流程实例ID
     DTO_FIELD(String, instanceId) = "3001";
     DTO_FIELD_INFO(instanceId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.instanceId");
         info->required = true;
     }
-    // 回显的审核决定，3通过、4驳回
     DTO_FIELD(Int32, submittedAuditStatus) = 3;
     DTO_FIELD_INFO(submittedAuditStatus) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.submittedAuditStatus");
         info->required = true;
     }
-    // 是否已持久化，本阶段固定false
     DTO_FIELD(Boolean, persisted) = false;
     DTO_FIELD_INFO(persisted) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.persisted");

@@ -28,13 +28,10 @@ class TrailerNamePageJsonVO : public JsonVO<TrailerNamePageDTO::Wrapper> {
     DTO_INIT(TrailerNamePageJsonVO, JsonVO<TrailerNamePageDTO::Wrapper>);
 public:
     TrailerNamePageJsonVO() {
-        message = ZH_WORDS_GETTER("data-selection.mock");
         data = TrailerNamePageDTO::createShared();
         data->pageSize = 10;
-        data->rows = {};
-        data->rows->push_back(TrailerNameDTO::createShared());
-        data->total = 1;
-        data->pages = 1;
+        data->rows = oatpp::List<TrailerNameDTO::Wrapper>::createShared();
+        success(data);
     }
 };
 #include OATPP_CODEGEN_END(DTO)

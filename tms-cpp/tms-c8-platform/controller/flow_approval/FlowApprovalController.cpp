@@ -1,8 +1,8 @@
-﻿/*
+/*
  Copyright Zero One Star. All rights reserved.
 
- @Author: C8 interface contract draft
- @Date: 2026/11/20
+ @Author: lsh
+ @Date: 2026/11/24 17:35:59
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -19,84 +19,161 @@
 #include "stdafx.h"
 #include "FlowApprovalController.h"
 #include "ContractValidation.h"
-#include <limits>
-#include <vector>
+#include "service/flow_approval/FlowApprovalService.h"
 
-PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(const PendingApprovalQuery::Wrapper& query)
+#include <charconv>
+#include <iostream>
+
+namespace {
+int64_t positiveId(const std::string& value, const char* message, const Status& status)
 {
-    OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
-        query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
-    const std::string keyword = query->searchWord.getValue("");
-    const std::string startDate = query->submitStartDate.getValue("");
-    const std::string endDate = query->submitEndDate.getValue("");
-    OATPP_ASSERT_HTTP(c8contract::textLength(keyword) <= 200, Status::CODE_400, "searchWord is too long");
-    OATPP_ASSERT_HTTP(query->flowType >= 0 && query->flowType <= 4, Status::CODE_400, "flowType must be 0..4");
-    OATPP_ASSERT_HTTP(c8contract::validDate(startDate) && c8contract::validDate(endDate),
-        Status::CODE_400, "dates must be valid YYYY-MM-DD values");
-    OATPP_ASSERT_HTTP(startDate.empty() || endDate.empty() || startDate <= endDate,
-        Status::CODE_400, "submitStartDate must not exceed submitEndDate");
-    std::vector<PendingApprovalDTO::Wrapper> rows;
-    // 文档和运行响应共用四类原型样例，不查询数据库、不推进流程。
-    for (v_int32 type : {2, 1, 3, 4}) {
-        auto row = PendingApprovalDTO::createExample(type);
-        std::string text = row->businessCode.getValue("") + " " + row->remark.getValue("") + " " +
-            row->initiatorName.getValue("") + " " + row->currentHandlerNames.getValue("");
-        // 关键字同时匹配页面上的摘要标签和值。
-        const std::string summaryNames[] = {row->extendFieldName1.getValue(""), row->extendFieldName2.getValue(""), row->extendFieldName3.getValue(""),
-            row->extendFieldName4.getValue(""), row->extendFieldName5.getValue(""), row->extendFieldName6.getValue("")};
-        const std::string summaryValues[] = {row->extendField1.getValue(""), row->extendField2.getValue(""), row->extendField3.getValue(""),
-            row->extendField4.getValue(""), row->extendField5.getValue(""), row->extendField6.getValue("")};
-        for (int i = 0; i < 6; ++i) text += " " + summaryNames[i] + " " + summaryValues[i];
-        if (text.find(keyword) == std::string::npos) continue;
-        if (query->flowType != 0 && query->flowType != row->flowType) continue;
-        const std::string submitDate = row->createTime->substr(0, 10);
-        if (!startDate.empty() && submitDate < startDate) continue;
-        if (!endDate.empty() && submitDate > endDate) continue;
-        rows.push_back(row);
-    }
-    auto page = PendingApprovalPageDTO::createShared();
-    page->pageIndex = query->pageIndex;
-    page->pageSize = query->pageSize;
-    page->total = static_cast<v_int64>(rows.size());
-    page->calcPages();
-    page->rows = {};
-    const auto first = (page->pageIndex.getValue(1) - 1) * page->pageSize.getValue(10);
-    for (auto i = first; i < rows.size() && i - first < page->pageSize.getValue(10); ++i) page->rows->push_back(rows[i]);
-    auto result = PendingApprovalPageJsonVO::createShared();
-    result->success(page);
-    result->message = ZH_WORDS_GETTER("flow-approval.mock");
-    return result;
+    int64_t id = 0;
+    const auto end = value.data() + value.size();
+    const auto parsed = std::from_chars(value.data(), end, id);
+    OATPP_ASSERT_HTTP(parsed.ec == std::errc{} && parsed.ptr == end &&
+        id > 0 && value.front() != '0', status, message);
+    return id;
 }
 
-ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(const ApprovalAuditDTO::Wrapper& dto)
+int64_t currentEmployee(const PayloadDTO& payload)
 {
-    OATPP_ASSERT_HTTP(dto && dto->instanceId && dto->auditStatus, Status::CODE_400, "instanceId and auditStatus are required");
-    const std::string id = dto->instanceId.getValue("");
-    OATPP_ASSERT_HTTP(!id.empty() && id.size() <= 19 && id[0] >= '1' && id[0] <= '9' &&
-        std::all_of(id.begin(), id.end(), [](unsigned char c) { return c >= '0' && c <= '9'; }),
-        Status::CODE_400, "instanceId must be a positive decimal bigint string without leading zeroes");
-    OATPP_ASSERT_HTTP(id.size() < 19 || id <= "9223372036854775807", Status::CODE_400, "instanceId exceeds signed bigint");
-    OATPP_ASSERT_HTTP(dto->auditStatus == 3 || dto->auditStatus == 4, Status::CODE_400, "auditStatus must be 3 or 4");
-    const std::string remark = dto->auditRemark.getValue("");
-    OATPP_ASSERT_HTTP(c8contract::textLength(remark) <= 140, Status::CODE_400, "auditRemark is too long");
-    // 与参考管理端保持一致：驳回必须填写审核备注。
-    OATPP_ASSERT_HTTP(dto->auditStatus != 4 || std::any_of(remark.begin(), remark.end(),
-        [](unsigned char c) { return !std::isspace(c); }), Status::CODE_400, "auditRemark is required for rejection");
-    if (dto->extData && !dto->extData->empty()) {
-        try {
+    OATPP_ASSERT_HTTP(payload.getEnterpriseId() > 0 && payload.getUserType() == 1,
+        Status::CODE_403, "an employee and enterprise are required");
+    return positiveId(payload.getId(), "invalid employee identity", Status::CODE_403);
+}
+
+uint64_t readNumber(const std::string& value, uint64_t min, uint64_t max, const char* message)
+{
+    uint64_t number = 0;
+    const auto end = value.data() + value.size();
+    const auto parsed = std::from_chars(value.data(), end, number);
+    OATPP_ASSERT_HTTP(parsed.ec == std::errc{} && parsed.ptr == end &&
+        number >= min && number <= max, Status::CODE_400, message);
+    return number;
+}
+}
+
+PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(
+    const QueryParams& params, const PayloadDTO& payload)
+{
+    const auto employeeId = currentEmployee(payload);
+    auto query = PendingApprovalQuery::createShared();
+    for (const auto& param : params.getAll())
+    {
+        const auto key = param.first.toString();
+        const auto raw = param.second.getMemoryHandle().get();
+        const auto value = URIUtil::urlDecode(raw->c_str());
+        if (key == "pageIndex")
+        {
+            query->pageIndex = readNumber(value, 1, 1000000000, "invalid pageIndex");
+        }
+        else if (key == "pageSize")
+        {
+            query->pageSize = readNumber(value, 1, 100, "invalid pageSize");
+        }
+        else if (key == "flowType")
+        {
+            query->flowType = static_cast<int32_t>(readNumber(value, 0, 4, "invalid flowType"));
+        }
+        else if (key == "searchWord")
+        {
+            query->searchWord = value;
+        }
+        else if (key == "submitStartDate")
+        {
+            query->submitStartDate = value;
+        }
+        else if (key == "submitEndDate")
+        {
+            query->submitEndDate = value;
+        }
+    }
+
+    const auto startDate = query->submitStartDate.getValue("");
+    const auto endDate = query->submitEndDate.getValue("");
+    OATPP_ASSERT_HTTP(c8contract::textLength(query->searchWord.getValue("")) <= 200,
+        Status::CODE_400, "searchWord is too long");
+    OATPP_ASSERT_HTTP(c8contract::validDate(startDate) && c8contract::validDate(endDate) &&
+        (startDate.empty() || startDate >= "1000-01-01") &&
+        (endDate.empty() || endDate >= "1000-01-01"),
+        Status::CODE_400, "dates must be valid MySQL YYYY-MM-DD values");
+    OATPP_ASSERT_HTTP(startDate.empty() || endDate.empty() || startDate <= endDate,
+        Status::CODE_400, "submitStartDate must not exceed submitEndDate");
+
+    try
+    {
+        auto page = FlowApprovalService().listPending(
+            query, payload.getEnterpriseId(), std::to_string(employeeId));
+        auto result = PendingApprovalPageJsonVO::createShared();
+        result->success(page);
+        return result;
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "Pending approval query failed: " << error.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "pending approval query failed");
+    }
+}
+
+ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
+    const ApprovalAuditDTO::Wrapper& dto, const PayloadDTO& payload)
+{
+    const auto employeeId = currentEmployee(payload);
+    OATPP_ASSERT_HTTP(dto && dto->instanceId && dto->currentTaskId && dto->auditStatus,
+        Status::CODE_400, "instanceId, currentTaskId and auditStatus are required");
+    const auto instanceId = positiveId(dto->instanceId.getValue(""),
+        "instanceId must be a positive decimal bigint", Status::CODE_400);
+    const auto taskId = positiveId(dto->currentTaskId.getValue(""),
+        "currentTaskId must be a positive decimal bigint", Status::CODE_400);
+    const auto status = dto->auditStatus.getValue(0);
+    OATPP_ASSERT_HTTP(status == 3 || status == 4, Status::CODE_400, "auditStatus must be 3 or 4");
+    const auto remark = dto->auditRemark.getValue("");
+    OATPP_ASSERT_HTTP(c8contract::textLength(remark) <= 140, Status::CODE_400,
+        "auditRemark is too long");
+    OATPP_ASSERT_HTTP(status != 4 || std::any_of(remark.begin(), remark.end(),
+        [](unsigned char c) { return !std::isspace(c); }),
+        Status::CODE_400, "auditRemark is required for rejection");
+
+    if (dto->extData && !dto->extData->empty())
+    {
+        try
+        {
             auto mapper = oatpp::parser::json::mapping::ObjectMapper::createShared();
             auto extra = mapper->readFromString<oatpp::Fields<oatpp::Any>>(dto->extData);
             OATPP_ASSERT_HTTP(extra, Status::CODE_400, "extData must be a JSON object string");
-        } catch (const oatpp::parser::ParsingError&) {
-            throw oatpp::web::protocol::http::HttpError(Status::CODE_400, "extData must be a JSON object string");
+        }
+        catch (const oatpp::parser::ParsingError&)
+        {
+            throw oatpp::web::protocol::http::HttpError(
+                Status::CODE_400, "extData must be a JSON object string");
         }
     }
+
+    ApprovalAuditOutcome outcome;
+    try
+    {
+        outcome = FlowApprovalService().audit(
+            instanceId, payload.getEnterpriseId(), employeeId, taskId, status, remark);
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "Approval write failed: " << error.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_500, "approval write failed");
+    }
+
+    OATPP_ASSERT_HTTP(outcome != ApprovalAuditOutcome::notFound, Status::CODE_404,
+        "approval instance was not found");
+    OATPP_ASSERT_HTTP(outcome != ApprovalAuditOutcome::forbidden, Status::CODE_403,
+        "current employee is not a handler for this task");
+    OATPP_ASSERT_HTTP(outcome == ApprovalAuditOutcome::saved, Status::CODE_409,
+        "approval task has changed, finished, or cannot be advanced");
+
     auto data = ApprovalAuditResultDTO::createShared();
     data->instanceId = dto->instanceId;
     data->submittedAuditStatus = dto->auditStatus;
-    data->persisted = false;
+    data->persisted = true;
     auto result = ApprovalAuditJsonVO::createShared();
     result->success(data);
-    result->message = ZH_WORDS_GETTER("flow-approval.audit.mock");
     return result;
 }

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -33,14 +33,14 @@ class FlowApprovalController : public oatpp::web::server::api::ApiController
 {
     API_ACCESS_DECLARE(FlowApprovalController);
 public:
-    // 使用示例项目的宏生成查询文档，并补充响应示例。
+    // Document the query and its responses.
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("flow-approval.pending.summary"),
         queryPendingApprovals, PendingApprovalPageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(PendingApprovalQuery);
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
         info->description = ZH_WORDS_GETTER("flow-approval.pending.description");
-        info->responses[Status::CODE_200].addExample("mock", PendingApprovalPageJsonVO::createShared());
+        info->responses[Status::CODE_200].addExample("example", PendingApprovalPageJsonVO::createShared());
         auto invalidParameters = NoDataJsonVO::createShared();
         invalidParameters->code = 9994;
         invalidParameters->message = ZH_WORDS_GETTER("flow-approval.error.invalid");
@@ -52,25 +52,30 @@ public:
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
             .addExample("unauthorized", unauthorized);
     );
-    API_HANDLER_ENDPOINT_QUERY_AUTH(
+    API_HANDLER_ENDPOINT_OPTION_AUTH(
         API_M_GET,
         "/flow-approval/query-pending",
         queryPendingApprovals,
-        PendingApprovalQuery,
-        execQueryPending(query)
+        QUERIES(QueryParams, queryParams),
+        API_HANDLER_RESP_VO(execQueryPending(queryParams, authObject->getPayload()));
     );
 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("flow-approval.audit.summary"),
         auditApproval, ApprovalAuditJsonVO::Wrapper, API_TAG,
         info->description = ZH_WORDS_GETTER("flow-approval.audit.description");
-        info->responses[Status::CODE_200].addExample("mock", ApprovalAuditJsonVO::createShared());
+        auto saved = ApprovalAuditJsonVO::createShared();
+        saved->data->persisted = true;
+        saved->success(saved->data);
+        info->responses[Status::CODE_200].addExample("saved", saved);
         auto example = ApprovalAuditDTO::createShared();
         example->instanceId = "3001";
+        example->currentTaskId = "401";
         example->auditStatus = 3;
         example->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.exampleRemark");
         info->body.addExample("approve", example);
         auto rejected = ApprovalAuditDTO::createShared();
         rejected->instanceId = "3001";
+        rejected->currentTaskId = "401";
         rejected->auditStatus = 4;
         rejected->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.rejectRemark");
         info->body.addExample("reject", rejected);
@@ -90,12 +95,14 @@ public:
         "/flow-approval/audit",
         auditApproval,
         BODY_DTO(ApprovalAuditDTO::Wrapper, dto),
-        execAudit(dto)
+        execAudit(dto, authObject->getPayload())
     );
 
 private:
-    PendingApprovalPageJsonVO::Wrapper execQueryPending(const PendingApprovalQuery::Wrapper& query);
-    ApprovalAuditJsonVO::Wrapper execAudit(const ApprovalAuditDTO::Wrapper& dto);
+    PendingApprovalPageJsonVO::Wrapper execQueryPending(
+        const QueryParams& params, const PayloadDTO& payload);
+    ApprovalAuditJsonVO::Wrapper execAudit(
+        const ApprovalAuditDTO::Wrapper& dto, const PayloadDTO& payload);
 };
 
 #undef API_TAG
