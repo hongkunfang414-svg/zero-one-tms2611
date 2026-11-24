@@ -7,14 +7,13 @@
 
 class AgreementVO : public oatpp::DTO {
     DTO_INIT(AgreementVO, DTO)
-        DTO_FIELD(oatpp::String, type);
-    DTO_FIELD(oatpp::String, version);
+    DTO_FIELD(oatpp::String, type);
+    DTO_FIELD_INFO(type) {
+        info->description = u8"\u534f\u8bae\u7c7b\u578b";
+    }
     DTO_FIELD(oatpp::String, content);
-
-    AgreementVO() {
-        type = "user_agreement";
-        version = "1.2";
-        content = "<h1>User Agreement</h1><p>This is the rich text content...</p>";
+    DTO_FIELD_INFO(content) {
+        info->description = u8"\u534f\u8bae\u5185\u5bb9";
     }
 };
 
