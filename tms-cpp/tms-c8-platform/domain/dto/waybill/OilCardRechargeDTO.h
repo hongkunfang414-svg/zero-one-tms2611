@@ -68,7 +68,7 @@ public:
 			return "oilCardId invalidate.";
 		if (oilCardId->find_first_not_of("0123456789") != std::string::npos)
 			return "oilCardId invalidate.";
-		if (remark && remark->size() > 140)
+		if (remark && remark->size() > 200)
 			return "remark invalidate.";
 		return "";
 	}

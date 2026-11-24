@@ -22,13 +22,8 @@
 
 #include "domain/GlobalInclude.h"
 #include "domain/vo/BaseJsonVO.h"
-<<<<<<< HEAD:tms-cpp/tms-c8-platform/controller/cancel_waybill/CancelWaybillController.h
-#include "domain/dto/cancel_waybill/CancelWaybillDTO.h"
-#include "domain/vo/cancel_waybill/CancelWaybillVO.h"
-=======
 #include "domain/dto/waybill/CancelWaybillDTO.h"
 #include "domain/vo/waybill/CancelWaybillVO.h"
->>>>>>> remotes/origin/c8-new:tms-cpp/tms-c8-platform/controller/waybill/CancelWaybillController.h
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -52,11 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.cancel.description");
 	);
 	// Endpoint binding
-<<<<<<< HEAD:tms-cpp/tms-c8-platform/controller/cancel_waybill/CancelWaybillController.h
 	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/waybill/cancel", cancelWaybill,
-=======
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/cancel", cancelWaybill,
->>>>>>> remotes/origin/c8-new:tms-cpp/tms-c8-platform/controller/waybill/CancelWaybillController.h
 		BODY_DTO(CancelWaybillDTO::Wrapper, dto),
 		execCancelWaybill(dto, authObject->getPayload()));
 private:

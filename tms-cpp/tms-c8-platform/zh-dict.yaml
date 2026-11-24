@@ -165,7 +165,7 @@ waybill:
     distance: 运输距离
     loadTime: 装货时间
     unloadTime: 卸货时间
-    completeTime: 完成时间，格式 yyyy-MM-dd
+    completeTime: 完成时间，格式 yyyy-MM-dd HH:mm:ss
     createUserName: 创建人名称
     createTime: 创建时间
     updateTime: 更新时间
