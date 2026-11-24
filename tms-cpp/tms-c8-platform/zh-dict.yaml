@@ -1,3 +1,17 @@
+test: 测试占位
+
+home:
+  tag: 首页
+  carousel-list:
+    summary: 获取轮播图列表
+  field:
+    carousel-type: 轮播图类型
+    pic-id: 图片编号
+    title: 图片标题
+    image-url: 图片访问地址
+    sequence: 显示顺序
+    carousel-list: 轮播图列表
+
 # 订单模块
 order:
   tag: 订单
@@ -284,3 +298,73 @@ flow-approval:
     extendFieldName9: 扩展标签9
     extendField10: 扩展值10
     extendFieldName10: 扩展标签10
+  mock: 接口定义阶段：内存模拟数据，未访问数据库
+  mockData:
+    waybill:
+      initiatorName: 习杜
+      currentTaskName: 调度审核
+      currentHandlerNames: 智运
+      remark: 运单调度申请
+      name1: "运单号"
+      value1: "TYD202610220005"
+      name2: "货主简称"
+      value2: "易运科技"
+      name3: "司机"
+      value3: "张翠山"
+      name4: "车辆"
+      value4: "川GS1021"
+      name5: "当前处理人"
+      value5: "智运"
+      name6: ""
+      value6: ""
+    oilCard:
+      initiatorName: 习杜
+      currentTaskName: 油卡充值审核
+      currentHandlerNames: 蔡武,智运
+      remark: 运单油卡充值申请
+      name1: "油卡号"
+      value1: "27831928293101"
+      name2: "运单号"
+      value2: "TYD202610220007"
+      name3: "充值金额"
+      value3: "100.00"
+      name4: "司机"
+      value4: "张无忌"
+      name5: "车辆"
+      value5: "川GS1021"
+      name6: "当前处理人"
+      value6: "蔡武,智运"
+    payable:
+      initiatorName: 习杜
+      currentTaskName: 付款审核
+      currentHandlerNames: 蔡武,智运
+      remark: 运单付款申请
+      name1: "付款金额"
+      value1: "600.00"
+      name2: "司机"
+      value2: "成昆/12600000001"
+      name3: "车辆"
+      value3: "川GS1022"
+      name4: "当前处理人"
+      value4: "蔡武,智运"
+      name5: ""
+      value5: ""
+      name6: ""
+      value6: ""
+    receivable:
+      initiatorName: 小红
+      currentTaskName: 收款审核
+      currentHandlerNames: 智运
+      remark: 运单收款申请
+      name1: "收款金额"
+      value1: "8000.00"
+      name2: "客户简称"
+      value2: "速运科技"
+      name3: "当前处理人"
+      value3: "智运"
+      name4: ""
+      value4: ""
+      name5: ""
+      value5: ""
+      name6: ""
+      value6: ""
