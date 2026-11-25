@@ -97,9 +97,8 @@ public:
         "/data-selection/driver/query-all",
         queryDriverPage,
         DriverQuery,
-        execQueryDriverPage(query)
+        execQueryDriverPage(query, authObject->getPayload())
     );
-
     // 4.1 Describe the vehicle name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.vehicle.summary"),
         queryVehiclePage, VehicleJsonVO::Wrapper, API_TAG,
@@ -213,7 +212,7 @@ private:
     // Execute the shipper name query
     ShipperJsonVO::Wrapper execQueryShipperPage(const ShipperQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the driver name query
-    DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query);
+    DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the vehicle name query
     VehicleJsonVO::Wrapper execQueryVehiclePage(const VehicleQuery::Wrapper& query);
     // Execute the trailer name query
