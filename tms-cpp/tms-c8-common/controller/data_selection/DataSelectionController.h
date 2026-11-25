@@ -79,8 +79,9 @@ public:
         "/data-selection/shipper/query-all",
         queryShipperPage,
         ShipperQuery,
-        execQueryShipperPage(query)
+        execQueryShipperPage(query, authObject->getPayload())
     );
+
 
     // 3.1 Describe the driver name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.driver.summary"),
@@ -210,7 +211,7 @@ private:
     // Execute the child area query
     AreaJsonVO::Wrapper execQueryAreaChildren(const AreaQuery::Wrapper& query);
     // Execute the shipper name query
-    ShipperJsonVO::Wrapper execQueryShipperPage(const ShipperQuery::Wrapper& query);
+    ShipperJsonVO::Wrapper execQueryShipperPage(const ShipperQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the driver name query
     DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query);
     // Execute the vehicle name query
