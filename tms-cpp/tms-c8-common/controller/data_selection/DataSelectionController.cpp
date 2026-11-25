@@ -21,6 +21,7 @@
 #include "service/data_selection/AreaService.h"
 #include "service/data_selection/ShipperService.h"
 #include "service/data_selection/DriverService.h"
+#include "service/data_selection/VehicleService.h"
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -84,14 +85,23 @@ DriverJsonVO::Wrapper DataSelectionController::execQueryDriverPage(
 }
 
 
-VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(const VehicleQuery::Wrapper& query)
+VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(
+    const VehicleQuery::Wrapper& query, const PayloadDTO& payload)
 {
-    // Stub data: the service layer will query t_vehicle by number.
-    std::vector<VehicleVO::Wrapper> rows;
-    rows.push_back(VehicleVO::createShared());
-    return mockPage<VehicleVO::Wrapper, VehiclePageVO, VehicleJsonVO>(
-        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+    OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
+        query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
+
+    const std::string vehicleNumber = query->vehicleNumber.getValue("");
+    const auto length = std::count_if(vehicleNumber.begin(), vehicleNumber.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
+
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
+
+    return VehicleService().queryVehiclePage(query, enterpriseId);
 }
+
 
 TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(const TrailerNameQuery::Wrapper& query)
 {
