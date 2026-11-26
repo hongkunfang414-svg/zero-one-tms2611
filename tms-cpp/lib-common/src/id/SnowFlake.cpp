@@ -72,7 +72,7 @@ uint64_t SnowFlake::getNextMill()
 
 uint64_t SnowFlake::getNewTimeStamp()
 {
-	auto t = std::chrono::time_point_cast<std::chrono::milliseconds>(std::chrono::high_resolution_clock::now());
+	auto t = std::chrono::time_point_cast<std::chrono::milliseconds>(std::chrono::system_clock::now());
 	return t.time_since_epoch().count();
 }
 

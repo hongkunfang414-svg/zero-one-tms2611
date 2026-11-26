@@ -29,12 +29,16 @@ order:
     description: 查询当前企业的订单。关键词匹配订单号或货主简称，同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。订单按创建时间及订单 ID 倒序排列。文档模式返回示例数据。
   query-one:
     summary: 获取订单详情
+    description: 查询当前企业的有效订单及货物、路线、费用和运单分配。实体 ID 采用十进制字符串。
   add-order:
     summary: 新增订单
+    description: 创建待运输、未派单的普通订单，同时保存货物与装卸地点。货物明细 ID 由服务端生成。
   modify-order:
     summary: 修改订单
+    description: 修改待运输且未派单的订单。提交详情返回的 updateTime，发生并发修改时刷新详情后重试。
   assign-driver:
     summary: 分配司机
+    description: 对已有装货时间的非分段订单创建司机结算运单，运费应付计入现金。同一订单、司机和车辆重复请求返回已有运单。
   list-field:
     pageIndex: 页码从 1 开始，省略时为 1。
     pageSize: 每页条数为 1 至 100，省略时为 10。
@@ -132,6 +136,29 @@ order:
     canceled: 已取消
     unknown: 未知状态
   mock-description: 联调示例接口，返回模拟数据。
+  status-values:
+    "10": 待运输
+    "30": 运输中
+    "50": 已完成
+    "90": 已取消
+  validation:
+    invalid: 订单请求参数有误。
+    invalid-time: 时间格式或装卸时间顺序有误。
+    invalid-amount: 订单金额超出允许范围。
+    invalid-goods: 货物明细 ID、单位或数量有误。
+    invalid-area: 行政区划编码或隶属关系有误。
+    invalid-path: 运输路线类型有误，需包含装货地和卸货地。
+    invalid-reference: 货主、调度员、业务类型或柜型无效，或不属于当前企业。
+    forbidden: 当前用户无权执行该订单操作。
+    not-found: 订单不存在或不可查看。
+    stale: 订单已被修改，请刷新详情后重试。
+    not-editable: 当前订单状态不允许修改。
+    referenced-goods: 已被运单引用的货物无法更改或移除。
+    not-assignable: 当前订单状态或运输方式不支持此次派单。
+    already-assigned: 订单已有不同的司机车辆分配，请刷新详情。
+    required-load-time: 请补充订单装货时间后再分配司机。
+    invalid-assignment: 司机或车辆不可用，或二者不存在绑定关系。
+    incomplete: 订单缺少可用于派单的货物或装卸地点。
   example:
     statusName: 待运输
 
