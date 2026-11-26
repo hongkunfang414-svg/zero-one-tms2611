@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -27,7 +27,7 @@
 
 class FleetNameQuery : public PageQuery {
     DTO_INIT(FleetNameQuery, PageQuery);
-    // 车队名称
+    // Fleet name
     DTO_FIELD(String, fleetName) = "";
     DTO_FIELD_INFO(fleetName) {
         info->description = ZH_WORDS_GETTER("data-selection.field.fleetName");

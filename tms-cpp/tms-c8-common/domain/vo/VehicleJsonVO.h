@@ -11,7 +11,7 @@ using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
- * 车辆分页响应：JsonVO<VehiclePageVO>
+ * Vehicle page response: JsonVO<VehiclePageVO>
  */
 class VehicleJsonVO : public JsonVO<Object<VehiclePageVO>> {
     DTO_INIT(VehicleJsonVO, JsonVO<Object<VehiclePageVO>>)

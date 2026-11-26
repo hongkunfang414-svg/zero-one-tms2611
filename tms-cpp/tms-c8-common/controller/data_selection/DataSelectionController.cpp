@@ -18,72 +18,77 @@
 */
 #include "stdafx.h"
 #include "DataSelectionController.h"
+#include "service/data_selection/AreaService.h"
+#include "service/data_selection/ShipperService.h"
+#include "service/data_selection/DriverService.h"
+#include "service/data_selection/VehicleService.h"
 #include <algorithm>
 #include <string>
 #include <stdexcept>
-#include <vector>
 #include "service/data_selection/DataSelectionService.h"
 #include <exception>
 #include <iostream>
 
-namespace {
-template<class Row, class Page, class VO>
-typename VO::Wrapper mockPage(std::vector<Row> rows, v_uint64 pageIndex, v_uint64 pageSize) {
-    auto page = Page::createShared();
-    page->pageIndex = pageIndex;
-    page->pageSize = pageSize;
-    page->total = static_cast<v_int64>(rows.size());
-    page->calcPages();
-    page->rows = {};
-    const auto start = (pageIndex - 1) * pageSize;
-    for (auto i = start; i < rows.size() && i - start < pageSize; ++i) page->rows->push_back(rows[i]);
-    auto result = VO::createShared();
-    result->success(page);
-    result->message = ZH_WORDS_GETTER("data-selection.mock");
-    return result;
-}
-}
-
 AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
 {
-    // Stub data: the service layer will query t_area by parent code.
-    (void)query;
-    auto result = AreaJsonVO::createShared();
-    auto rows = oatpp::List<Object<AreaVO>>::createShared();
-    rows->push_back(AreaVO::createShared());
-    result->success(rows);
-    result->message = ZH_WORDS_GETTER("data-selection.mock");
-    return result;
+    return AreaService().queryAreaChildren(query);
 }
 
-ShipperJsonVO::Wrapper DataSelectionController::execQueryShipperPage(const ShipperQuery::Wrapper& query)
+ShipperJsonVO::Wrapper DataSelectionController::execQueryShipperPage(
+    const ShipperQuery::Wrapper& query, const PayloadDTO& payload)
 {
-    // Stub data: the service layer will query t_shipper by name.
-    std::vector<ShipperVO::Wrapper> rows;
-    rows.push_back(ShipperVO::createShared());
-    return mockPage<ShipperVO::Wrapper, ShipperPageVO, ShipperJsonVO>(
-        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+    OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
+        query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
+
+    const std::string keyword = query->consignor.getValue("");
+    const auto length = std::count_if(keyword.begin(), keyword.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
+
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
+
+    return ShipperService().queryShipperPage(query, enterpriseId);
 }
 
-DriverJsonVO::Wrapper DataSelectionController::execQueryDriverPage(const DriverQuery::Wrapper& query)
+
+DriverJsonVO::Wrapper DataSelectionController::execQueryDriverPage(
+    const DriverQuery::Wrapper& query, const PayloadDTO& payload)
 {
-    // Stub data: the service layer will query t_driver by name.
-    std::vector<DriverVO::Wrapper> rows;
-    rows.push_back(DriverVO::createShared());
-    return mockPage<DriverVO::Wrapper, DriverPageVO, DriverJsonVO>(
-        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+    OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
+        query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
+
+    const std::string driverName = query->driverName.getValue("");
+    const auto length = std::count_if(driverName.begin(), driverName.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
+
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
+
+    return DriverService().queryDriverPage(query, enterpriseId);
 }
 
-VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(const VehicleQuery::Wrapper& query)
+
+VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(
+    const VehicleQuery::Wrapper& query, const PayloadDTO& payload)
 {
-    // Stub data: the service layer will query t_vehicle by number.
-    std::vector<VehicleVO::Wrapper> rows;
-    rows.push_back(VehicleVO::createShared());
-    return mockPage<VehicleVO::Wrapper, VehiclePageVO, VehicleJsonVO>(
-        rows, query->pageIndex.getValue(1), query->pageSize.getValue(10));
+    OATPP_ASSERT_HTTP(query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
+        query->pageSize >= 1 && query->pageSize <= 100, Status::CODE_400, "invalid pagination");
+
+    const std::string vehicleNumber = query->vehicleNumber.getValue("");
+    const auto length = std::count_if(vehicleNumber.begin(), vehicleNumber.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
+
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
+
+    return VehicleService().queryVehiclePage(query, enterpriseId);
 }
 
-TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(const TrailerNameQuery::Wrapper& query, const PayloadDTO& payload)
+TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
+    const TrailerNameQuery::Wrapper& query, const PayloadDTO& payload)
 {
     OATPP_ASSERT_HTTP(query && query->pageIndex && query->pageSize &&
         query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&

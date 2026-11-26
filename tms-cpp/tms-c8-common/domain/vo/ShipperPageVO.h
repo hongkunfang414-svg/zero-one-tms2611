@@ -11,7 +11,7 @@ using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
- * 货主分页包装：PageDTO<ShipperVO>
+ * Shipper page wrapper: PageDTO<ShipperVO>
  */
 class ShipperPageVO : public PageDTO<Object<ShipperVO>> {
     DTO_INIT(ShipperPageVO, PageDTO<Object<ShipperVO>>)
