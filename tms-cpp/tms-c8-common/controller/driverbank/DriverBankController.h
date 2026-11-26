@@ -45,23 +45,8 @@ public:
 	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/driver-bank/query-all", queryDriverBankNameList,
 		DriverBankQuery, execQueryDriverBankNameList(query));
 private:
-	// Execute driver bank card name list query, mock data for now
-	DriverBankNameVOListVO::Wrapper execQueryDriverBankNameList(const DriverBankQuery::Wrapper& query)
-	{
-		// TODO: call service layer to query real data later
-		auto vo = DriverBankNameVOListVO::createShared();
-		// Mock item 1
-		auto item1 = DriverBankNameVO::createShared();
-		item1->bankId = 2001;
-		item1->bankName = ZH_WORDS_GETTER("data-selection.mockData.bankName1");
-		vo->data->push_back(item1);
-		// Mock item 2
-		auto item2 = DriverBankNameVO::createShared();
-		item2->bankId = 2002;
-		item2->bankName = ZH_WORDS_GETTER("data-selection.mockData.bankName2");
-		vo->data->push_back(item2);
-		return vo;
-	}
+	// Execute driver bank card name list query, implemented in the cpp file
+	DriverBankNameVOListVO::Wrapper execQueryDriverBankNameList(const DriverBankQuery::Wrapper& query);
 };
 
 #undef API_TAG

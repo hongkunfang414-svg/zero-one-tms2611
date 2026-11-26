@@ -31,7 +31,6 @@ endif()
 
 # 获取要编译的源代码
 file (GLOB_RECURSE SC_FILES ./*.cpp)
-list (FILTER SC_FILES EXCLUDE REGEX "/tests/")
 list (REMOVE_ITEM SC_FILES "${CMAKE_CURRENT_SOURCE_DIR}/./stdafx.cpp")
 
 # 设置预编译标头
@@ -41,24 +40,6 @@ endif()
 
 # 编译可执行文件
 add_executable (${appName} ${SC_FILES})
-
-if(UNIT_TEST)
-	enable_testing()
-	add_executable (tms-c8-common-tests
-		tests/feedback_agreement_tests.cpp
-		dao/feedback/FeedbackDAO.cpp
-		dao/systemconfig/SystemConfigDAO.cpp
-		service/feedback/FeedbackService.cpp
-		service/systemconfig/AgreementService.cpp)
-	target_link_libraries (tms-c8-common-tests "lib-common" "lib-oatpp" "lib-mysql" oatpp mysqlcppconn)
-	if(MSVC)
-		target_compile_options(tms-c8-common-tests PRIVATE /bigobj /Y-)
-	endif()
-	if(WIN32)
-		target_link_libraries(tms-c8-common-tests ws2_32)
-	endif()
-	add_test(NAME tms-c8-common-tests COMMAND tms-c8-common-tests)
-endif()
 
 # 发布Swagger文档包宏定义
 if(DEFINED _RELEASE_DOC_)

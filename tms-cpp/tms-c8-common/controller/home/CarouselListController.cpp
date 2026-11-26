@@ -19,20 +19,32 @@
 #include "stdafx.h"
 #include "CarouselListController.h"
 
+#include "service/home/CarouselListService.h"
+#include <stdexcept>
+
 CarouselListJsonVO::Wrapper CarouselListController::execQueryCarouselList(
     const CarouselListQuery::Wrapper& query)
 {
-    // Stub data: the service layer will query the carousel table by type.
-    (void)query;
-    auto item = CarouselListItemDTO::createShared();
-    item->picId = 30001;
-    item->title = "Sample Carousel";
-    item->imageUrl = "https://example.com/carousel/30001.png";
-    item->sequence = 1;
-
-    auto data = CarouselListDTO::createShared();
-    data->rows->push_back(item);
     auto result = CarouselListJsonVO::createShared();
-    result->success(data);
+    try
+    {
+        CarouselListService service;
+        result->success(service.queryList(query));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        result->init(nullptr, RS_PARAMS_INVALID);
+        result->message = e.what();
+    }
+    catch (const std::runtime_error& e)
+    {
+        result->init(nullptr, RS_FAIL);
+        result->message = e.what();
+    }
+    catch (const std::exception& e)
+    {
+        result->init(nullptr, RS_SERVER_ERROR);
+        result->message = e.what();
+    }
     return result;
 }

@@ -18,6 +18,48 @@
 */
 #include "stdafx.h"
 #include "OrderLookupController.h"
+#include "service/order/OrderLookupService.h"
+
+#include <charconv>
+#include <stdexcept>
+
+namespace
+{
+using oatpp::web::protocol::http::QueryParams;
+
+std::string readText(const QueryParams& params, const char* name)
+{
+	const auto raw = params.get(name);
+	return raw ? URIUtil::urlDecode(*raw) : std::string{};
+}
+
+void readPageValue(const QueryParams& params, const char* name, oatpp::UInt64& value)
+{
+	if (!params.get(name))
+	{
+		return;
+	}
+	const auto text = readText(params, name);
+	std::uint64_t number = 0;
+	const auto end = text.data() + text.size();
+	const auto parsed = std::from_chars(text.data(), end, number);
+	if (parsed.ec != std::errc{} || parsed.ptr != end || number == 0)
+	{
+		throw std::invalid_argument(name);
+	}
+	value = number;
+}
+
+void readPagination(const QueryParams& params, PageQuery& query)
+{
+	readPageValue(params, "pageIndex", query.pageIndex);
+	readPageValue(params, "pageSize", query.pageSize);
+	if (query.pageSize.getValue(0) > 100)
+	{
+		throw std::invalid_argument("pageSize");
+	}
+}
+}
 
 void OrderLookupController::describePagination(oatpp::web::server::api::Endpoint::Info& info)
 {
@@ -27,6 +69,14 @@ void OrderLookupController::describePagination(oatpp::web::server::api::Endpoint
 	auto& pageSize = info.queryParams["pageSize"];
 	pageSize.description = ZH_WORDS_GETTER("order.list-field.pageSize");
 	pageSize.required = false;
+}
+
+void OrderLookupController::describeErrors(oatpp::web::server::api::Endpoint::Info& info)
+{
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_403, "application/json");
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
 }
 
 #ifdef _RELEASE_DOC_
@@ -44,95 +94,80 @@ void OrderLookupController::appendResponseExample(oatpp::String& description, co
 }
 #endif
 
-BusinessTypesJsonVO::Wrapper OrderLookupController::execQueryBusinessTypes()
+template<class VO, class Read>
+std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::respondToLookup(
+	std::int64_t enterpriseId, Read read)
 {
-	auto result = BusinessTypesJsonVO::createShared();
+	auto result = VO::createShared();
 #ifndef _RELEASE_DOC_
-	// Contract stage only: the service layer is not connected yet.
-	result->setStatus(RS_API_UN_IMPL);
-#else
-	auto item = BusinessTypeOptionDTO::createShared();
-	item->businessTypeId = "10001";
-	item->businessTypeName = ZH_WORDS_GETTER("order.list-example.businessTypeName");
-	auto rows = oatpp::List<BusinessTypeOptionDTO::Wrapper>::createShared();
-	rows->push_back(item);
-	result->success(rows);
-#endif
-	return result;
-}
-
-CabinetTypesJsonVO::Wrapper OrderLookupController::execQueryCabinetTypes()
-{
-	auto result = CabinetTypesJsonVO::createShared();
-#ifndef _RELEASE_DOC_
-	// Contract stage only: the service layer is not connected yet.
-	result->setStatus(RS_API_UN_IMPL);
-#else
-	auto item = CabinetTypeOptionDTO::createShared();
-	item->cabinetId = "20001";
-	item->cabinetName = "20GP";
-	auto rows = oatpp::List<CabinetTypeOptionDTO::Wrapper>::createShared();
-	rows->push_back(item);
-	result->success(rows);
-#endif
-	return result;
-}
-
-GoodsPageJsonVO::Wrapper OrderLookupController::execQueryGoods(const GoodsLookupQuery::Wrapper& query)
-{
-	auto result = GoodsPageJsonVO::createShared();
-#ifndef _RELEASE_DOC_
-	// Contract stage only: the service layer is not connected yet.
-	(void)query;
-	result->setStatus(RS_API_UN_IMPL);
-#else
-	auto page = GoodsPageDTO::createShared();
-	page->rows = oatpp::List<GoodsOptionDTO::Wrapper>::createShared();
-	page->pageIndex = query->pageIndex;
-	page->pageSize = query->pageSize;
-	page->total = 1;
-	page->calcPages();
-	if (query->pageIndex == 1)
+	if (enterpriseId <= 0)
 	{
-		auto item = GoodsOptionDTO::createShared();
-		item->goodsId = "30001";
-		item->goodsName = ZH_WORDS_GETTER("order.list-example.goodsName");
-		item->goodsType = ZH_WORDS_GETTER("order.list-example.goodsType");
-		page->addData(item);
+		result->setStatus(RS_FORBIDDEN);
+		return createDtoResponse(Status::CODE_403, result);
 	}
-	result->success(page);
+#else
+	(void)enterpriseId;
 #endif
-	return result;
+	try
+	{
+		result->success(read());
+		return createDtoResponse(Status::CODE_200, result);
+	}
+	catch (const std::invalid_argument& error)
+	{
+		result->setStatus(RS_PARAMS_INVALID);
+		result->message = result->message.getValue({}) + " (" + error.what() + ")";
+		return createDtoResponse(Status::CODE_400, result);
+	}
+	catch (const std::exception& error)
+	{
+		OATPP_LOGE("OrderLookupController", "Order lookup failed: %s", error.what());
+		result->setStatus(RS_SERVER_ERROR);
+		return createDtoResponse(Status::CODE_500, result);
+	}
 }
 
-OrdersPageJsonVO::Wrapper OrderLookupController::execQueryOrders(const OrderListQuery::Wrapper& query)
+std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryBusinessTypes(
+	std::int64_t enterpriseId)
 {
-	auto result = OrdersPageJsonVO::createShared();
-#ifndef _RELEASE_DOC_
-	// Contract stage only: the service layer is not connected yet.
-	(void)query;
-	result->setStatus(RS_API_UN_IMPL);
-#else
-	auto page = OrderPageDTO::createShared();
-	page->rows = oatpp::List<OrderSummaryDTO::Wrapper>::createShared();
-	page->pageIndex = query->pageIndex;
-	page->pageSize = query->pageSize;
-	page->total = 1;
-	page->calcPages();
-	if (query->pageIndex == 1)
+	return respondToLookup<BusinessTypesJsonVO>(enterpriseId, [=]
 	{
-		auto item = OrderSummaryDTO::createShared();
-		item->orderId = "40001";
-		item->orderNo = "TDD202610220009";
-		item->shipperShortName = ZH_WORDS_GETTER("order.list-example.shipperName");
-		item->dispatcherName = ZH_WORDS_GETTER("order.list-example.dispatcherName");
-		item->status = 30;
-		item->statusName = ZH_WORDS_GETTER("order.list-example.statusName");
-		item->loadTime = "2026-10-22 11:44:00";
-		item->unloadTime = "2026-10-23 11:44:00";
-		page->addData(item);
-	}
-	result->success(page);
-#endif
-	return result;
+		return OrderLookupService().listBusinessTypes(enterpriseId);
+	});
+}
+
+std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryCabinetTypes(
+	std::int64_t enterpriseId)
+{
+	return respondToLookup<CabinetTypesJsonVO>(enterpriseId, [=]
+	{
+		return OrderLookupService().listCabinetTypes(enterpriseId);
+	});
+}
+
+std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryGoods(
+	std::int64_t enterpriseId, const QueryParams& params)
+{
+	return respondToLookup<GoodsPageJsonVO>(enterpriseId, [&]
+	{
+		auto query = GoodsLookupQuery::createShared();
+		readPagination(params, *query.get());
+		query->goodsKeyword = readText(params, "goodsKeyword");
+		return OrderLookupService().listGoods(enterpriseId, query);
+	});
+}
+
+std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryOrders(
+	std::int64_t enterpriseId, const QueryParams& params)
+{
+	return respondToLookup<OrdersPageJsonVO>(enterpriseId, [&]
+	{
+		auto query = OrderListQuery::createShared();
+		readPagination(params, *query.get());
+		query->orderKeyword = readText(params, "orderKeyword");
+		query->transportTypes = readText(params, "transportTypes");
+		query->statuses = readText(params, "statuses");
+		query->createdDate = readText(params, "createdDate");
+		return OrderLookupService().listOrders(enterpriseId, query);
+	});
 }

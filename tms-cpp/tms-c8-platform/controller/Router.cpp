@@ -17,10 +17,10 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "order/OrderLookupController.h"
 #include "Router.h"
-#include "order/OrderController.h"
 #include "ApiHelper.h"
+#include "order/OrderController.h"
+#include "order/OrderLookupController.h"
 #include "waybill/WaybillController.h"
 #include "flow_approval/FlowApprovalController.h"
 #include "waybill/CompleteWaybillController.h"
@@ -48,6 +48,7 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 void Router::initRouter()
 {
 	ROUTER_SIMPLE_BIND(OrderController);
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
@@ -55,5 +56,4 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	ROUTER_SIMPLE_BIND(OilCardRechargeController);
-	ROUTER_SIMPLE_BIND(OrderLookupController);
 }

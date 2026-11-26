@@ -7,19 +7,32 @@
 #include "stdafx.h"
 #include "WaybillDetailController.h"
 
+#include "service/waybill/WaybillDetailService.h"
+#include <stdexcept>
+
 WaybillDetailJsonVO::Wrapper WaybillDetailController::execQueryWaybillDetail(
     const WaybillDetailQuery::Wrapper& query)
 {
-    auto data = WaybillDetailDTO::createShared();
-    data->waybillId = query->waybillId;
-    data->waybillNumber = "WB-20261121-001";
-    data->waybillStatus = 2;
-    data->routeName = "Shanghai-Ningbo";
-    data->leadSealNumber = "SEAL-20261121-001";
-    data->driverName = "Sample Driver";
-    data->vehicleNumber = "HuA12345";
-
     auto result = WaybillDetailJsonVO::createShared();
-    result->success(data);
+    try
+    {
+        WaybillDetailService service;
+        result->success(service.queryDetail(query));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        result->init(nullptr, RS_PARAMS_INVALID);
+        result->message = e.what();
+    }
+    catch (const std::runtime_error& e)
+    {
+        result->init(nullptr, RS_FAIL);
+        result->message = e.what();
+    }
+    catch (const std::exception& e)
+    {
+        result->init(nullptr, RS_SERVER_ERROR);
+        result->message = e.what();
+    }
     return result;
 }

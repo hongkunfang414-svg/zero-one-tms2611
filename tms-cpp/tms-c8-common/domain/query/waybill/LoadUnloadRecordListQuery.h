@@ -18,13 +18,13 @@ class LoadUnloadRecordListQuery : public oatpp::DTO
 {
     DTO_INIT(LoadUnloadRecordListQuery, DTO);
 
-    DTO_FIELD(Int64, waybillId) = 10001;
+    DTO_FIELD(Int64, waybillId);
     DTO_FIELD_INFO(waybillId)
     {
         info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
         info->required = true;
     }
-    DTO_FIELD(Int32, type) = 1;
+    DTO_FIELD(Int32, type);
     DTO_FIELD_INFO(type)
     {
         info->description = ZH_WORDS_GETTER("waybill.field.loadUnloadType");

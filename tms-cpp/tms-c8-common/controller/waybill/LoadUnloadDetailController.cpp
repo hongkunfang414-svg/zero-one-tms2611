@@ -7,20 +7,32 @@
 #include "stdafx.h"
 #include "LoadUnloadDetailController.h"
 
+#include "service/waybill/LoadUnloadService.h"
+#include <stdexcept>
+
 LoadUnloadDetailJsonVO::Wrapper LoadUnloadDetailController::execQueryLoadUnloadDetail(
     const LoadUnloadDetailQuery::Wrapper& query)
 {
-    auto data = LoadUnloadDetailDTO::createShared();
-    data->voucherId = query->voucherId;
-    data->waybillId = 10001;
-    data->type = 1;
-    data->location = "Shanghai Port";
-    data->longitude = "121.473701";
-    data->latitude = "31.230416";
-    data->attachment = "waybill/voucher/20001.jpg";
-    data->operateTime = "2026-11-21 09:30:00";
-
     auto result = LoadUnloadDetailJsonVO::createShared();
-    result->success(data);
+    try
+    {
+        LoadUnloadService service;
+        result->success(service.queryDetail(query));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        result->init(nullptr, RS_PARAMS_INVALID);
+        result->message = e.what();
+    }
+    catch (const std::runtime_error& e)
+    {
+        result->init(nullptr, RS_FAIL);
+        result->message = e.what();
+    }
+    catch (const std::exception& e)
+    {
+        result->init(nullptr, RS_SERVER_ERROR);
+        result->message = e.what();
+    }
     return result;
 }
