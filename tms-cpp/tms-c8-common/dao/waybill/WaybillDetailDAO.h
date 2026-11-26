@@ -23,6 +23,7 @@
 #include "BaseDAO.h"
 #include "domain/do/waybill/WaybillDetailDO.h"
 #include <cstdint>
+#include <string>
 
 /**
  * Data access of the mobile waybill detail.
@@ -32,6 +33,11 @@ class WaybillDetailDAO : public BaseDAO
 public:
 	// Select one waybill with the driver name and the vehicle number
 	PtrWaybillDetailDO selectById(uint64_t waybillId);
+
+	// Update the lead seal number of one waybill, return the affected rows
+	int updateLeadSealNumber(uint64_t waybillId,
+		const std::string& leadSealNumber,
+		const std::string& updateTime);
 };
 
 #endif // !_WAYBILL_DETAIL_DAO_H_

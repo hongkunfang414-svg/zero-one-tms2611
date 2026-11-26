@@ -24,6 +24,9 @@
 #include "domain/query/waybill/LoadUnloadDetailQuery.h"
 #include "domain/dto/waybill/LoadUnloadRecordListItemDTO.h"
 #include "domain/dto/waybill/LoadUnloadDetailDTO.h"
+#include "domain/dto/waybill/AddLoadUnloadDTO.h"
+#include "domain/dto/waybill/ModifyLoadUnloadDTO.h"
+#include "domain/dto/PayloadDTO.h"
 
 /**
  * Business logic of the load / unload vouchers of one waybill.
@@ -38,6 +41,16 @@ public:
 	// Query one load / unload record by the voucher ID
 	LoadUnloadDetailDTO::Wrapper queryDetail(
 		const LoadUnloadDetailQuery::Wrapper& query);
+
+	// Add a load / unload record of one waybill
+	LoadUnloadDetailDTO::Wrapper addRecord(
+		const AddLoadUnloadDTO::Wrapper& dto,
+		const PayloadDTO& payload);
+
+	// Modify an existing load / unload record
+	LoadUnloadDetailDTO::Wrapper modifyRecord(
+		const ModifyLoadUnloadDTO::Wrapper& dto,
+		const PayloadDTO& payload);
 };
 
 #endif // !_LOAD_UNLOAD_SERVICE_H_

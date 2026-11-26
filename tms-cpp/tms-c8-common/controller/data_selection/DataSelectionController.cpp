@@ -20,6 +20,7 @@
 #include "DataSelectionController.h"
 #include <algorithm>
 #include <string>
+#include <stdexcept>
 #include <vector>
 #include "service/data_selection/DataSelectionService.h"
 #include <exception>
@@ -164,28 +165,24 @@ CarCostCategoryListJsonVO::Wrapper DataSelectionController::execQueryCarCostCate
 
 DictNameListJsonVO::Wrapper DataSelectionController::execQueryDictNames(const DictNameQuery::Wrapper& query)
 {
-    // Stub data: the service layer will query t_dict_key / t_dict_value by dictKeyCode.
-    (void)query;
-    auto rows = oatpp::List<DictValueDTO::Wrapper>::createShared();
-    {
-        auto row = DictValueDTO::createShared();
-        row->dictValueId = 1;
-        row->valueCode = "10";
-        row->valueName = ZH_WORDS_GETTER("data-selection.mockData.dictValueName1");
-        row->sort = 1;
-        rows->push_back(row);
-    }
-    {
-        auto row = DictValueDTO::createShared();
-        row->dictValueId = 2;
-        row->valueCode = "20";
-        row->valueName = ZH_WORDS_GETTER("data-selection.mockData.dictValueName2");
-        row->sort = 2;
-        rows->push_back(row);
-    }
+    OATPP_ASSERT_HTTP(query, Status::CODE_400, "query is required");
 
-    auto result = DictNameListJsonVO::createShared();
-    result->success(rows);
-    result->message = ZH_WORDS_GETTER("data-selection.mock");
-    return result;
+    try
+    {
+        auto rows = DataSelectionService().listDictNames(query);
+        auto result = DictNameListJsonVO::createShared();
+        result->success(rows);
+        return result;
+    }
+    catch (const std::invalid_argument& error)
+    {
+        // Validation and business rule errors are reported with the reason
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_400, error.what());
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "Dictionary name query failed: " << error.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "dictionary name query failed");
+    }
 }

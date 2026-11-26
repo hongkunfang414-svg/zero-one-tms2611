@@ -39,3 +39,19 @@ PtrWaybillDetailDO WaybillDetailDAO::selectById(uint64_t waybillId)
 	return sqlSession->executeQueryOne<PtrWaybillDetailDO>(
 		sql, WaybillDetailMapper(), params);
 }
+
+int WaybillDetailDAO::updateLeadSealNumber(uint64_t waybillId,
+	const std::string& leadSealNumber,
+	const std::string& updateTime)
+{
+	// Only the lead seal number and the update time are touched
+	const std::string sql =
+		"UPDATE t_waybill SET lead_seal_number = ?, update_time = ? "
+		"WHERE waybill_id = ?";
+
+	SqlParams params;
+	SQLPARAMS_PUSH(params, "s", std::string, leadSealNumber);
+	SQLPARAMS_PUSH(params, "s", std::string, updateTime);
+	SQLPARAMS_PUSH(params, "ull", uint64_t, waybillId);
+	return sqlSession->executeUpdate(sql, params);
+}

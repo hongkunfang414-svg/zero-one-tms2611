@@ -26,6 +26,8 @@
 #include "domain/query/data_selection/TrailerNameQuery.h"
 #include "domain/dto/data_selection/FleetNameDTO.h"
 #include "domain/query/data_selection/FleetNameQuery.h"
+#include "domain/dto/data_selection/DictValueDTO.h"
+#include "domain/query/data_selection/DictNameQuery.h"
 
 class DataSelectionService
 {
@@ -37,6 +39,10 @@ public:
     FleetNamePageDTO::Wrapper listFleetNames(
         const FleetNameQuery::Wrapper& query,
         int64_t enterpriseId);
+
+    // List the dictionary values of one dictionary key code
+    oatpp::List<DictValueDTO::Wrapper> listDictNames(
+        const DictNameQuery::Wrapper& query);
 };
 
 #endif // C8_COMMON_DATA_SELECTION_SERVICE_H_
