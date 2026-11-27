@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "DataSelectionService.h"
 #include "dao/data_selection/BracketDAO.h"
+#include "dao/data_selection/CarCostCategoryDAO.h"
 #include "dao/data_selection/DictDAO.h"
 #include "dao/data_selection/FleetDAO.h"
 
@@ -148,6 +149,45 @@ oatpp::List<DictValueDTO::Wrapper> DataSelectionService::listDictNames(
         dto->dictValueId = static_cast<v_int64>(parseId(row->getDictValueId()));
         dto->valueCode = row->getValueCode();
         dto->valueName = row->getValueName();
+        dto->sort = static_cast<v_int32>(row->getSort());
+        result->push_back(dto);
+    }
+    return result;
+}
+
+oatpp::List<CarCostCategoryDTO::Wrapper> DataSelectionService::listCarCostCategories(
+    const CarCostCategoryQuery::Wrapper& query)
+{
+    if (!query)
+    {
+        throw std::invalid_argument("cost category query is required");
+    }
+
+    const std::string keywords = query->keywords.getValue("");
+    if (keywords.size() > 200)
+    {
+        throw std::invalid_argument("keywords must be at most 200 characters");
+    }
+    if (query->costType.getValue(0) < 0)
+    {
+        throw std::invalid_argument("costType must not be negative");
+    }
+    if (query->payMode.getValue(0) < 0)
+    {
+        throw std::invalid_argument("payMode must not be negative");
+    }
+
+    CarCostCategoryDAO dao;
+    const std::list<PtrCarCostCategoryDO> rows = dao.selectAll(query);
+
+    auto result = oatpp::List<CarCostCategoryDTO::Wrapper>::createShared();
+    for (const auto& row : rows)
+    {
+        auto dto = CarCostCategoryDTO::createShared();
+        dto->categoryId = static_cast<v_int64>(row->getCategoryId());
+        dto->costType = static_cast<v_int32>(row->getCostType());
+        dto->categoryName = row->getCategoryName();
+        dto->payMode = static_cast<v_int32>(row->getPayMode());
         dto->sort = static_cast<v_int32>(row->getSort());
         result->push_back(dto);
     }

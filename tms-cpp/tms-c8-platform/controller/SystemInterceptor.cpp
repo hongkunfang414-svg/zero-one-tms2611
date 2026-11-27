@@ -95,7 +95,7 @@ std::shared_ptr<oatpp::web::server::interceptor::RequestInterceptor::OutgoingRes
     const auto parameters = oatpp::network::Url::Parser::parseQueryParams(oatpp::String(path));
     // Validate numeric input before the sample query macro converts it.
     const auto route = path.substr(0, path.find('?'));
-    if (route == "/flow-approval/query-pending")
+    if (route == "/app/platform/flow-approval/query-pending")
     {
         {
             const auto value = parameters.get("pageIndex");

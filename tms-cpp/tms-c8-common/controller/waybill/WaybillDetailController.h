@@ -21,14 +21,14 @@ class WaybillDetailController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(WaybillDetailController);
 public:
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("waybill.detail.summary"), queryWaybillDetail,
+        ZH_WORDS_GETTER("waybill.query-one.summary"), queryWaybillDetail,
         WaybillDetailJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(WaybillDetailQuery);
         info->responses.at(Status::CODE_200).addExample(
             "success", execQueryWaybillDetail(WaybillDetailQuery::createShared())););
 
     API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET, "/waybill/query-detail", queryWaybillDetail,
+        API_M_GET, "/app/common/waybill/query-one", queryWaybillDetail,
         WaybillDetailQuery, execQueryWaybillDetail(query));
 
 private:

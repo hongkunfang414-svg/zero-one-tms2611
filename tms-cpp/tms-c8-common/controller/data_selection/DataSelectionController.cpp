@@ -157,15 +157,24 @@ FleetNamePageJsonVO::Wrapper DataSelectionController::execFleetNames(
 CarCostCategoryListJsonVO::Wrapper DataSelectionController::execQueryCarCostCategories(
     const CarCostCategoryQuery::Wrapper& query)
 {
-    // Stub data: the service layer will query the in-transit cost category table.
-    (void)query;
-    auto rows = oatpp::List<CarCostCategoryDTO::Wrapper>::createShared();
-    rows->push_back(CarCostCategoryDTO::createShared());
-
-    auto result = CarCostCategoryListJsonVO::createShared();
-    result->success(rows);
-    result->message = ZH_WORDS_GETTER("data-selection.mock");
-    return result;
+    try
+    {
+        auto rows = DataSelectionService().listCarCostCategories(query);
+        auto result = CarCostCategoryListJsonVO::createShared();
+        result->success(rows);
+        return result;
+    }
+    catch (const std::invalid_argument& error)
+    {
+        // Validation and business rule errors are reported with the reason
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_400, error.what());
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "Cost category query failed: " << error.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "cost category query failed");
+    }
 }
 
 DictNameListJsonVO::Wrapper DataSelectionController::execQueryDictNames(const DictNameQuery::Wrapper& query)

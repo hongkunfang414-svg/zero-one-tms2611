@@ -42,7 +42,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.driver-bank.summary"),
 		queryDriverBankNameList, DriverBankQuery, DriverBankNameVOListVO::Wrapper, API_TAG);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/driver-bank/query-all", queryDriverBankNameList,
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/app/common/data-selection/query-driver-bank", queryDriverBankNameList,
 		DriverBankQuery, execQueryDriverBankNameList(query));
 private:
 	// Execute driver bank card name list query, implemented in the cpp file

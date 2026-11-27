@@ -34,9 +34,9 @@ class FileController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(FileController);
 public:
 	// Define the file upload interface
-    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload-file.summary"), uploadFile,
+    API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload.summary"), uploadFile,
         FileUploadDTO::Wrapper, FileUploadJsonVO::Wrapper, API_TAG);
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/file/upload-file", uploadFile,
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/common/file/upload", uploadFile,
         REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadFile(request));
     // Endpoint info: query file URL by file key
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("file.query-by-key.summary"), queryFileUrl, StringJsonVO::Wrapper,
@@ -44,18 +44,18 @@ public:
                                API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.fileKey"),
                                                         "group1/M00/00/00/test-dict.xlsx", true););
     // Endpoint binding
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/file/query-by-key", queryFileUrl, QUERY(String, fileKey),
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/app/common/file/query-by-key", queryFileUrl, QUERY(String, fileKey),
                               execQueryFileUrl(fileKey));
     // Define the file download interface
     ENDPOINT_INFO(downloadFile)
     {
-        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("file.download-file.summary"));
+        API_DEF_ADD_TITLE(ZH_WORDS_GETTER("file.download.summary"));
         API_DEF_ADD_TAG(API_TAG);
         API_DEF_ADD_AUTH();
         API_DEF_ADD_QUERY_PARAMS(String, "fileKey", ZH_WORDS_GETTER("file.field.fileKey"), "", true);
         info->addResponse<oatpp::swagger::Binary>(Status::CODE_200, "application/octet-stream");
     }
-    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/file/download-file", downloadFile, QUERY(String, fileKey),
+    API_HANDLER_ENDPOINT_OPTION_AUTH(API_M_GET, "/app/common/file/download", downloadFile, QUERY(String, fileKey),
                                      return execDownloadFile(fileKey, authObject););
 
 private:

@@ -1,17 +1,3 @@
-test: 测试占位
-
-home:
-  tag: 首页
-  carousel-list:
-    summary: 获取轮播图列表
-  field:
-    carousel-type: 轮播图类型
-    pic-id: 图片编号
-    title: 图片标题
-    image-url: 图片访问地址
-    sequence: 显示顺序
-    carousel-list: 轮播图列表
-
 # 订单模块
 order:
   tag: 订单

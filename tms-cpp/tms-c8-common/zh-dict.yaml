@@ -1,41 +1,14 @@
-# 意见反馈模块
-feedback:
-  tag: 意见反馈
-  submit:
-    summary: 提交反馈
-  contact:
-    summary: 提交联系客服
-  query:
-    summary: 分页查询反馈列表
-  detail:
-    summary: 查询反馈详情
-  field:
-    content: 反馈内容
-    attachment: 反馈附件
-    feedbackId: 反馈ID
-    userId: 用户ID
-    userName: 用户名称
-    departmentId: 部门ID
-    departmentName: 部门名称
-    userType: 用户类型
-    userTypeDesc: 用户类型描述
-    pageIndex: 当前页码
-    pageSize: 每页数据条数
-    searchWord: 搜索词
-    startDate: 开始日期
-    endDate: 结束日期
-    createTime: 创建时间
-    updateTime: 更新时间
-
-# 协议模块
-agreement:
-  tag: 协议管理
-  query:
-    summary: 获取协议内容
-  user:
+# 我的模块
+mine:
+  tag: 我的
+  query-user-agreement:
     summary: 获取用户协议
-  privacy:
+  query-privacy-policy:
     summary: 获取隐私条款
+  add-feedback:
+    summary: 提交意见反馈
+  add-customer-service:
+    summary: 提交联系客服
   field:
     type: 协议类型
     content: 协议内容
@@ -136,9 +109,9 @@ notice:
 # 文件服务模块
 file:
   tag: 文件服务
-  upload-file:
+  upload:
     summary: 上传文件
-  download-file:
+  download:
     summary: 下载文件
   query-by-key:
     summary: 获取文件URL
@@ -154,7 +127,7 @@ file:
 # 首页模块
 home:
   tag: 首页
-  carousel-list:
+  query-all:
     summary: 获取轮播图列表
   field:
     carouselType: 轮播图类型
@@ -167,12 +140,12 @@ home:
 # 运单模块
 waybill:
   tag: 运单
-  detail:
+  query-one:
     summary: 获取运单详情
-  load-unload-record-list:
-    summary: 获取装卸货记录列表
-  load-unload-detail:
-    summary: 获取装卸货详情
+  query-load-unload-all:
+    summary: 获取装/卸货记录列表
+  query-load-unload-one:
+    summary: 获取装/卸货详情
   add-load-unload:
     summary: 新增装/卸货
     description: 上传一次装货或卸货记录，包含凭证、人车合影、磅单、位置与经纬度、磅重和上传时间；凭证与上传时间必填，运单已截单时返回失败
@@ -191,11 +164,11 @@ waybill:
     routeName: 路线名称
     updateTime: 更新时间
     voucherId: 装卸货凭证编号
+    loadUnloadType: 装卸货类型，1为装货，2为卸货
     attachment: 装卸货附件引用
     sceneAttachment: 人车合影
     poundListAttachment: 磅单
     poundWeight: 磅重
-    loadUnloadType: 装卸货类型，1为装货，2为卸货
     location: 装卸货地点
     longitude: 经度
     latitude: 纬度

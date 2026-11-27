@@ -95,7 +95,8 @@ std::shared_ptr<oatpp::web::server::interceptor::RequestInterceptor::OutgoingRes
     const auto parameters = oatpp::network::Url::Parser::parseQueryParams(oatpp::String(path));
     // Validate numeric input before the sample query macro converts it.
     const auto route = path.substr(0, path.find('?'));
-    if (route == "/data-selection/trailer/query-all" || route == "/data-selection/fleet/query-all")
+    if (route == "/app/common/data-selection/query-trailer" ||
+        route == "/app/common/data-selection/query-fleet")
     {
         {
             const auto value = parameters.get("pageIndex");

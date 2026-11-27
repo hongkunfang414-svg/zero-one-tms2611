@@ -28,6 +28,8 @@
 #include "domain/query/data_selection/FleetNameQuery.h"
 #include "domain/dto/data_selection/DictValueDTO.h"
 #include "domain/query/data_selection/DictNameQuery.h"
+#include "domain/dto/data_selection/CarCostCategoryDTO.h"
+#include "domain/query/data_selection/CarCostCategoryQuery.h"
 
 class DataSelectionService
 {
@@ -43,6 +45,10 @@ public:
     // List the dictionary values of one dictionary key code
     oatpp::List<DictValueDTO::Wrapper> listDictNames(
         const DictNameQuery::Wrapper& query);
+
+    // List the in-transit cost categories
+    oatpp::List<CarCostCategoryDTO::Wrapper> listCarCostCategories(
+        const CarCostCategoryQuery::Wrapper& query);
 };
 
 #endif // C8_COMMON_DATA_SELECTION_SERVICE_H_

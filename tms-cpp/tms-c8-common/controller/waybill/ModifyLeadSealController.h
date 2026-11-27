@@ -47,7 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.modify-lead-seal.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/modify-lead-seal", modifyLeadSeal,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/common/waybill/modify-lead-seal", modifyLeadSeal,
 		BODY_DTO(ModifyLeadSealDTO::Wrapper, dto),
 		execModifyLeadSeal(dto, authObject->getPayload()));
 private:

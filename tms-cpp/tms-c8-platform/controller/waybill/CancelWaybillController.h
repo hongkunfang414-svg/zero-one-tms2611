@@ -47,7 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.cancel.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/cancel", cancelWaybill,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/waybill/cancel", cancelWaybill,
 		BODY_DTO(CancelWaybillDTO::Wrapper, dto),
 		execCancelWaybill(dto, authObject->getPayload()));
 private:

@@ -30,7 +30,7 @@ class OrderController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(OrderController);
 
 public:
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/order/query-one",
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/app/platform/order/query-one",
         queryOneOrder, QUERY(String, orderId), execQueryOneOrder(buildDetailQuery(orderId), authObject->getPayload()));
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.query-one.summary"),
         queryOneOrder, OrderDetailJsonVO::Wrapper, API_TAG,
@@ -51,7 +51,7 @@ public:
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderIdentityExample(EXAMPLE_ORDER_ID));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/add-order",
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/add-order",
         addOrder, BODY_DTO(OrderAddDTO::Wrapper, dto), execAddOrder(dto, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.modify-order.summary"),
@@ -62,7 +62,7 @@ public:
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderIdentityExample(example->orderId));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/modify-order",
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/modify-order",
         modifyOrder, BODY_DTO(OrderModifyDTO::Wrapper, dto), execModifyOrder(dto, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.assign-driver.summary"),
@@ -73,7 +73,7 @@ public:
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderAssignDriverExample(example));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/assign-driver",
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/assign-driver",
         assignDriver, BODY_DTO(OrderAssignDriverDTO::Wrapper, dto), execAssignDriver(dto, authObject->getPayload()));
 
 private:

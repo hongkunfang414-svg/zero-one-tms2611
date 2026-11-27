@@ -59,7 +59,7 @@ public:
     // 1.2 Bind the child area interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/area/query-all",
+        "/app/common/data-selection/query-area",
         queryAreaChildren,
         AreaQuery,
         execQueryAreaChildren(query)
@@ -76,7 +76,7 @@ public:
     // 2.2 Bind the shipper name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/shipper/query-all",
+        "/app/common/data-selection/query-shipper",
         queryShipperPage,
         ShipperQuery,
         execQueryShipperPage(query, authObject->getPayload())
@@ -94,7 +94,7 @@ public:
     // 3.2 Bind the driver name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/driver/query-all",
+        "/app/common/data-selection/query-driver",
         queryDriverPage,
         DriverQuery,
         execQueryDriverPage(query, authObject->getPayload())
@@ -110,7 +110,7 @@ public:
     // 4.2 Bind the vehicle name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/vehicle/query-all",
+        "/app/common/data-selection/query-vehicle",
         queryVehiclePage,
         VehicleQuery,
         execQueryVehiclePage(query, authObject->getPayload())
@@ -138,7 +138,7 @@ public:
     // 5.2 Bind the trailer name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/trailer/query-all",
+        "/app/common/data-selection/query-trailer",
         queryTrailerNames,
         TrailerNameQuery,
         execTrailerNames(query, authObject->getPayload())
@@ -167,7 +167,7 @@ public:
     // 6.2 Bind the fleet name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/fleet/query-all",
+        "/app/common/data-selection/query-fleet",
         queryFleetNames,
         FleetNameQuery,
         execFleetNames(query,authObject->getPayload())
@@ -185,7 +185,7 @@ public:
     // 7.2 Bind the in-transit cost category interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/car-cost-category/query",
+        "/app/common/data-selection/query-car-cost-category",
         queryCarCostCategories,
         CarCostCategoryQuery,
         execQueryCarCostCategories(query)
@@ -201,7 +201,7 @@ public:
     // 8.2 Bind the dictionary name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/dict-name/query-all",
+        "/app/common/data-selection/query-dict-name",
         queryDictNames,
         DictNameQuery,
         execQueryDictNames(query)

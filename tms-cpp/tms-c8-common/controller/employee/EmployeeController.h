@@ -42,7 +42,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.employee.summary"),
 		queryEmployeeNameList, EmployeeQuery, EmployeeNameVOListVO::Wrapper, API_TAG);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/employee/query-all", queryEmployeeNameList,
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/app/common/data-selection/query-employee", queryEmployeeNameList,
 		EmployeeQuery, execQueryEmployeeNameList(query));
 private:
 	// Execute employee name list query, implemented in the cpp file

@@ -58,7 +58,7 @@ public:
 #endif
 	}
 	// 1.2 Bind the business type option interface
-	ENDPOINT(API_M_GET, "/order/query-business-types", queryBusinessTypes, API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/app/platform/order/query-business-types", queryBusinessTypes, API_HANDLER_AUTH_PARAME) {
 		return execQueryBusinessTypes(authObject->getPayload().getEnterpriseId());
 	}
 
@@ -74,7 +74,7 @@ public:
 #endif
 	}
 	// 2.2 Bind the cabinet type option interface
-	ENDPOINT(API_M_GET, "/order/query-cabinet-types", queryCabinetTypes, API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/app/platform/order/query-cabinet-types", queryCabinetTypes, API_HANDLER_AUTH_PARAME) {
 		return execQueryCabinetTypes(authObject->getPayload().getEnterpriseId());
 	}
 
@@ -94,7 +94,7 @@ public:
 #endif
 	}
 	// 3.2 Bind the goods name option interface
-	ENDPOINT(API_M_GET, "/order/query-goods", queryGoods, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/app/platform/order/query-goods", queryGoods, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		return execQueryGoods(authObject->getPayload().getEnterpriseId(), queryParams);
 	}
 
@@ -116,7 +116,7 @@ public:
 #endif
 	}
 	// 4.2 Bind the order list interface
-	ENDPOINT(API_M_GET, "/order/query-all", queryOrders, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+	ENDPOINT(API_M_GET, "/app/platform/order/query-all", queryOrders, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
 		return execQueryOrders(authObject->getPayload().getEnterpriseId(), queryParams);
 	}
 

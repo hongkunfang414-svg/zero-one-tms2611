@@ -42,7 +42,7 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.oil-card.summary"),
 		queryOilCardNameList, OilCardQuery, OilCardNameListVO::Wrapper, API_TAG);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/oil-card/query-all", queryOilCardNameList,
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/app/common/data-selection/query-oil-card", queryOilCardNameList,
 		OilCardQuery, execQueryOilCardNameList(query));
 private:
 	// Execute oil card name list query, implemented in the cpp file

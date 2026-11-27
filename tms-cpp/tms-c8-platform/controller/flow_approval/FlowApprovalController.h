@@ -54,7 +54,7 @@ public:
     );
     API_HANDLER_ENDPOINT_OPTION_AUTH(
         API_M_GET,
-        "/flow-approval/query-pending",
+        "/app/platform/flow-approval/query-pending",
         queryPendingApprovals,
         QUERIES(QueryParams, queryParams),
         API_HANDLER_RESP_VO(execQueryPending(queryParams, authObject->getPayload()));
@@ -92,7 +92,7 @@ public:
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
-        "/flow-approval/audit",
+        "/app/platform/flow-approval/audit",
         auditApproval,
         BODY_DTO(ApprovalAuditDTO::Wrapper, dto),
         execAudit(dto, authObject->getPayload())
