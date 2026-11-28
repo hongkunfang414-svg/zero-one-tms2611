@@ -25,6 +25,8 @@
 #include "domain/dto/notice/NoticeDTO.h"
 #include "domain/query/notice/NoticeQuery.h"
 
+#include <string>
+
 class NoticeService
 {
 public:
@@ -33,10 +35,12 @@ public:
         const NoticeQuery::Wrapper& query,
         const PayloadDTO& payload);
 
-    // Get a notice visible to the current user.
+    // Get a notice visible to the current user and record the view
     NoticeDetailDTO::Wrapper getNoticeDetail(
         const oatpp::String& noticeId,
-        const PayloadDTO& payload);
+        const PayloadDTO& payload,
+        const std::string& ip,
+        const std::string& userAgent);
 };
 
 #endif // !_NOTICE_SERVICE_H_
