@@ -92,17 +92,48 @@ namespace
         }
     }
 
-    void recordEmployeeView(sql::Connection& connection, std::int64_t noticeId,
-        std::int64_t employeeId, bool alreadyViewed)
+    // Keep a header value inside the column length so an over long value can not fail the write
+    std::string truncate(const std::string& value, std::size_t limit)
     {
-        SqlParams params;
-        SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
-        SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
-        writeSingleRow(connection, alreadyViewed
-            ? "UPDATE t_notice_view_record SET page_view_count = COALESCE(page_view_count, 0) + 1,"
-              " update_time = CURRENT_TIMESTAMP WHERE notice_id = ? AND employee_id = ?"
-            : "INSERT INTO t_notice_view_record (notice_id, employee_id, page_view_count) VALUES (?, ?, 1)",
-            params);
+        return value.size() > limit ? value.substr(0, limit) : value;
+    }
+
+    void recordEmployeeView(sql::Connection& connection, std::int64_t noticeId,
+        std::int64_t employeeId, bool alreadyViewed, const std::string& ip,
+        const std::string& userAgent)
+    {
+        const std::string safeIp = truncate(ip.empty() ? std::string("unknown") : ip, 255);
+        const std::string safeAgent = truncate(userAgent, 1000);
+
+        if (alreadyViewed) {
+            // A repeated view only refreshes the last access information
+            SqlParams params;
+            SQLPARAMS_PUSH(params, "s", std::string, safeIp);
+            SQLPARAMS_PUSH(params, "s", std::string, safeAgent);
+            SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
+            SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+            writeSingleRow(connection,
+                "UPDATE t_notice_view_record SET page_view_count = COALESCE(page_view_count, 0) + 1,"
+                " last_ip = ?, last_user_agent = ?, update_time = CURRENT_TIMESTAMP"
+                " WHERE notice_id = ? AND employee_id = ?",
+                params);
+        }
+        else {
+            // The first view stores the first and the last access information
+            SqlParams params;
+            SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
+            SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+            SQLPARAMS_PUSH(params, "s", std::string, safeIp);
+            SQLPARAMS_PUSH(params, "s", std::string, safeAgent);
+            SQLPARAMS_PUSH(params, "s", std::string, safeIp);
+            SQLPARAMS_PUSH(params, "s", std::string, safeAgent);
+            writeSingleRow(connection,
+                "INSERT INTO t_notice_view_record"
+                " (notice_id, employee_id, page_view_count, first_ip, first_user_agent,"
+                " last_ip, last_user_agent)"
+                " VALUES (?, ?, 1, ?, ?, ?, ?)",
+                params);
+        }
 
         SqlParams totals;
         SQLPARAMS_PUSH(totals, "i", int32_t, alreadyViewed ? 0 : 1);
@@ -158,7 +189,8 @@ NoticePageDTO::Wrapper NoticeService::listNotices(
 }
 
 NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
-    const oatpp::String& noticeId, const PayloadDTO& payload)
+    const oatpp::String& noticeId, const PayloadDTO& payload,
+    const std::string& ip, const std::string& userAgent)
 {
     checkReader(payload);
     const auto id = parseId(noticeId.getValue(""));
@@ -179,7 +211,7 @@ NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
         auto detail = makeDetail(dao.selectById(id, payload, employeeId, true));
         if (detail) {
             const bool alreadyViewed = dao.hasEmployeeView(id, employeeId);
-            recordEmployeeView(*connection, id, employeeId, alreadyViewed);
+            recordEmployeeView(*connection, id, employeeId, alreadyViewed, ip, userAgent);
         }
         connection->commit();
         connection->setAutoCommit(true);
