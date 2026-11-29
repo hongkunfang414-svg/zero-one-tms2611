@@ -76,6 +76,12 @@ class OilCardRechargeVO : public oatpp::DTO
 	DTO_FIELD_INFO(auditStatus) {
 		info->description = ZH_WORDS_GETTER("waybill.field.auditStatus");
 	}
+
+	// Audit status name, so the client does not need to map the code
+	DTO_FIELD(String, auditStatusName) = ZH_WORDS_GETTER("waybill.example.auditStatusName");
+	DTO_FIELD_INFO(auditStatusName) {
+		info->description = ZH_WORDS_GETTER("waybill.field.auditStatusName");
+	}
 };
 
 /**

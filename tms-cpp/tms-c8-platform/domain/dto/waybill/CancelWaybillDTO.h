@@ -28,7 +28,7 @@
 /**
  * Request body of the endpoint "cancel waybill".
  * The fields are exactly the fields of the cancel form: the waybill to cancel
- * and the optional cancel remark.
+ * It is sent in the request body of the PUT endpoint.
  */
 class CancelWaybillDTO : public oatpp::DTO
 {
@@ -41,11 +41,6 @@ class CancelWaybillDTO : public oatpp::DTO
 		info->required = true;
 	}
 
-	// Cancel remark, at most 200 characters
-	DTO_FIELD(String, remark) = "";
-	DTO_FIELD_INFO(remark) {
-		info->description = ZH_WORDS_GETTER("waybill.field.remarkLimit");
-	}
 
 public:
 	/**
@@ -58,8 +53,6 @@ public:
 			return "waybillId invalidate.";
 		if (waybillId->find_first_not_of("0123456789") != std::string::npos)
 			return "waybillId invalidate.";
-		if (remark && remark->size() > 200)
-			return "remark invalidate.";
 		return "";
 	}
 };

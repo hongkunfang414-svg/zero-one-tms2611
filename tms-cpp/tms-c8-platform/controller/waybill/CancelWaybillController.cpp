@@ -18,6 +18,8 @@
 */
 #include "stdafx.h"
 #include "CancelWaybillController.h"
+#include "../../service/waybill/WaybillStatusService.h"
+#include <exception>
 
 CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 	const CancelWaybillDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -43,12 +45,16 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 		return jvo;
 	}
 
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks that the waybill status is not 50 (already cancelled)
-	// and updates the status to 50 (cancelled), will be implemented in a later work order.
-	// For now the sample data defined in CancelWaybillVO is returned, so that the
-	// Swagger document is able to show a complete response example.
-	auto vo = CancelWaybillVO::createShared();
-	jvo->success(vo);
+	try
+	{
+		auto vo = WaybillStatusService().cancelWaybill(std::string(dto->waybillId->c_str()));
+		jvo->success(vo);
+	}
+	catch (const std::exception& e)
+	{
+		// The business rule is not satisfied, return the reason to the client
+		jvo->init(nullptr, RS_FAIL);
+		jvo->message = e.what();
+	}
 	return jvo;
 }

@@ -37,6 +37,10 @@ public:
 		data->setWaybillStatus(resultSet->getInt("waybill_status"));
 		if (!resultSet->isNull("complete_time"))
 			data->setCompleteTime(resultSet->getString("complete_time"));
+		data->setSettleType(resultSet->getInt("settle_type"));
+		data->setCashPayStatus(resultSet->getInt("cash_pay_status"));
+		data->setPayableCashAmount(resultSet->getDouble("payable_cash_amount"));
+		data->setPayableOilCardAmount(resultSet->getDouble("payable_oil_card_amount"));
 		return data;
 	}
 };

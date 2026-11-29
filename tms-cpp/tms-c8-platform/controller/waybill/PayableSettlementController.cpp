@@ -18,6 +18,8 @@
 */
 #include "stdafx.h"
 #include "PayableSettlementController.h"
+#include "../../service/waybill/WaybillStatusService.h"
+#include <exception>
 
 PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlement(
 	const PayableSettlementDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -43,13 +45,22 @@ PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlem
 		return jvo;
 	}
 
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks that the payable settlement has not been
-	// submitted yet, writes the receiving bank information into the waybill and
-	// sets the payable settlement status to paid, will be implemented later.
-	// For now the sample data defined in PayableSettlementVO is returned, so that
-	// the Swagger document is able to show a complete response example.
-	auto vo = PayableSettlementVO::createShared();
-	jvo->success(vo);
+	try
+	{
+		auto vo = WaybillStatusService().payableSettlement(
+			std::string(dto->waybillId->c_str()),
+			std::string(dto->bankName->c_str()),
+			std::string(dto->accountName->c_str()),
+			std::string(dto->bankAccount->c_str()),
+			dto->remark ? std::string(dto->remark->c_str()) : std::string(),
+			payload.getId(), payload.getUsername());
+		jvo->success(vo);
+	}
+	catch (const std::exception& e)
+	{
+		// The business rule is not satisfied, return the reason to the client
+		jvo->init(nullptr, RS_FAIL);
+		jvo->message = e.what();
+	}
 	return jvo;
 }

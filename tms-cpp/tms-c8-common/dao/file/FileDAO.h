@@ -2,7 +2,7 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: erstwhile
+ @Author: erstwhile,mooon
  @Date: 2026/11/24 15:40:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -28,6 +28,7 @@ class FileDAO : public BaseDAO
 public:
 	// Query one file record by its unique file key
 	PtrFileDO selectByFileKey(const std::string& fileKey);
+	PtrFileDO selectDownloadMetadata(const std::string& fileKey);
 };
 
 #endif // !_FILE_DAO_H_

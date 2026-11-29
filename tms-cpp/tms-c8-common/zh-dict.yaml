@@ -12,6 +12,7 @@ mine:
   field:
     type: 协议类型
     content: 协议内容
+    imageUrlList: 反馈图片列表
 
 # 数据选择模块
 data-selection:

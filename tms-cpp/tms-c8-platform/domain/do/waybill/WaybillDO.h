@@ -37,6 +37,10 @@ class WaybillDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, vehicleId, VehicleId);
 	MYSQL_SYNTHESIZE(int, waybillStatus, WaybillStatus);
 	MYSQL_SYNTHESIZE(string, completeTime, CompleteTime);
+	MYSQL_SYNTHESIZE(int, settleType, SettleType);
+	MYSQL_SYNTHESIZE(int, cashPayStatus, CashPayStatus);
+	MYSQL_SYNTHESIZE(double, payableCashAmount, PayableCashAmount);
+	MYSQL_SYNTHESIZE(double, payableOilCardAmount, PayableOilCardAmount);
 public:
 	WaybillDO() : BaseDO("t_waybill")
 	{
@@ -48,6 +52,10 @@ public:
 		MYSQL_ADD_FIELD("vehicle_id", "s", vehicleId);
 		MYSQL_ADD_FIELD("waybill_status", "i", waybillStatus);
 		MYSQL_ADD_FIELD_NULLABLE("complete_time", "s", completeTime, true);
+		MYSQL_ADD_FIELD("settle_type", "i", settleType);
+		MYSQL_ADD_FIELD("cash_pay_status", "i", cashPayStatus);
+		MYSQL_ADD_FIELD("payable_cash_amount", "d", payableCashAmount);
+		MYSQL_ADD_FIELD("payable_oil_card_amount", "d", payableOilCardAmount);
 	}
 };
 
