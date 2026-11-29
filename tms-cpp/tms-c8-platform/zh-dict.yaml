@@ -56,6 +56,7 @@ order:
     goodsType: 货物类型编码
     goodsUnit: 货物计量单位编码
     goodsQuantity: 货物数量
+    goodsRemainQuantity: 货物剩余量（总量减去已分配运单的货物量，仅详情返回）
     goodsRemark: 货物备注
     pathType: 地点类型（10 提箱、20 装货、30 卸货、40 还箱）
     province: 省级行政区划编码
@@ -103,6 +104,11 @@ order:
     vehicleId: 车辆 ID
     vehicleNumber: 车牌号
     assignments: 已分配的司机、车辆及运单列表
+    companyName: 订单所属公司名称
+    orderType: 订单类型编码（1 普通订单）
+    orderTypeName: 订单类型名称
+    creatorName: 订单创建人
+    createTime: 订单创建时间（yyyy-MM-dd HH:mm:ss）
     status: 订单状态编码
     statusName: 订单状态名称
     scheduleFlag: 订单分配状态（0 未分配、1 已分配）
@@ -127,6 +133,8 @@ order:
     "30": 运输中
     "50": 已完成
     "90": 已取消
+  type-values:
+    "1": 普通订单
   validation:
     invalid: 订单请求参数有误。
     invalid-time: 时间格式或装卸时间顺序有误。

@@ -156,15 +156,18 @@ namespace
         order->setShipperContact(text(row, "shipper_contact"));
         order->setShipperOrderNumber(text(row, "shipper_order_number"));
         order->setRemark(text(row, "remark"));
+        order->setCreateUserName(nullableText(row, "create_user_name").value_or(""));
+        order->setCreateTime(text(row, "create_time"));
         order->setUpdateTime(text(row, "update_time"));
-        return {order, text(row, "shipper_name"), text(row, "schedule_name")};
+        return {order, text(row, "shipper_name"), text(row, "schedule_name"),
+            nullableText(row, "company_name"), order->getCreateUserName(), order->getCreateTime()};
     }
 
     OrderGoodsDO mapGoods(sql::ResultSet& row)
     {
         return {row.getInt64("order_goods_id"), text(row, "order_id"), text(row, "goods_name"),
             text(row, "goods_type"), static_cast<double>(row.getDouble("goods_quantity")), row.getInt("goods_unit"),
-            nullableText(row, "remark")};
+            nullableText(row, "remark"), static_cast<double>(row.getDouble("goods_remain"))};
     }
 
     OrderPathDO mapPath(sql::ResultSet& row)
@@ -321,10 +324,12 @@ OrderRecord OrderDAO::queryOrder(int64_t orderId, int64_t enterpriseId, bool loc
         "o.container_business_type_id, o.cabinet_id, o.area_id, o.distance, o.status, "
         "o.schedule_flag, o.tax_point, o.single_trip_receive_amount, o.single_trip_freight_amount, "
         "o.load_time, o.unload_time, o.latest_packing_time, o.shipper_contact, "
-        "o.shipper_order_number, o.remark, o.update_time, s.short_name AS shipper_name, "
-        "e.actual_name AS schedule_name FROM t_order o "
+        "o.shipper_order_number, o.remark, o.update_time, o.create_user_name, o.create_time, "
+        "s.short_name AS shipper_name, "
+        "e.actual_name AS schedule_name, ent.enterprise_name AS company_name FROM t_order o "
         "LEFT JOIN t_shipper s ON s.shipper_id=o.shipper_id AND s.enterprise_id=o.enterprise_id "
         "LEFT JOIN t_employee e ON e.employee_id=o.schedule_id AND e.enterprise_id=o.enterprise_id "
+        "LEFT JOIN t_oa_enterprise ent ON ent.enterprise_id=o.enterprise_id "
         "WHERE o.order_id=? AND o.enterprise_id=? AND o.deleted_flag=0";
     auto matches = queryRows(connection, lock ? sql + " FOR UPDATE OF o" : sql, mapOrder,
         orderId, enterpriseId);
@@ -333,8 +338,12 @@ OrderRecord OrderDAO::queryOrder(int64_t orderId, int64_t enterpriseId, bool loc
 
 std::vector<OrderGoodsDO> OrderDAO::queryGoods(const std::string& orderId)
 {
-    return queryRows(connection, "SELECT order_goods_id, order_id, goods_name, goods_type, "
-        "goods_quantity, goods_unit, remark FROM t_order_goods WHERE order_id=? ORDER BY order_goods_id",
+    return queryRows(connection, "SELECT g.order_goods_id, g.order_id, g.goods_name, g.goods_type, "
+        "g.goods_quantity, g.goods_unit, g.remark, g.goods_quantity - COALESCE(("
+        "SELECT SUM(wg.goods_quantity) FROM t_waybill_goods wg "
+        "JOIN t_waybill w ON w.waybill_id=wg.waybill_id AND w.waybill_status<>50 "
+        "WHERE wg.order_goods_id=g.order_goods_id),0) AS goods_remain "
+        "FROM t_order_goods g WHERE g.order_id=? ORDER BY g.order_goods_id",
         mapGoods, orderId);
 }
 

@@ -424,8 +424,15 @@ namespace
             result.statusName = ZH_WORDS_GETTER("order.status-values." + std::to_string(order.getStatus()));
         }
         result.scheduleFlag = order.getScheduleFlag();
+        result.orderType = order.getOrderType();
+        if (order.getOrderType() == ORDINARY_ORDER) {
+            result.orderTypeName = ZH_WORDS_GETTER("order.type-values." + std::to_string(order.getOrderType()));
+        }
+        result.companyName = optionalText(record.companyName);
         result.shipperName = optionalText(record.shipperName);
         result.scheduleName = optionalText(record.scheduleName);
+        result.creatorName = optionalText(record.creatorName);
+        result.createTime = optionalText(record.createTime);
         result.updateTime = order.getUpdateTime();
         result.shipperId = order.getShipperId();
         result.scheduleId = order.getScheduleId();
@@ -467,6 +474,7 @@ OrderDetailVO::Wrapper OrderService::queryOrderDetail(const OrderDetailQuery::Wr
         item->goodsName = row.goodsName;
         item->goodsType = row.goodsType;
         item->goodsQuantity = row.goodsQuantity;
+        item->goodsRemainQuantity = row.goodsRemainQuantity;
         item->goodsUnit = row.goodsUnit;
         item->remark = optionalText(row.remark);
         result->goods->push_back(item);
