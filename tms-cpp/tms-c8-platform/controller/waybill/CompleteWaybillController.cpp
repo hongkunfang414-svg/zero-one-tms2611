@@ -45,10 +45,12 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 		return jvo;
 	}
 
-	try
+	try 
 	{
-		jvo->success(vo);
-	}
+        auto vo = WaybillStatusService().completeWaybill(std::string(dto->waybillId->c_str()),
+                                                            std::string(dto->completeTime->c_str()));
+        jvo->success(vo);
+    }
 	catch (const std::exception& e)
 	{
 		// The business rule is not satisfied, return the reason to the client
