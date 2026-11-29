@@ -11,7 +11,7 @@ feedback:
     summary: 查询反馈详情
   field:
     content: 反馈内容
-    attachment: 反馈附件
+    imageUrlList: 反馈图片列表
     feedbackId: 反馈ID
     userId: 用户ID
     userName: 用户名称
