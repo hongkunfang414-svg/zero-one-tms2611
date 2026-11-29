@@ -37,7 +37,7 @@ public:
     API_DEF_ENDPOINT_INFO_FILE_AUTH(ZH_WORDS_GETTER("file.upload.summary"), uploadFile,
         FileUploadDTO::Wrapper, FileUploadJsonVO::Wrapper, API_TAG);
     API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/common/file/upload", uploadFile,
-        REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadFile(request));
+        REQUEST(std::shared_ptr<IncomingRequest>, request), execUploadFile(request, authObject));
     // Endpoint info: query file URL by file key
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("file.query-by-key.summary"), queryFileUrl, StringJsonVO::Wrapper,
                                API_TAG,
@@ -62,7 +62,8 @@ private:
 	// Execute file URL query, mock data for now
     StringJsonVO::Wrapper execQueryFileUrl(const String &fileKey);
 
-    FileUploadJsonVO::Wrapper execUploadFile(std::shared_ptr<IncomingRequest> request);
+    FileUploadJsonVO::Wrapper execUploadFile(const std::shared_ptr<IncomingRequest>& request,
+        const std::shared_ptr<CustomerAuthorizeObject>& authObject);
     std::shared_ptr<OutgoingResponse> execDownloadFile(const String &fileKey,
                                                        const std::shared_ptr<CustomerAuthorizeObject> &authObject);
 };
