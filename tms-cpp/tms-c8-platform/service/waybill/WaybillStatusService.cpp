@@ -55,3 +55,35 @@ CompleteWaybillVO::Wrapper WaybillStatusService::completeWaybill(const std::stri
 	vo->completeTime = completeTime;
 	return vo;
 }
+
+CancelWaybillVO::Wrapper WaybillStatusService::cancelWaybill(const std::string& waybillId)
+{
+	WaybillStatusDAO dao;
+
+	// The waybill must exist
+	PtrWaybillDO waybill = dao.selectById(waybillId);
+	if (!waybill)
+		throw std::runtime_error("waybill does not exist.");
+
+	// An already cancelled waybill can not be cancelled again
+	if (waybill->getWaybillStatus() == STATUS_CANCELLED)
+		throw std::runtime_error("the waybill has already been cancelled.");
+
+	// Only the status is changed, the other columns keep their values
+	WaybillDO update;
+	update.setWaybillId(waybillId);
+	update.setWaybillStatus(STATUS_CANCELLED);
+
+	// The status is checked again in the where clause, so two requests can not both succeed
+	std::string where = "waybill_id = " + waybillId +
+		" AND waybill_status <> " + std::to_string(STATUS_CANCELLED);
+	if (dao.update(update, where) != 1)
+		throw std::runtime_error("waybill status has been changed, please refresh.");
+
+	// DO -> VO
+	auto vo = CancelWaybillVO::createShared();
+	vo->waybillId = waybillId;
+	vo->waybillNumber = waybill->getWaybillNumber();
+	vo->waybillStatus = STATUS_CANCELLED;
+	return vo;
+}

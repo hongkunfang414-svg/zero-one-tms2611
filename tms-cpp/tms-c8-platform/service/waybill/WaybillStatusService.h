@@ -43,6 +43,12 @@ public:
 	 * @param completeTime complete time, format yyyy-MM-dd HH:mm:ss
 	 */
 	CompleteWaybillVO::Wrapper completeWaybill(const std::string& waybillId, const std::string& completeTime);
+
+	/**
+	 * Cancel one waybill. Every waybill except the cancelled one can be cancelled.
+	 * @param waybillId waybill id
+	 */
+	CancelWaybillVO::Wrapper cancelWaybill(const std::string& waybillId);
 };
 
 #endif // !_WAYBILL_STATUS_SERVICE_
