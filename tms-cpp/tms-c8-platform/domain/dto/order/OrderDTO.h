@@ -32,6 +32,7 @@ class OrderGoodsDTO : public oatpp::DTO
     API_DTO_FIELD_REQUIRE(Int32, goodsUnit, ZH_WORDS_GETTER("order.field.goodsUnit"), true);
     API_DTO_FIELD_REQUIRE(Float64, goodsQuantity, ZH_WORDS_GETTER("order.field.goodsQuantity"), true);
     API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("order.field.goodsRemark"));
+    API_DTO_FIELD_DEFAULT(Float64, goodsRemainQuantity, ZH_WORDS_GETTER("order.field.goodsRemainQuantity"));
 };
 
 class OrderPathDTO : public oatpp::DTO

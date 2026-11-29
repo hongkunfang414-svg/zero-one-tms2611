@@ -32,6 +32,9 @@ struct OrderRecord
     PtrOrderDO order;
     std::string shipperName;
     std::string scheduleName;
+    std::optional<std::string> companyName;
+    std::string creatorName;
+    std::string createTime;
 };
 
 struct OrderWaybillRow

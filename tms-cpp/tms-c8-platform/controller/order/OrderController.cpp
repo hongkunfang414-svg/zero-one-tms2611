@@ -164,11 +164,17 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Strin
     detail->orderNo = formatOrderNo(orderId);
     detail->status = 10;
     detail->statusName = ZH_WORDS_GETTER("order.example.statusName");
+    detail->orderType = 1;
+    detail->orderTypeName = ZH_WORDS_GETTER("order.type-values.1");
+    detail->companyName = "Demo Company";
     detail->scheduleFlag = 1;
     detail->shipperName = "Demo Shipper";
     detail->scheduleName = "Demo Dispatcher";
+    detail->creatorName = "Demo Dispatcher";
+    detail->createTime = "2026-11-20 09:30:00";
     detail->updateTime = EXAMPLE_UPDATE_TIME;
     detail->goods->front()->orderGoodsId = EXAMPLE_ORDER_GOODS_ID;
+    detail->goods->front()->goodsRemainQuantity = 20;
 
     auto cost = OrderCostVO::createShared();
     cost->orderCostId = "80001";

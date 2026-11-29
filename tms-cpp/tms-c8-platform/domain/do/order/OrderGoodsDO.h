@@ -31,4 +31,5 @@ struct OrderGoodsDO
     double goodsQuantity;
     int32_t goodsUnit;
     std::optional<std::string> remark;
+    double goodsRemainQuantity;
 };
