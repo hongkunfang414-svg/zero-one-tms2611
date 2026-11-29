@@ -1,44 +1,18 @@
-# 意见反馈模块
-feedback:
-  tag: 意见反馈
-  submit:
-    summary: 提交反馈
-  contact:
-    summary: 提交联系客服
-  query:
-    summary: 分页查询反馈列表
-  detail:
-    summary: 查询反馈详情
-  field:
-    content: 反馈内容
-    imageUrlList: 反馈图片列表
-    feedbackId: 反馈ID
-    userId: 用户ID
-    userName: 用户名称
-    departmentId: 部门ID
-    departmentName: 部门名称
-    userType: 用户类型
-    userTypeDesc: 用户类型描述
-    pageIndex: 当前页码
-    pageSize: 每页数据条数
-    searchWord: 搜索词
-    startDate: 开始日期
-    endDate: 结束日期
-    createTime: 创建时间
-    updateTime: 更新时间
-
-# 协议模块
-agreement:
-  tag: 协议管理
-  query:
-    summary: 获取协议内容
-  user:
+# 我的模块
+mine:
+  tag: 我的
+  query-user-agreement:
     summary: 获取用户协议
-  privacy:
+  query-privacy-policy:
     summary: 获取隐私条款
+  add-feedback:
+    summary: 提交意见反馈
+  add-customer-service:
+    summary: 提交联系客服
   field:
     type: 协议类型
     content: 协议内容
+    imageUrlList: 反馈图片列表
 
 # 数据选择模块
 data-selection:
@@ -54,9 +28,10 @@ data-selection:
     summary: 获取车辆名称列表（条件＋分页）
   trailer:
     summary: 获取挂车名称列表（条件＋分页）
+    description: 分页查询当前企业中未删除的挂车，可按挂车号筛选。无匹配时返回空列表。
   fleet:
     summary: 获取车队名称列表（条件＋分页）
-    description: 为运单分配车队提供可选车队。按车队名称模糊匹配，查询成功且没有可选项时返回空数组。文档模式返回模拟数据。
+    description: 分页查询当前企业中未删除的车队，可按车队名称筛选。无匹配时返回空列表。
   car-cost-category:
     summary: 获取在途费用类目列表（条件）
   oil-card:
@@ -65,6 +40,9 @@ data-selection:
     summary: 获取司机银行卡名称列表（条件）
   employee:
     summary: 获取人员名称列表（条件）
+  dict-name:
+    summary: 获取字典名称列表
+    description: 按字典编码查询该字典下的名称列表，例如运单状态、订单状态；关键字按名称包含匹配，空值表示不限。文档模式返回模拟数据。
   field:
     parentCode: 父级地区编码，0 表示根节点
     areaCode: 地区编码
@@ -94,23 +72,22 @@ data-selection:
     payMode: 支付方式
     sort: 排序
     keywords: 关键字
+    dictKeyCode: 字典编码，例如 waybill_status
+    keyword: 字典名称关键字，按包含关系匹配
+    dictValueId: 字典项ID
+    valueCode: 字典项编码
+    valueName: 字典项名称
   mock: 接口定义阶段：内存模拟数据，未访问数据库
   error:
     invalid: 参数错误
     unauthorized: 未登录或凭证无效
   mockData:
-    trailerNo: 沪A1001挂
-    trailerNo1: 沪A1001挂
-    trailerNo2: 沪B1002挂
-    trailerNo3: 苏A1003挂
-    fleetName: 华东运输车队
-    fleetName1: 华东运输车队
-    fleetName2: 华南运输车队
-    fleetName3: 北方物流车队
     bankName1: 中国银行
     bankName2: 中国工商银行
     actualName1: 张伟
     actualName2: 李娜
+    dictValueName1: 待接单
+    dictValueName2: 运输中
 
 # 通知公告模块
 notice:
@@ -133,9 +110,9 @@ notice:
 # 文件服务模块
 file:
   tag: 文件服务
-  upload-file:
+  upload:
     summary: 上传文件
-  download-file:
+  download:
     summary: 下载文件
   query-by-key:
     summary: 获取文件URL
@@ -151,7 +128,7 @@ file:
 # 首页模块
 home:
   tag: 首页
-  carousel-list:
+  query-all:
     summary: 获取轮播图列表
   field:
     carouselType: 轮播图类型
@@ -160,4 +137,44 @@ home:
     imageUrl: 图片访问地址
     sequence: 显示顺序
     carouselList: 轮播图列表
+
+# 运单模块
+waybill:
+  tag: 运单
+  query-one:
+    summary: 获取运单详情
+  query-load-unload-all:
+    summary: 获取装/卸货记录列表
+  query-load-unload-one:
+    summary: 获取装/卸货详情
+  add-load-unload:
+    summary: 新增装/卸货
+    description: 上传一次装货或卸货记录，包含凭证、人车合影、磅单、位置与经纬度、磅重和上传时间；凭证与上传时间必填，运单已截单时返回失败
+  modify-load-unload:
+    summary: 修改装/卸货
+    description: 修改已上传的装货或卸货记录，按装卸货凭证编号定位记录；凭证与上传时间必填，运单已截单时返回失败
+  modify-lead-seal:
+    summary: 修改铅封号
+    description: 修改运单的铅封号，写入 t_waybill.lead_seal_number；可选传修改前的铅封号做并发校验，不一致时返回失败
+  field:
+    waybillId: 运单ID
+    waybillNumber: 运单号
+    waybillStatus: 运单状态 10待接单 20运输中 30运输完成 50作废
+    driverName: 司机姓名
+    vehicleNumber: 车牌号
+    routeName: 路线名称
+    updateTime: 更新时间
+    voucherId: 装卸货凭证编号
+    loadUnloadType: 装卸货类型，1为装货，2为卸货
+    attachment: 装卸货附件引用
+    sceneAttachment: 人车合影
+    poundListAttachment: 磅单
+    poundWeight: 磅重
+    location: 装卸货地点
+    longitude: 经度
+    latitude: 纬度
+    operateTime: 装卸货操作时间
+    recordList: 装卸货记录列表
+    leadSealNumber: 铅封号
+    previousLeadSealNumber: 修改前的铅封号
 

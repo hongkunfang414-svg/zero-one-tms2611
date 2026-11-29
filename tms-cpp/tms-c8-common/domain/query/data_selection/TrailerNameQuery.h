@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -26,7 +26,7 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 class TrailerNameQuery : public PageQuery {
     DTO_INIT(TrailerNameQuery, PageQuery);
-    // 挂车号
+    // Trailer number
     DTO_FIELD(String, bracketNo) = "";
     DTO_FIELD_INFO(bracketNo) {
         info->description = ZH_WORDS_GETTER("data-selection.field.bracketNo");

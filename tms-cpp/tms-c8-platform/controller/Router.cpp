@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -17,17 +17,14 @@
  limitations under the License.
 */
 #include "stdafx.h"
-#include "order/OrderLookupController.h"
 #include "Router.h"
-#include "order/OrderController.h"
 #include "ApiHelper.h"
+#include "order/OrderController.h"
+#include "order/OrderLookupController.h"
 #include "waybill/WaybillController.h"
 #include "flow_approval/FlowApprovalController.h"
 #include "waybill/CompleteWaybillController.h"
 #include "waybill/CancelWaybillController.h"
-#include "waybill/WaybillDetailController.h"
-#include "waybill/LoadUnloadRecordListController.h"
-#include "waybill/LoadUnloadDetailController.h"
 #include "waybill/PayableSettlementController.h"
 #include "waybill/OilCardRechargeController.h"
 
@@ -50,8 +47,9 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
-	ROUTER_SIMPLE_BIND(OrderController);
 	// #TIP: Add system extension route definitions below
+	ROUTER_SIMPLE_BIND(OrderController);
+	ROUTER_SIMPLE_BIND(OrderLookupController);
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
@@ -59,8 +57,4 @@ void Router::initRouter()
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	ROUTER_SIMPLE_BIND(OilCardRechargeController);
 	
-	ROUTER_SIMPLE_BIND(WaybillDetailController);
-	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
-	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
-	ROUTER_SIMPLE_BIND(OrderLookupController);
 }

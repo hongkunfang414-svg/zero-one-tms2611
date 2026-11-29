@@ -41,7 +41,7 @@ class CarouselListController : public oatpp::web::server::api::ApiController
 public:
 	// 1.1 Describe the carousel list interface
 	API_DEF_ENDPOINT_INFO_AUTH(
-		ZH_WORDS_GETTER("home.carousel-list.summary"), queryCarouselList,
+		ZH_WORDS_GETTER("home.query-all.summary"), queryCarouselList,
 		CarouselListJsonVO::Wrapper, API_TAG,
 		API_DEF_QUERY_PARAM_BUILD(CarouselListQuery);
 		info->responses.at(Status::CODE_200).addExample(
@@ -49,7 +49,7 @@ public:
 
 	// 1.2 Bind the carousel list interface
 	API_HANDLER_ENDPOINT_QUERY_AUTH(
-		API_M_GET, "/home/query-carousel-list", queryCarouselList,
+		API_M_GET, "/app/common/home/query-all", queryCarouselList,
 		CarouselListQuery, execQueryCarouselList(query));
 
 private:

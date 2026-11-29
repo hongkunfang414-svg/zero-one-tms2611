@@ -23,7 +23,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("agreement.tag")
+#define API_TAG ZH_WORDS_GETTER("mine.tag")
 
 class AgreementController : public oatpp::web::server::api::ApiController
 {
@@ -32,27 +32,27 @@ class AgreementController : public oatpp::web::server::api::ApiController
 public:
     // 1. Get user agreement
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("agreement.user.summary"),
+        ZH_WORDS_GETTER("mine.query-user-agreement.summary"),
         getUserAgreement,
         AgreementJsonVO::Wrapper,
         API_TAG
     );
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(
         API_M_GET,
-        "/mine/user-agreement",
+        "/app/common/mine/query-user-agreement",
         getUserAgreement,
         execGetAgreement("user_agreement"));
 
     // 2. Get privacy policy
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("agreement.privacy.summary"),
+        ZH_WORDS_GETTER("mine.query-privacy-policy.summary"),
         getPrivacyPolicy,
         AgreementJsonVO::Wrapper,
         API_TAG
     );
     API_HANDLER_ENDPOINT_NOPARAM_AUTH(
         API_M_GET,
-        "/mine/privacy-policy",
+        "/app/common/mine/query-privacy-policy",
         getPrivacyPolicy,
         execGetAgreement("privacy"));
 

@@ -20,11 +20,16 @@
 #ifndef _ORDER_LOOKUP_CONTROLLER_H_
 #define _ORDER_LOOKUP_CONTROLLER_H_
 
+#include <cstdint>
+
 #include "domain/vo/BaseJsonVO.h"
 #include "domain/query/order/GoodsLookupQuery.h"
 #include "domain/query/order/OrderListQuery.h"
 #include "domain/dto/order/OrderLookupDTO.h"
 #include "domain/vo/order/OrderLookupVO.h"
+#ifdef _RELEASE_DOC_
+#include "service/order/OrderLookupService.h"
+#endif
 
 using namespace oatpp;
 
@@ -35,8 +40,6 @@ using namespace oatpp;
 /**
  * Order lookup controller of the platform side.
  * Supplies the option lists and the order list used by the order page.
- * Only the interface contract is defined here; the exec methods return an
- * "interface not implemented" status until the service layer is added.
  */
 class OrderLookupController : public oatpp::web::server::api::ApiController
 {
@@ -48,30 +51,32 @@ public:
 		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.business-types.summary"),
 			BusinessTypesJsonVO::Wrapper, API_TAG);
 		info->description = ZH_WORDS_GETTER("order.business-types.description");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+		describeErrors(*info);
 #ifdef _RELEASE_DOC_
-		appendResponseExample(info->description, execQueryBusinessTypes());
+		appendResponseExample(info->description,
+			docResponse<BusinessTypesJsonVO>(OrderLookupService().listBusinessTypes(1)));
 #endif
 	}
 	// 1.2 Bind the business type option interface
-	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/order/query-business-types",
-		queryBusinessTypes, execQueryBusinessTypes());
+	ENDPOINT(API_M_GET, "/app/platform/order/query-business-types", queryBusinessTypes, API_HANDLER_AUTH_PARAME) {
+		return execQueryBusinessTypes(authObject->getPayload().getEnterpriseId());
+	}
 
 	// 2.1 Describe the cabinet type option interface
 	ENDPOINT_INFO(queryCabinetTypes) {
 		API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("order.cabinet-types.summary"),
 			CabinetTypesJsonVO::Wrapper, API_TAG);
 		info->description = ZH_WORDS_GETTER("order.cabinet-types.description");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+		describeErrors(*info);
 #ifdef _RELEASE_DOC_
-		appendResponseExample(info->description, execQueryCabinetTypes());
+		appendResponseExample(info->description,
+			docResponse<CabinetTypesJsonVO>(OrderLookupService().listCabinetTypes(1)));
 #endif
 	}
 	// 2.2 Bind the cabinet type option interface
-	API_HANDLER_ENDPOINT_NOPARAM_AUTH(API_M_GET, "/order/query-cabinet-types",
-		queryCabinetTypes, execQueryCabinetTypes());
+	ENDPOINT(API_M_GET, "/app/platform/order/query-cabinet-types", queryCabinetTypes, API_HANDLER_AUTH_PARAME) {
+		return execQueryCabinetTypes(authObject->getPayload().getEnterpriseId());
+	}
 
 	// 3.1 Describe the goods name option interface
 	ENDPOINT_INFO(queryGoods) {
@@ -82,15 +87,16 @@ public:
 		describePagination(*info);
 		info->queryParams["goodsKeyword"].addExample("matching",
 			oatpp::String(ZH_WORDS_GETTER("order.list-example.goodsName")));
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+		describeErrors(*info);
 #ifdef _RELEASE_DOC_
-		appendResponseExample(info->description, execQueryGoods(GoodsLookupQuery::createShared()));
+		appendResponseExample(info->description,
+			docResponse<GoodsPageJsonVO>(OrderLookupService().listGoods(1, GoodsLookupQuery::createShared())));
 #endif
 	}
 	// 3.2 Bind the goods name option interface
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/order/query-goods",
-		queryGoods, GoodsLookupQuery, execQueryGoods(query));
+	ENDPOINT(API_M_GET, "/app/platform/order/query-goods", queryGoods, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+		return execQueryGoods(authObject->getPayload().getEnterpriseId(), queryParams);
+	}
 
 	// 4.1 Describe the order list interface
 	ENDPOINT_INFO(queryOrders) {
@@ -103,31 +109,40 @@ public:
 		info->queryParams["transportTypes"].addExample("format", oatpp::String("1,2"));
 		info->queryParams["statuses"].addExample("format", oatpp::String("30,50"));
 		info->queryParams["createdDate"].addExample("format", oatpp::String("2026-10-22"));
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-		info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
+		describeErrors(*info);
 #ifdef _RELEASE_DOC_
-		appendResponseExample(info->description, execQueryOrders(OrderListQuery::createShared()));
+		appendResponseExample(info->description,
+			docResponse<OrdersPageJsonVO>(OrderLookupService().listOrders(1, OrderListQuery::createShared())));
 #endif
 	}
 	// 4.2 Bind the order list interface
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/order/query-all",
-		queryOrders, OrderListQuery, execQueryOrders(query));
+	ENDPOINT(API_M_GET, "/app/platform/order/query-all", queryOrders, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
+		return execQueryOrders(authObject->getPayload().getEnterpriseId(), queryParams);
+	}
 
 private:
 	// Override the pagination parameter description with the order lookup dictionary entries
 	static void describePagination(oatpp::web::server::api::Endpoint::Info& info);
+	static void describeErrors(oatpp::web::server::api::Endpoint::Info& info);
 #ifdef _RELEASE_DOC_
 	// Append a JSON sample of the documented response to the endpoint description
 	static void appendResponseExample(oatpp::String& description, const oatpp::Void& example);
+	template<class VO, class Data>
+	static typename VO::Wrapper docResponse(const Data& data)
+	{
+		auto result = VO::createShared();
+		result->success(data);
+		return result;
+	}
 #endif
-	// Execute the business type option query
-	BusinessTypesJsonVO::Wrapper execQueryBusinessTypes();
-	// Execute the cabinet type option query
-	CabinetTypesJsonVO::Wrapper execQueryCabinetTypes();
-	// Execute the goods name option query
-	GoodsPageJsonVO::Wrapper execQueryGoods(const GoodsLookupQuery::Wrapper& query);
-	// Execute the order list query
-	OrdersPageJsonVO::Wrapper execQueryOrders(const OrderListQuery::Wrapper& query);
+
+	template<class VO, class Read>
+	std::shared_ptr<OutgoingResponse> respondToLookup(std::int64_t enterpriseId, Read read);
+
+	std::shared_ptr<OutgoingResponse> execQueryBusinessTypes(std::int64_t enterpriseId);
+	std::shared_ptr<OutgoingResponse> execQueryCabinetTypes(std::int64_t enterpriseId);
+	std::shared_ptr<OutgoingResponse> execQueryGoods(std::int64_t enterpriseId, const QueryParams& params);
+	std::shared_ptr<OutgoingResponse> execQueryOrders(std::int64_t enterpriseId, const QueryParams& params);
 };
 
 #undef API_TAG

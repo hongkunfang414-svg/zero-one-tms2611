@@ -23,17 +23,6 @@
       "cmakeCommandArgs": "-D_RELEASE_DOC_=1"
     },
     {
-      "name": "x64-Task03-Docs",
-      "generator": "Ninja",
-      "configurationType": "Debug",
-      "buildRoot": "${projectDir}\\out\\build\\${name}",
-      "installRoot": "${projectDir}\\out\\install\\${name}",
-      "cmakeCommandArgs": "-D_RELEASE_DOC_=1",
-      "buildCommandArgs": "",
-      "ctestCommandArgs": "",
-      "inheritEnvironments": [ "msvc_x64_x64" ]
-    },
-    {
       "name": "Linux-GCC-Debug",
       "generator": "Ninja",
       "configurationType": "Debug",

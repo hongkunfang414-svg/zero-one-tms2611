@@ -11,7 +11,7 @@ using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
- * 货主分页响应：JsonVO<ShipperPageVO>
+ * Shipper page response: JsonVO<ShipperPageVO>
  */
 class ShipperJsonVO : public JsonVO<Object<ShipperPageVO>> {
     DTO_INIT(ShipperJsonVO, JsonVO<Object<ShipperPageVO>>)

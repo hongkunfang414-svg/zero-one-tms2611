@@ -30,15 +30,15 @@ class OrderController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(OrderController);
 
 public:
-    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/order/query-one",
-        queryOneOrder, QUERY(Int64, orderId), execQueryOneOrder(buildDetailQuery(orderId)));
+    API_HANDLER_ENDPOINT_AUTH(API_M_GET, "/app/platform/order/query-one",
+        queryOneOrder, QUERY(String, orderId), execQueryOneOrder(buildDetailQuery(orderId), authObject->getPayload()));
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.query-one.summary"),
         queryOneOrder, OrderDetailJsonVO::Wrapper, API_TAG,
         // Use the parameter already registered by QUERY.
         auto& parameter = info->queryParams["orderId"];
         parameter.description = ZH_WORDS_GETTER("order.field.orderId");
-        parameter.addExample("default", oatpp::Int64(EXAMPLE_ORDER_ID));
-        info->description = ZH_WORDS_GETTER("order.mock-description");
+        parameter.addExample("default", oatpp::String(EXAMPLE_ORDER_ID));
+        info->description = ZH_WORDS_GETTER("order.query-one.description");
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderDetailExample(EXAMPLE_ORDER_ID));
     );
@@ -46,52 +46,52 @@ public:
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.add-order.summary"),
         addOrder, OrderIdentityJsonVO::Wrapper, API_TAG,
         auto example = createAddExample();
-        info->description = ZH_WORDS_GETTER("order.mock-description");
+        info->description = ZH_WORDS_GETTER("order.add-order.description");
         info->body.addExample("default", example);
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderIdentityExample(EXAMPLE_ORDER_ID));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/add-order",
-        addOrder, BODY_DTO(OrderAddDTO::Wrapper, dto), execAddOrder(dto));
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/add-order",
+        addOrder, BODY_DTO(OrderAddDTO::Wrapper, dto), execAddOrder(dto, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.modify-order.summary"),
         modifyOrder, OrderIdentityJsonVO::Wrapper, API_TAG,
         auto example = createModifyExample();
-        info->description = ZH_WORDS_GETTER("order.mock-description");
+        info->description = ZH_WORDS_GETTER("order.modify-order.description");
         info->body.addExample("default", example);
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderIdentityExample(example->orderId));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/modify-order",
-        modifyOrder, BODY_DTO(OrderModifyDTO::Wrapper, dto), execModifyOrder(dto));
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/modify-order",
+        modifyOrder, BODY_DTO(OrderModifyDTO::Wrapper, dto), execModifyOrder(dto, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("order.assign-driver.summary"),
         assignDriver, OrderAssignDriverJsonVO::Wrapper, API_TAG,
         auto example = createAssignDriverExample();
-        info->description = ZH_WORDS_GETTER("order.mock-description");
+        info->description = ZH_WORDS_GETTER("order.assign-driver.description");
         info->body.addExample("default", example);
         info->responses.at(Status::CODE_200).addExample(
             "success", createOrderAssignDriverExample(example));
     );
-    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/order/assign-driver",
-        assignDriver, BODY_DTO(OrderAssignDriverDTO::Wrapper, dto), execAssignDriver(dto));
+    API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/order/assign-driver",
+        assignDriver, BODY_DTO(OrderAssignDriverDTO::Wrapper, dto), execAssignDriver(dto, authObject->getPayload()));
 
 private:
-    static constexpr v_int64 EXAMPLE_ORDER_ID = 10001;
+    static constexpr const char* EXAMPLE_ORDER_ID = "10001";
 
-    static OrderDetailQuery::Wrapper buildDetailQuery(const Int64& orderId);
+    static OrderDetailQuery::Wrapper buildDetailQuery(const String& orderId);
     static OrderAddDTO::Wrapper createAddExample();
     static OrderModifyDTO::Wrapper createModifyExample();
     static OrderAssignDriverDTO::Wrapper createAssignDriverExample();
-    static OrderDetailJsonVO::Wrapper createOrderDetailExample(const Int64& orderId);
-    static OrderIdentityJsonVO::Wrapper createOrderIdentityExample(const Int64& orderId);
+    static OrderDetailJsonVO::Wrapper createOrderDetailExample(const String& orderId);
+    static OrderIdentityJsonVO::Wrapper createOrderIdentityExample(const String& orderId);
     static OrderAssignDriverJsonVO::Wrapper createOrderAssignDriverExample(
         const OrderAssignDriverDTO::Wrapper& dto);
 
-    OrderDetailJsonVO::Wrapper execQueryOneOrder(const OrderDetailQuery::Wrapper& query);
-    OrderIdentityJsonVO::Wrapper execAddOrder(const OrderAddDTO::Wrapper& dto);
-    OrderIdentityJsonVO::Wrapper execModifyOrder(const OrderModifyDTO::Wrapper& dto);
-    OrderAssignDriverJsonVO::Wrapper execAssignDriver(const OrderAssignDriverDTO::Wrapper& dto);
+    OrderDetailJsonVO::Wrapper execQueryOneOrder(const OrderDetailQuery::Wrapper& query, const PayloadDTO& payload);
+    OrderIdentityJsonVO::Wrapper execAddOrder(const OrderAddDTO::Wrapper& dto, const PayloadDTO& payload);
+    OrderIdentityJsonVO::Wrapper execModifyOrder(const OrderModifyDTO::Wrapper& dto, const PayloadDTO& payload);
+    OrderAssignDriverJsonVO::Wrapper execAssignDriver(const OrderAssignDriverDTO::Wrapper& dto, const PayloadDTO& payload);
 };
 
 #undef API_TAG

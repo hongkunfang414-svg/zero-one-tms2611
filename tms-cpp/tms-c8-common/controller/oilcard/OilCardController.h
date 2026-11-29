@@ -42,26 +42,11 @@ public:
 	API_DEF_ENDPOINT_INFO_QUERY_AUTH(ZH_WORDS_GETTER("data-selection.oil-card.summary"),
 		queryOilCardNameList, OilCardQuery, OilCardNameListVO::Wrapper, API_TAG);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/oil-card/query-all", queryOilCardNameList,
+	API_HANDLER_ENDPOINT_QUERY_AUTH(API_M_GET, "/app/common/data-selection/query-oil-card", queryOilCardNameList,
 		OilCardQuery, execQueryOilCardNameList(query));
 private:
-	// Execute oil card name list query, mock data for now
-	OilCardNameListVO::Wrapper execQueryOilCardNameList(const OilCardQuery::Wrapper& query)
-	{
-		// TODO: call service layer to query real data later
-		auto vo = OilCardNameListVO::createShared();
-		// Mock item 1
-		auto item1 = OilCardNameVO::createShared();
-		item1->oilCardId = 1001;
-		item1->oilCardNo = "100023450001";
-		vo->data->push_back(item1);
-		// Mock item 2
-		auto item2 = OilCardNameVO::createShared();
-		item2->oilCardId = 1002;
-		item2->oilCardNo = "100023450002";
-		vo->data->push_back(item2);
-		return vo;
-	}
+	// Execute oil card name list query, implemented in the cpp file
+	OilCardNameListVO::Wrapper execQueryOilCardNameList(const OilCardQuery::Wrapper& query);
 };
 
 #undef API_TAG

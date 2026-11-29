@@ -24,6 +24,7 @@
 #include "domain/vo/waybill/WaybillVO.h"
 #include "domain/vo/waybill/WaybillCostVO.h"
 #include "domain/dto/waybill/WaybillCostUpdateDTO.h"
+#include "domain/dto/PayloadDTO.h"
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
@@ -138,10 +139,10 @@ public:
     );
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/waybill/query-all",
+        "/app/platform/waybill/query-all",
         queryWaybills,
         WaybillQuery,
-        execQueryWaybills(query));
+        execQueryWaybills(query, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.query-cost.summary"),
@@ -157,10 +158,10 @@ public:
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_GET,
-        "/waybill/query-cost",
+        "/app/platform/waybill/query-cost",
         queryWaybillCosts,
         QUERY(Int64, waybillId),
-        execQueryWaybillCosts(waybillId));
+        execQueryWaybillCosts(waybillId, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(
         ZH_WORDS_GETTER("waybill.modify-cost.summary"),
@@ -169,15 +170,18 @@ public:
         API_TAG);
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
-        "/waybill/modify-cost",
+        "/app/platform/waybill/modify-cost",
         modifyWaybillCosts,
         BODY_DTO(WaybillCostUpdateDTO::Wrapper, dto),
-        execModifyWaybillCosts(dto));
+        execModifyWaybillCosts(dto, authObject->getPayload()));
 
 private:
-    WaybillPageJsonVO::Wrapper execQueryWaybills(const WaybillQuery::Wrapper& query);
-    WaybillCostSummaryJsonVO::Wrapper execQueryWaybillCosts(const Int64& waybillId);
-    WaybillCostResultJsonVO::Wrapper execModifyWaybillCosts(const WaybillCostUpdateDTO::Wrapper& dto);
+    WaybillPageJsonVO::Wrapper execQueryWaybills(const WaybillQuery::Wrapper& query,
+        const PayloadDTO& payload);
+    WaybillCostSummaryJsonVO::Wrapper execQueryWaybillCosts(const Int64& waybillId,
+        const PayloadDTO& payload);
+    WaybillCostResultJsonVO::Wrapper execModifyWaybillCosts(
+        const WaybillCostUpdateDTO::Wrapper& dto, const PayloadDTO& payload);
 };
 
 #undef API_TAG

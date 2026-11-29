@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include <iostream>
 #include "FileController.h"
+#include "service/file/FileService.h"
 
 FileUploadJsonVO::Wrapper FileController::execUploadFile(
     std::shared_ptr<oatpp::web::protocol::http::incoming::Request> request)
@@ -17,9 +18,27 @@ std::shared_ptr<FileController::OutgoingResponse> FileController::execDownloadFi
 
 StringJsonVO::Wrapper FileController::execQueryFileUrl(const String &fileKey)
 {
-    // TODO: query t_file by fileKey and compose the nginx URL later
-    auto vo = StringJsonVO::createShared();
-    // Mock URL composed with the nginx prefix
-    vo->data = "http://127.0.0.1:8088/" + fileKey;
-    return vo;
+    auto result = StringJsonVO::createShared();
+    try
+    {
+        return FileService().queryFileUrl(fileKey.getValue(""));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        result->init(nullptr, RS_PARAMS_INVALID);
+        result->message = e.what();
+        return result;
+    }
+    catch (const std::runtime_error& e)
+    {
+        result->init(nullptr, RS_FAIL);
+        result->message = e.what();
+        return result;
+    }
+    catch (const std::exception& e)
+    {
+        result->init(nullptr, RS_SERVER_ERROR);
+        result->message = e.what();
+        return result;
+    }
 }
