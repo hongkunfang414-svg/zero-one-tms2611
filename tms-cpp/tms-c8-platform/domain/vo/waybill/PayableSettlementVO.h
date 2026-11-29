@@ -76,6 +76,12 @@ class PayableSettlementVO : public oatpp::DTO
 	DTO_FIELD_INFO(payStatus) {
 		info->description = ZH_WORDS_GETTER("waybill.field.payStatus");
 	}
+
+	// Payable settlement status name, so the client does not need to map the code
+	DTO_FIELD(String, payStatusName) = ZH_WORDS_GETTER("waybill.example.payStatusName");
+	DTO_FIELD_INFO(payStatusName) {
+		info->description = ZH_WORDS_GETTER("waybill.field.payStatusName");
+	}
 };
 
 /**
