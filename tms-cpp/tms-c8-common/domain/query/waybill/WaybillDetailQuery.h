@@ -18,7 +18,7 @@ class WaybillDetailQuery : public oatpp::DTO
 {
     DTO_INIT(WaybillDetailQuery, DTO);
 
-    DTO_FIELD(Int64, waybillId) = 10001;
+    DTO_FIELD(Int64, waybillId);
     DTO_FIELD_INFO(waybillId)
     {
         info->description = ZH_WORDS_GETTER("waybill.field.waybillId");

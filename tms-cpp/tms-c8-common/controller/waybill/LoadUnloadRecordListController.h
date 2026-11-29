@@ -21,7 +21,7 @@ class LoadUnloadRecordListController : public oatpp::web::server::api::ApiContro
     API_ACCESS_DECLARE(LoadUnloadRecordListController);
 public:
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("waybill.load-unload-record-list.summary"),
+        ZH_WORDS_GETTER("waybill.query-load-unload-all.summary"),
         queryLoadUnloadRecordList, LoadUnloadRecordListJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(LoadUnloadRecordListQuery);
         info->responses.at(Status::CODE_200).addExample(
@@ -29,7 +29,7 @@ public:
                 LoadUnloadRecordListQuery::createShared())););
 
     API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET, "/waybill/query-load-unload-record-list",
+        API_M_GET, "/app/common/waybill/query-load-unload-all",
         queryLoadUnloadRecordList, LoadUnloadRecordListQuery,
         execQueryLoadUnloadRecordList(query));
 

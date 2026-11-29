@@ -1,8 +1,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: zhouyiyekaixin
- @Date: 2026/11/19 10:00:00
+ @Author: erstwhile
+ @Date: 2026/11/27 22:30:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -19,47 +19,88 @@
 #include "stdafx.h"
 #include "WaybillController.h"
 
-namespace
-{
-    WaybillDTO::Wrapper createWaybillExample()
-    {
-        return WaybillDTO::createShared();
-    }
+#include "service/waybill/WaybillCostService.h"
+#include "service/waybill/WaybillService.h"
 
-}
+#include <iostream>
+#include <stdexcept>
 
-WaybillPageJsonVO::Wrapper WaybillController::execQueryWaybills(const WaybillQuery::Wrapper& query)
+WaybillPageJsonVO::Wrapper WaybillController::execQueryWaybills(
+    const WaybillQuery::Wrapper& query, const PayloadDTO& payload)
 {
-    auto page = WaybillPageDTO::createShared();
-    page->pageIndex = query->pageIndex;
-    page->pageSize = query->pageSize;
-    page->total = 1;
-    page->pages = 1;
-    page->rows = {};
-    page->rows->push_back(createWaybillExample());
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
 
     auto result = WaybillPageJsonVO::createShared();
-    result->success(page);
+    try
+    {
+        result->success(WaybillService().queryWaybills(query, enterpriseId));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_400, e.what());
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Waybill list query failed: " << e.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "waybill list query failed");
+    }
     return result;
 }
 
-WaybillCostSummaryJsonVO::Wrapper WaybillController::execQueryWaybillCosts(const Int64& waybillId)
+WaybillCostSummaryJsonVO::Wrapper WaybillController::execQueryWaybillCosts(
+    const Int64& waybillId, const PayloadDTO& payload)
 {
-    auto summary = WaybillCostSummaryDTO::createShared();
-    summary->waybillId = waybillId;
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
+    OATPP_ASSERT_HTTP(waybillId && waybillId.getValue(0) > 0, Status::CODE_400,
+        "waybillId is required");
 
     auto result = WaybillCostSummaryJsonVO::createShared();
-    result->success(summary);
+    try
+    {
+        result->success(WaybillCostService().queryCost(waybillId.getValue(0), enterpriseId));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_400, e.what());
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Waybill cost query failed: " << e.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "waybill cost query failed");
+    }
     return result;
 }
 
 WaybillCostResultJsonVO::Wrapper WaybillController::execModifyWaybillCosts(
-    const WaybillCostUpdateDTO::Wrapper& dto)
+    const WaybillCostUpdateDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-    auto data = WaybillCostResultDTO::createShared();
-    data->waybillId = dto->waybillId;
+    const auto enterpriseId = payload.getEnterpriseId();
+    OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
 
     auto result = WaybillCostResultJsonVO::createShared();
-    result->success(data);
+    try
+    {
+        result->success(WaybillCostService().modifyCosts(dto, enterpriseId));
+    }
+    catch (const std::invalid_argument& e)
+    {
+        throw oatpp::web::protocol::http::HttpError(Status::CODE_400, e.what());
+    }
+    catch (const std::runtime_error& e)
+    {
+        std::cerr << "Waybill cost update failed: " << e.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "waybill cost update failed");
+    }
+    catch (const std::exception& e)
+    {
+        std::cerr << "Waybill cost update failed: " << e.what() << '\n';
+        throw oatpp::web::protocol::http::HttpError(
+            Status::CODE_500, "waybill cost update failed");
+    }
     return result;
 }

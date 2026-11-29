@@ -48,7 +48,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.oil-card-recharge.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/oil-card-recharge", oilCardRecharge,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/waybill/oil-card-recharge", oilCardRecharge,
 		BODY_DTO(OilCardRechargeDTO::Wrapper, dto),
 		execOilCardRecharge(dto, authObject->getPayload()));
 private:

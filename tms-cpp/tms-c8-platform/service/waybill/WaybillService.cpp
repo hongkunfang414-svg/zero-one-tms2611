@@ -1,8 +1,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: qibai
- @Date: 2026/11/24 16:40:11
+ @Author: erstwhile
+ @Date: 2026/11/27 22:30:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -18,40 +18,87 @@
 */
 #include "stdafx.h"
 #include "WaybillService.h"
+
 #include "dao/waybill/WaybillDAO.h"
+
+#include <list>
 #include <stdexcept>
 
-CompleteWaybillVO::Wrapper WaybillService::completeWaybill(const std::string& waybillId,
-	const std::string& completeTime)
+WaybillPageDTO::Wrapper WaybillService::queryWaybills(
+	const WaybillQuery::Wrapper& query, int64_t enterpriseId)
 {
+	if (!query)
+	{
+		throw std::invalid_argument("query is required");
+	}
+	if (enterpriseId <= 0)
+	{
+		throw std::invalid_argument("enterprise is required");
+	}
+
+	const int64_t pageIndex = query->pageIndex.getValue(1);
+	const int64_t pageSize = query->pageSize.getValue(10);
+	if (pageIndex < 1 || pageIndex > 1000000000)
+	{
+		throw std::invalid_argument("pageIndex is out of range");
+	}
+	if (pageSize < 1 || pageSize > 100)
+	{
+		throw std::invalid_argument("pageSize is out of range");
+	}
+
 	WaybillDAO dao;
+	auto page = WaybillPageDTO::createShared();
+	page->pageIndex = pageIndex;
+	page->pageSize = pageSize;
+	page->rows = oatpp::List<WaybillDTO::Wrapper>::createShared();
 
-	// The waybill must exist
-	PtrWaybillDO waybill = dao.selectById(waybillId);
-	if (!waybill)
-		throw std::runtime_error("waybill does not exist.");
+	page->total = static_cast<int64_t>(dao.count(query, enterpriseId));
+	page->calcPages();
+	if (page->total == 0)
+	{
+		return page;
+	}
 
-	// Only the waybill in transport can be completed
-	if (waybill->getWaybillStatus() != STATUS_TRANSPORTING)
-		throw std::runtime_error("only the waybill in transport can be completed.");
+	const std::list<PtrWaybillListDO> rows = dao.selectWithPage(query, enterpriseId);
+	for (const auto& row : rows)
+	{
+		auto dto = WaybillDTO::createShared();
+		dto->waybillId = static_cast<v_int64>(row->getWaybillId());
+		dto->waybillNumber = row->getWaybillNumber();
+		dto->waybillStatus = static_cast<v_int32>(row->getWaybillStatus());
+		dto->auditStatus = static_cast<v_int32>(row->getAuditStatus());
+		dto->orderId = static_cast<v_int64>(row->getOrderId());
+		dto->shipperId = static_cast<v_int64>(row->getShipperId());
+		dto->shipperName = row->getShipperName();
+		dto->enterpriseId = static_cast<v_int64>(row->getEnterpriseId());
+		dto->orderType = static_cast<v_int32>(row->getOrderType());
+		dto->driverId = static_cast<v_int64>(row->getDriverId());
+		dto->driverName = row->getDriverName();
+		dto->driverTelephone = row->getDriverTelephone();
+		dto->vehicleId = static_cast<v_int64>(row->getVehicleId());
+		dto->vehicleNumber = row->getVehicleNumber();
+		dto->fleetId = static_cast<v_int64>(row->getFleetId());
+		dto->fleetName = row->getFleetName();
+		dto->receiveAmount = row->getReceiveAmount();
+		dto->payableAmount = row->getPayableAmount();
+		dto->salaryAmount = row->getSalaryAmount();
+		dto->carCostAmount = row->getCarCostAmount();
+		dto->paidAmount = row->getPaidAmount();
+		dto->profitAmount = row->getProfitAmount();
+		dto->payStatus = static_cast<v_int32>(row->getPayStatus());
+		dto->settleType = static_cast<v_int32>(row->getSettleType());
+		dto->settleMode = static_cast<v_int32>(row->getSettleMode());
+		dto->routeName = row->getRouteName();
+		dto->distance = static_cast<v_int64>(row->getDistance());
+		dto->loadTime = row->getLoadTime();
+		dto->unloadTime = row->getUnloadTime();
+		dto->completeTime = row->getCompleteTime();
+		dto->createUserName = row->getCreateUserName();
+		dto->createTime = row->getCreateTime();
+		dto->updateTime = row->getUpdateTime();
+		page->addData(dto);
+	}
 
-	// Update only the columns of this operation, the other columns keep their values
-	WaybillDO update;
-	update.setWaybillId(waybillId);
-	update.setWaybillStatus(STATUS_COMPLETED);
-	update.setCompleteTime(completeTime);
-
-	// The status is checked again in the where clause, so two requests can not both succeed
-	std::string where = "waybill_id = " + waybillId +
-		" AND waybill_status = " + std::to_string(STATUS_TRANSPORTING);
-	if (dao.update(update, where) != 1)
-		throw std::runtime_error("waybill status has been changed, please refresh.");
-
-	// DO -> VO
-	auto vo = CompleteWaybillVO::createShared();
-	vo->waybillId = waybillId;
-	vo->waybillNumber = waybill->getWaybillNumber();
-	vo->waybillStatus = STATUS_COMPLETED;
-	vo->completeTime = completeTime;
-	return vo;
+	return page;
 }

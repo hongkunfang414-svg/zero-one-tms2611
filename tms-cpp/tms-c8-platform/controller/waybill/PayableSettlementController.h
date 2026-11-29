@@ -48,7 +48,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.payable-settlement.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/waybill/payable-settlement", payableSettlement,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/waybill/payable-settlement", payableSettlement,
 		BODY_DTO(PayableSettlementDTO::Wrapper, dto),
 		execPayableSettlement(dto, authObject->getPayload()));
 private:

@@ -59,7 +59,7 @@ public:
     // 1.2 Bind the child area interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/area/query-all",
+        "/app/common/data-selection/query-area",
         queryAreaChildren,
         AreaQuery,
         execQueryAreaChildren(query)
@@ -76,11 +76,12 @@ public:
     // 2.2 Bind the shipper name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/shipper/query-all",
+        "/app/common/data-selection/query-shipper",
         queryShipperPage,
         ShipperQuery,
-        execQueryShipperPage(query)
+        execQueryShipperPage(query, authObject->getPayload())
     );
+
 
     // 3.1 Describe the driver name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.driver.summary"),
@@ -93,12 +94,11 @@ public:
     // 3.2 Bind the driver name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/driver/query-all",
+        "/app/common/data-selection/query-driver",
         queryDriverPage,
         DriverQuery,
-        execQueryDriverPage(query)
+        execQueryDriverPage(query, authObject->getPayload())
     );
-
     // 4.1 Describe the vehicle name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.vehicle.summary"),
         queryVehiclePage, VehicleJsonVO::Wrapper, API_TAG,
@@ -110,20 +110,19 @@ public:
     // 4.2 Bind the vehicle name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/vehicle/query-all",
+        "/app/common/data-selection/query-vehicle",
         queryVehiclePage,
         VehicleQuery,
-        execQueryVehiclePage(query)
+        execQueryVehiclePage(query, authObject->getPayload())
     );
-
     // 5.1 Describe the trailer name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.trailer.summary"),
         queryTrailerNames, TrailerNamePageJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(TrailerNameQuery);
-        info->description = ZH_WORDS_GETTER("data-selection.description");
+        info->description = ZH_WORDS_GETTER("data-selection.trailer.description");
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->responses[Status::CODE_200].addExample("mock", TrailerNamePageJsonVO::createShared());
+        info->responses[Status::CODE_200].addExample("example", TrailerNamePageJsonVO::createShared());
         auto invalidParameters = NoDataJsonVO::createShared();
         invalidParameters->code = 9994;
         invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
@@ -134,14 +133,15 @@ public:
         unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
             .addExample("unauthorized", unauthorized);
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
     );
     // 5.2 Bind the trailer name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/trailer/query-all",
+        "/app/common/data-selection/query-trailer",
         queryTrailerNames,
         TrailerNameQuery,
-        execTrailerNames(query)
+        execTrailerNames(query, authObject->getPayload())
     );
 
     // 6.1 Describe the fleet name interface
@@ -150,8 +150,8 @@ public:
         API_DEF_QUERY_PARAM_BUILD(FleetNameQuery);
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->description = ZH_WORDS_GETTER("data-selection.description");
-        info->responses[Status::CODE_200].addExample("mock", FleetNamePageJsonVO::createShared());
+        info->description = ZH_WORDS_GETTER("data-selection.fleet.description");
+        info->responses[Status::CODE_200].addExample("example", FleetNamePageJsonVO::createShared());
         auto invalidParameters = NoDataJsonVO::createShared();
         invalidParameters->code = 9994;
         invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
@@ -162,14 +162,15 @@ public:
         unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
             .addExample("unauthorized", unauthorized);
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
     );
     // 6.2 Bind the fleet name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/fleet/query-all",
+        "/app/common/data-selection/query-fleet",
         queryFleetNames,
         FleetNameQuery,
-        execFleetNames(query)
+        execFleetNames(query,authObject->getPayload())
     );
 
     // 7.1 Describe the in-transit cost category interface
@@ -184,7 +185,7 @@ public:
     // 7.2 Bind the in-transit cost category interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/car-cost-category/query",
+        "/app/common/data-selection/query-car-cost-category",
         queryCarCostCategories,
         CarCostCategoryQuery,
         execQueryCarCostCategories(query)
@@ -200,7 +201,7 @@ public:
     // 8.2 Bind the dictionary name interface
     API_HANDLER_ENDPOINT_QUERY_AUTH(
         API_M_GET,
-        "/data-selection/dict-name/query-all",
+        "/app/common/data-selection/query-dict-name",
         queryDictNames,
         DictNameQuery,
         execQueryDictNames(query)
@@ -210,15 +211,15 @@ private:
     // Execute the child area query
     AreaJsonVO::Wrapper execQueryAreaChildren(const AreaQuery::Wrapper& query);
     // Execute the shipper name query
-    ShipperJsonVO::Wrapper execQueryShipperPage(const ShipperQuery::Wrapper& query);
+    ShipperJsonVO::Wrapper execQueryShipperPage(const ShipperQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the driver name query
-    DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query);
+    DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the vehicle name query
-    VehicleJsonVO::Wrapper execQueryVehiclePage(const VehicleQuery::Wrapper& query);
+    VehicleJsonVO::Wrapper execQueryVehiclePage(const VehicleQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the trailer name query
-    TrailerNamePageJsonVO::Wrapper execTrailerNames(const TrailerNameQuery::Wrapper& query);
+    TrailerNamePageJsonVO::Wrapper execTrailerNames(const TrailerNameQuery::Wrapper& query,const PayloadDTO& payload);
     // Execute the fleet name query
-    FleetNamePageJsonVO::Wrapper execFleetNames(const FleetNameQuery::Wrapper& query);
+    FleetNamePageJsonVO::Wrapper execFleetNames(const FleetNameQuery::Wrapper& query,const PayloadDTO& payload);
     // Execute the in-transit cost category query
     CarCostCategoryListJsonVO::Wrapper execQueryCarCostCategories(const CarCostCategoryQuery::Wrapper& query);
     // Execute the dictionary name query

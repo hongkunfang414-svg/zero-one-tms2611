@@ -2,8 +2,8 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: qibai
- @Date: 2026/11/24 16:40:11
+ @Author: erstwhile
+ @Date: 2026/11/27 22:30:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -17,24 +17,34 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
-#ifndef _WAYBILL_DAO_
-#define _WAYBILL_DAO_
+#ifndef _WAYBILL_DAO_H_
+#define _WAYBILL_DAO_H_
+
 #include "BaseDAO.h"
-#include "domain/do/waybill/WaybillDO.h"
+#include "domain/do/waybill/WaybillListDO.h"
+#include "domain/query/waybill/WaybillQuery.h"
+
+#include <cstdint>
+#include <list>
+#include <string>
 
 /**
- * Data access of table t_waybill.
- * Only query methods are extended here, insert / update / delete are inherited
- * from BaseDAO.
+ * Data access of the waybill list on the platform side.
  */
 class WaybillDAO : public BaseDAO
 {
 public:
-	/**
-	 * Query one waybill by primary key.
-	 * @param waybillId waybill id
-	 * @return the waybill, nullptr when it does not exist
-	 */
-	PtrWaybillDO selectById(const std::string& waybillId);
+	// Count the waybills matching the condition
+	uint64_t count(const WaybillQuery::Wrapper& query, int64_t enterpriseId);
+
+	// Select one page of the waybills matching the condition
+	std::list<PtrWaybillListDO> selectWithPage(const WaybillQuery::Wrapper& query,
+		int64_t enterpriseId);
+
+private:
+	// Append the join and the where clause, and push the matching parameters
+	std::string buildQuery(const WaybillQuery::Wrapper& query, int64_t enterpriseId,
+		SqlParams& params) const;
 };
-#endif // !_WAYBILL_DAO_
+
+#endif // !_WAYBILL_DAO_H_

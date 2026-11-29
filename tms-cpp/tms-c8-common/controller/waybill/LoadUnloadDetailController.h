@@ -21,14 +21,14 @@ class LoadUnloadDetailController : public oatpp::web::server::api::ApiController
     API_ACCESS_DECLARE(LoadUnloadDetailController);
 public:
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("waybill.load-unload-detail.summary"),
+        ZH_WORDS_GETTER("waybill.query-load-unload-one.summary"),
         queryLoadUnloadDetail, LoadUnloadDetailJsonVO::Wrapper, API_TAG,
         API_DEF_QUERY_PARAM_BUILD(LoadUnloadDetailQuery);
         info->responses.at(Status::CODE_200).addExample(
             "success", execQueryLoadUnloadDetail(LoadUnloadDetailQuery::createShared())););
 
     API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET, "/waybill/query-load-unload", queryLoadUnloadDetail,
+        API_M_GET, "/app/common/waybill/query-load-unload-one", queryLoadUnloadDetail,
         LoadUnloadDetailQuery, execQueryLoadUnloadDetail(query));
 
 private:

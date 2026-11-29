@@ -24,7 +24,6 @@
 
 /**
  * Order data object, maps to table t_order.
- * The order lookup interface only reads this table, so no DAO is defined yet.
  */
 class OrderDO : public BaseDO
 {
@@ -78,6 +77,16 @@ class OrderDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, updateTime, UpdateTime);
 	// Create time, filtered by the createdDate query field
 	MYSQL_SYNTHESIZE(string, createTime, CreateTime);
+	MYSQL_SYNTHESIZE(string, areaId, AreaId);
+	MYSQL_SYNTHESIZE(int, taxPoint, TaxPoint);
+	MYSQL_SYNTHESIZE(string, singleTripReceiveAmount, SingleTripReceiveAmount);
+	MYSQL_SYNTHESIZE(string, singleTripFreightAmount, SingleTripFreightAmount);
+	MYSQL_SYNTHESIZE(int, scheduleFlag, ScheduleFlag);
+	MYSQL_SYNTHESIZE(int, splitTransportFlag, SplitTransportFlag);
+	MYSQL_SYNTHESIZE(string, nftEnterpriseId, NftEnterpriseId);
+	MYSQL_SYNTHESIZE(string, shipperContact, ShipperContact);
+	MYSQL_SYNTHESIZE(string, shipperOrderNumber, ShipperOrderNumber);
+	MYSQL_SYNTHESIZE(string, updateUserId, UpdateUserId);
 
 public:
 	OrderDO() : BaseDO("t_order")
@@ -107,6 +116,16 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("create_user_name", "s", createUserName, true);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);
+		MYSQL_ADD_FIELD_NULLABLE("area_id", "s", areaId, true);
+		MYSQL_ADD_FIELD("tax_point", "i", taxPoint);
+		MYSQL_ADD_FIELD("single_trip_receive_amount", "s", singleTripReceiveAmount);
+		MYSQL_ADD_FIELD("single_trip_freight_amount", "s", singleTripFreightAmount);
+		MYSQL_ADD_FIELD("schedule_flag", "i", scheduleFlag);
+		MYSQL_ADD_FIELD("split_transport_flag", "i", splitTransportFlag);
+		MYSQL_ADD_FIELD_NULLABLE("nft_enterprise_id", "s", nftEnterpriseId, true);
+		MYSQL_ADD_FIELD_NULLABLE("shipper_contact", "s", shipperContact, true);
+		MYSQL_ADD_FIELD_NULLABLE("shipper_order_number", "s", shipperOrderNumber, true);
+		MYSQL_ADD_FIELD_NULLABLE("update_user_id", "s", updateUserId, true);
 	}
 };
 

@@ -19,40 +19,38 @@
 #include "stdafx.h"
 #include "ModifyLeadSealController.h"
 
+#include "service/waybill/WaybillLeadSealService.h"
+#include <stdexcept>
+
 ModifyLeadSealJsonVO::Wrapper ModifyLeadSealController::execModifyLeadSeal(
 	const ModifyLeadSealDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	auto jvo = ModifyLeadSealJsonVO::createShared();
-	// The token payload is not used yet, it will be used by the service layer
-	// to record the operator of the modification.
-	(void)payload;
-
-	// Parameter validation
+	auto result = ModifyLeadSealJsonVO::createShared();
 	if (!dto)
 	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		jvo->message = "request body invalidate.";
-		return jvo;
+		result->init(nullptr, RS_PARAMS_INVALID);
+		result->message = "request body invalidate.";
+		return result;
 	}
-	std::string errmsg = dto->validate();
-	if (errmsg != "")
+	try
 	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		// Return the detailed reason so the client knows which field is wrong
-		jvo->message = errmsg;
-		return jvo;
+		WaybillLeadSealService service;
+		result->success(service.modifyLeadSeal(dto, payload));
 	}
-
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks that the current lead seal number still
-	// matches previousLeadSealNumber and updates t_waybill.lead_seal_number,
-	// will be implemented in a later work order.
-	// For now the request body is echoed back so that the Swagger document shows
-	// a complete response example.
-	auto vo = ModifyLeadSealVO::createShared();
-	vo->waybillId = dto->waybillId;
-	vo->leadSealNumber = dto->leadSealNumber;
-	vo->updateTime = "2026-11-22 10:00:00";
-	jvo->success(vo);
-	return jvo;
+	catch (const std::invalid_argument& e)
+	{
+		result->init(nullptr, RS_PARAMS_INVALID);
+		result->message = e.what();
+	}
+	catch (const std::runtime_error& e)
+	{
+		result->init(nullptr, RS_FAIL);
+		result->message = e.what();
+	}
+	catch (const std::exception& e)
+	{
+		result->init(nullptr, RS_SERVER_ERROR);
+		result->message = e.what();
+	}
+	return result;
 }

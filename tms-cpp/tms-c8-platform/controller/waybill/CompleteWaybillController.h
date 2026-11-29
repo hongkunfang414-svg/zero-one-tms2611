@@ -47,7 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.complete.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_PUT, "/waybill/complete", completeWaybill,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/platform/waybill/complete", completeWaybill,
 		BODY_DTO(CompleteWaybillDTO::Wrapper, dto),
 		execCompleteWaybill(dto, authObject->getPayload()));
 private:

@@ -46,9 +46,9 @@ class EmployeeNameVO : public oatpp::DTO
 /**
  * EmployeeNameVO list response wrapper.
  */
-class EmployeeNameVOListVO : public JsonVO<List<EmployeeNameVO::Wrapper>>
+class EmployeeNameVOListVO : public JsonVO<oatpp::List<EmployeeNameVO::Wrapper>>
 {
-	DTO_INIT(EmployeeNameVOListVO, JsonVO<List<EmployeeNameVO::Wrapper>>);
+	DTO_INIT(EmployeeNameVOListVO, JsonVO<oatpp::List<EmployeeNameVO::Wrapper>>);
 public:
 	// Instantiate the data list in constructor
 	EmployeeNameVOListVO() {

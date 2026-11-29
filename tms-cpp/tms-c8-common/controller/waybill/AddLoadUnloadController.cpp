@@ -19,47 +19,38 @@
 #include "stdafx.h"
 #include "AddLoadUnloadController.h"
 
+#include "service/waybill/LoadUnloadService.h"
+#include <stdexcept>
+
 LoadUnloadEditJsonVO::Wrapper AddLoadUnloadController::execAddLoadUnload(
 	const AddLoadUnloadDTO::Wrapper& dto, const PayloadDTO& payload)
 {
-	auto jvo = LoadUnloadEditJsonVO::createShared();
-	// The token payload is not used yet, it will be used by the service layer
-	// to write the uploader into the voucher record.
-	(void)payload;
-
-	// Parameter validation
+	auto result = LoadUnloadEditJsonVO::createShared();
 	if (!dto)
 	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		jvo->message = "request body invalidate.";
-		return jvo;
+		result->init(nullptr, RS_PARAMS_INVALID);
+		result->message = "request body invalidate.";
+		return result;
 	}
-	std::string errmsg = dto->validate();
-	if (errmsg != "")
+	try
 	{
-		jvo->init(nullptr, RS_PARAMS_INVALID);
-		// Return the detailed reason so the client knows which field is wrong
-		jvo->message = errmsg;
-		return jvo;
+		LoadUnloadService service;
+		result->success(service.addRecord(dto, payload));
 	}
-
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks that the waybill is not cut off and inserts
-	// into t_waybill_voucher, will be implemented in a later work order.
-	// For now the request body is echoed back so that the Swagger document shows
-	// a complete response example.
-	auto vo = LoadUnloadDetailDTO::createShared();
-	vo->voucherId = 20001;
-	vo->waybillId = dto->waybillId;
-	vo->type = dto->type;
-	vo->location = dto->location;
-	vo->longitude = dto->longitude;
-	vo->latitude = dto->latitude;
-	vo->attachment = dto->attachment;
-	vo->sceneAttachment = dto->sceneAttachment;
-	vo->poundListAttachment = dto->poundListAttachment;
-	vo->poundWeight = dto->poundWeight;
-	vo->operateTime = dto->operateTime;
-	jvo->success(vo);
-	return jvo;
+	catch (const std::invalid_argument& e)
+	{
+		result->init(nullptr, RS_PARAMS_INVALID);
+		result->message = e.what();
+	}
+	catch (const std::runtime_error& e)
+	{
+		result->init(nullptr, RS_FAIL);
+		result->message = e.what();
+	}
+	catch (const std::exception& e)
+	{
+		result->init(nullptr, RS_SERVER_ERROR);
+		result->message = e.what();
+	}
+	return result;
 }

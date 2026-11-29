@@ -30,7 +30,7 @@
 #define API_TAG ZH_WORDS_GETTER("waybill.tag")
 
 /**
- * Waybill controller.
+ * Load / unload controller.
  * It holds the endpoint used by the client to upload a new load / unload
  * record of a waybill.
  */
@@ -47,7 +47,7 @@ public:
 		info->description = ZH_WORDS_GETTER("waybill.add-load-unload.description");
 	);
 	// Endpoint binding
-	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/waybill/add-load-unload", addLoadUnload,
+	API_HANDLER_ENDPOINT_AUTH(API_M_POST, "/app/common/waybill/add-load-unload", addLoadUnload,
 		BODY_DTO(AddLoadUnloadDTO::Wrapper, dto),
 		execAddLoadUnload(dto, authObject->getPayload()));
 private:

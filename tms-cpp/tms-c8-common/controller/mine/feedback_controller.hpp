@@ -28,7 +28,7 @@
 
 #include OATPP_CODEGEN_BEGIN(ApiController)
 
-#define API_TAG ZH_WORDS_GETTER("feedback.tag")
+#define API_TAG ZH_WORDS_GETTER("mine.tag")
 
 class FeedbackController : public oatpp::web::server::api::ApiController
 {
@@ -36,7 +36,7 @@ class FeedbackController : public oatpp::web::server::api::ApiController
 
 public:
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("feedback.submit.summary"),
+        ZH_WORDS_GETTER("mine.add-feedback.summary"),
         submitFeedback,
         StringJsonVO::Wrapper,
         API_TAG,
@@ -44,13 +44,13 @@ public:
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
-        "/mine/add-feedback",
+        "/app/common/mine/add-feedback",
         submitFeedback,
         BODY_DTO(FeedbackSubmitDTO::Wrapper, dto),
         execSubmitFeedback(dto, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(
-        ZH_WORDS_GETTER("feedback.contact.summary"),
+        ZH_WORDS_GETTER("mine.add-customer-service.summary"),
         submitContactCustomer,
         StringJsonVO::Wrapper,
         API_TAG,
@@ -58,7 +58,7 @@ public:
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,
-        "/mine/contact-customer",
+        "/app/common/mine/add-customer-service",
         submitContactCustomer,
         BODY_DTO(ContactCustomerSubmitDTO::Wrapper, dto),
         execSubmitContactCustomer(dto, authObject->getPayload()));

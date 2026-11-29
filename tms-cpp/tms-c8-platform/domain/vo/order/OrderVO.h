@@ -26,8 +26,8 @@ class OrderCostVO : public oatpp::DTO
 {
     DTO_INIT(OrderCostVO, oatpp::DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, orderCostId, ZH_WORDS_GETTER("order.field.orderCostId"));
-    API_DTO_FIELD_DEFAULT(Int64, costItemId, ZH_WORDS_GETTER("order.field.costItemId"));
+    API_DTO_FIELD_DEFAULT(String, orderCostId, ZH_WORDS_GETTER("order.field.orderCostId"));
+    API_DTO_FIELD_DEFAULT(String, costItemId, ZH_WORDS_GETTER("order.field.costItemId"));
     API_DTO_FIELD_DEFAULT(Int32, costItemType, ZH_WORDS_GETTER("order.field.costItemType"));
     API_DTO_FIELD_DEFAULT(Int32, category, ZH_WORDS_GETTER("order.field.costCategory"));
     API_DTO_FIELD_DEFAULT(String, costItemName, ZH_WORDS_GETTER("order.field.costItemName"));
@@ -38,11 +38,11 @@ class OrderAssignmentVO : public oatpp::DTO
 {
     DTO_INIT(OrderAssignmentVO, oatpp::DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, waybillId, ZH_WORDS_GETTER("order.field.waybillId"));
+    API_DTO_FIELD_DEFAULT(String, waybillId, ZH_WORDS_GETTER("order.field.waybillId"));
     API_DTO_FIELD_DEFAULT(String, waybillNumber, ZH_WORDS_GETTER("order.field.waybillNumber"));
-    API_DTO_FIELD_DEFAULT(Int64, driverId, ZH_WORDS_GETTER("order.field.driverId"));
+    API_DTO_FIELD_DEFAULT(String, driverId, ZH_WORDS_GETTER("order.field.driverId"));
     API_DTO_FIELD_DEFAULT(String, driverName, ZH_WORDS_GETTER("order.field.driverName"));
-    API_DTO_FIELD_DEFAULT(Int64, vehicleId, ZH_WORDS_GETTER("order.field.vehicleId"));
+    API_DTO_FIELD_DEFAULT(String, vehicleId, ZH_WORDS_GETTER("order.field.vehicleId"));
     API_DTO_FIELD_DEFAULT(String, vehicleNumber, ZH_WORDS_GETTER("order.field.vehicleNumber"));
 };
 
@@ -50,7 +50,7 @@ class OrderIdentityVO : public oatpp::DTO
 {
     DTO_INIT(OrderIdentityVO, oatpp::DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, orderId, ZH_WORDS_GETTER("order.field.orderId"));
+    API_DTO_FIELD_DEFAULT(String, orderId, ZH_WORDS_GETTER("order.field.orderId"));
     API_DTO_FIELD_DEFAULT(String, orderNo, ZH_WORDS_GETTER("order.field.orderNo"));
 };
 
@@ -58,7 +58,7 @@ class OrderAssignDriverVO : public OrderAssignmentVO
 {
     DTO_INIT(OrderAssignDriverVO, OrderAssignmentVO);
 
-    API_DTO_FIELD_DEFAULT(Int64, orderId, ZH_WORDS_GETTER("order.field.orderId"));
+    API_DTO_FIELD_DEFAULT(String, orderId, ZH_WORDS_GETTER("order.field.orderId"));
     API_DTO_FIELD_DEFAULT(Int32, scheduleFlag, ZH_WORDS_GETTER("order.field.scheduleFlag"));
 };
 
@@ -66,7 +66,7 @@ class OrderDetailVO : public OrderAddDTO
 {
     DTO_INIT(OrderDetailVO, OrderAddDTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, orderId, ZH_WORDS_GETTER("order.field.orderId"));
+    API_DTO_FIELD_DEFAULT(String, orderId, ZH_WORDS_GETTER("order.field.orderId"));
     API_DTO_FIELD_DEFAULT(String, orderNo, ZH_WORDS_GETTER("order.field.orderNo"));
     API_DTO_FIELD_DEFAULT(Int32, status, ZH_WORDS_GETTER("order.field.status"));
     API_DTO_FIELD_DEFAULT(String, statusName, ZH_WORDS_GETTER("order.field.statusName"));

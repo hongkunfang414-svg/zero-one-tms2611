@@ -3,24 +3,28 @@ order:
   tag: 订单
   business-types:
     summary: 获取业务类型名称列表
-    description: 为新增或修改订单提供业务类型选项。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+    description: 为新增或修改订单提供当前企业已启用的业务类型选项。查询成功且没有可选项时，返回空数组。文档模式返回示例数据。
   cabinet-types:
     summary: 获取柜型名称列表
-    description: 为集装箱运输订单提供可选柜型。查询成功且没有可选项时，返回空数组。文档模式返回模拟数据。
+    description: 为集装箱运输订单提供当前企业已启用的柜型选项。查询成功且没有可选项时，返回空数组。文档模式返回示例数据。
   goods:
     summary: 获取货物名称列表（条件与分页）
-    description: 按货物名称模糊匹配，选中货物后可自动填入货物类型。条件变化时从第 1 页查询。文档模式返回模拟数据。
+    description: 按名称查询当前企业的货物，选中后可自动填入货物类型。条件变化时从第 1 页查询。文档模式返回示例数据。
   list:
     summary: 获取订单列表（条件与分页）
-    description: 关键词可匹配订单号或货主简称。同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。条件变化时从第 1 页查询。文档模式返回模拟数据。
+    description: 查询当前企业的订单。关键词匹配订单号或货主简称，同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。订单按创建时间及订单 ID 倒序排列。文档模式返回示例数据。
   query-one:
     summary: 获取订单详情
+    description: 查询当前企业的有效订单及货物、路线、费用和运单分配。实体 ID 采用十进制字符串。
   add-order:
     summary: 新增订单
+    description: 创建待运输、未派单的普通订单，同时保存货物与装卸地点。货物明细 ID 由服务端生成。
   modify-order:
     summary: 修改订单
+    description: 修改待运输且未派单的订单。提交详情返回的 updateTime，发生并发修改时刷新详情后重试。
   assign-driver:
     summary: 分配司机
+    description: 对已有装货时间的非分段订单创建司机结算运单，运费应付计入现金。同一订单、司机和车辆重复请求返回已有运单。
   list-field:
     pageIndex: 页码从 1 开始，省略时为 1。
     pageSize: 每页条数为 1 至 100，省略时为 10。
@@ -28,7 +32,7 @@ order:
     orderKeyword: 订单号或货主简称关键词，按包含关系匹配。空值表示查询全部可见订单。
     transportTypes: 运输类型编码，对应订单的 business_type_code。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限，示例仅演示传参格式。
     statuses: 订单状态编码。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限。原型字典示例为 30 运输中、50 已完成、90 已取消。
-    createdDate: 单个创建日期，格式为 yyyy-MM-dd，对应订单创建时间 create_time。空值表示不限。
+    createdDate: 单个创建日期，格式为 yyyy-MM-dd，年份范围为 1000 至 9999。按订单创建时间 create_time 查询，空值表示不限。
     businessTypeId: 业务类型 ID，十进制字符串，用于填写订单的 containerBusinessTypeId。
     businessTypeName: 业务类型名称，用于显示选项。
     cabinetId: 柜型 ID，十进制字符串。
@@ -109,7 +113,38 @@ order:
     shipperName: 文档示例货主
     dispatcherName: 文档示例调度员
     statusName: 运输中
+  list-status:
+    waiting: 待接单
+    accepted: 已接单
+    in-transit: 运输中
+    delivered: 已送达
+    completed: 已完成
+    canceled: 已取消
+    unknown: 未知状态
   mock-description: 联调示例接口，返回模拟数据。
+  status-values:
+    "10": 待运输
+    "30": 运输中
+    "50": 已完成
+    "90": 已取消
+  validation:
+    invalid: 订单请求参数有误。
+    invalid-time: 时间格式或装卸时间顺序有误。
+    invalid-amount: 订单金额超出允许范围。
+    invalid-goods: 货物明细 ID、单位或数量有误。
+    invalid-area: 行政区划编码或隶属关系有误。
+    invalid-path: 运输路线类型有误，需包含装货地和卸货地。
+    invalid-reference: 货主、调度员、业务类型或柜型无效，或不属于当前企业。
+    forbidden: 当前用户无权执行该订单操作。
+    not-found: 订单不存在或不可查看。
+    stale: 订单已被修改，请刷新详情后重试。
+    not-editable: 当前订单状态不允许修改。
+    referenced-goods: 已被运单引用的货物无法更改或移除。
+    not-assignable: 当前订单状态或运输方式不支持此次派单。
+    already-assigned: 订单已有不同的司机车辆分配，请刷新详情。
+    required-load-time: 请补充订单装货时间后再分配司机。
+    invalid-assignment: 司机或车辆不可用，或二者不存在绑定关系。
+    incomplete: 订单缺少可用于派单的货物或装卸地点。
   example:
     statusName: 待运输
 
@@ -165,7 +200,7 @@ waybill:
     distance: 运输距离
     loadTime: 装货时间
     unloadTime: 卸货时间
-    completeTime: 完成时间，格式 yyyy-MM-dd HH:mm:ss
+    completeTime: 完成时间，格式 yyyy-MM-dd
     createUserName: 创建人名称
     createTime: 创建时间
     updateTime: 更新时间
@@ -194,6 +229,17 @@ waybill:
     rechargeApplyId: 油卡充值申请ID
     rechargeApplyNo: 油卡充值申请单号
     amount: 充值金额
+    remark-limit: 备注，最多 140 字
+    oil-card-id: 充值油卡ID（t_oil_card.oil_card_id）
+    oil-card-no: 油卡卡号
+    recharge-apply-id: 充值申请ID
+    recharge-apply-no: 充值单号
+    audit-status: 审核状态 1待审核 2审核中 3通过 4驳回 9撤销
+    receive-bank-name: 收款银行
+    account-name: 开户名
+    bank-account: 银行账号
+    payable-amount: 应付金额（不含油卡费用）
+    pay-status: 应付结算状态 0未申请 1已支付
   # ---文档模式示例数据
   example:
     bankName: 中国工商银行
@@ -204,15 +250,26 @@ flow-approval:
   tag: 流程审批
   pageIndex: 当前页码，默认1，范围1至1000000000
   pageSize: 每页条数，默认10，范围1至100
+  summary-label:
+    waybill-no: 运单号
+    shipper-short-name: 货主简称
+    fleet: 车队
+    driver: 司机
+    vehicle: 车辆
+    oil-card-no: 油卡号
+    recharge-amount: 充值金额
+    payment-amount: 付款金额
+    receipt-amount: 收款金额
+    customer-short-name: 客户简称
+    current-handlers: 当前处理人
   pending:
     summary: 获取待审批列表（条件＋分页）
-    description: 当前员工、当前企业下审核中（auditStatus=2）的事项；本阶段返回固定内存数据。默认第1页、每页10条；日期为闭区间，空日期不限。
+    description: 查询当前企业内由当前员工处理的审核中事项。默认第1页、每页10条。日期包含起止当天。
   audit:
     summary: 审核（通过或驳回）
-    description: 本阶段仅校验并回显，不改库、不推进流程；instanceId与auditStatus必填，3通过、4驳回，驳回备注必填。
+    description: 处理当前审批节点，3表示通过，4表示驳回，驳回时必填备注。必须传待审批列表返回的当前任务ID。任务已变更时返回 HTTP 409。
     exampleRemark: 同意
     rejectRemark: 请补充资料
-    mock: 接口定义阶段：仅回显审核请求，未持久化
   error:
     invalid: 参数错误
     unauthorized: 未登录或凭证无效
@@ -227,11 +284,12 @@ flow-approval:
     auditDecision: 审核决定，3通过、4驳回，必填
     auditRemark: 审核备注，最多140字符；驳回必填
     extData: 扩展数据JSON字符串，默认{}
-    submittedAuditStatus: 回显的审核决定，3通过、4驳回
-    persisted: 是否已持久化，本阶段固定false
+    submittedAuditStatus: 已保存的审核决定，3通过、4驳回
+    persisted: 审核决定是否已保存
     initiatorId: 申请人ID
     initiatorName: 申请人名称
     currentTaskId: 当前任务ID
+    auditTaskId: 必填，填写待审批列表返回的当前任务ID
     currentTaskName: 当前任务名称
     currentHandlerNames: 当前处理人
     currentOperateCode: 当前操作代码
@@ -331,19 +389,3 @@ flow-approval:
       value5: ""
       name6: ""
       value6: ""
-
-    remark-limit: 备注，最多 140 字
-    oil-card-id: 充值油卡ID（t_oil_card.oil_card_id）
-    oil-card-no: 油卡卡号
-    recharge-apply-id: 充值申请ID
-    recharge-apply-no: 充值单号
-    amount: 充值金额（取运单油卡应付合计）
-    audit-status: 审核状态 1待审核 2审核中 3通过 4驳回 9撤销
-    receive-bank-name: 收款银行
-    account-name: 开户名
-    bank-account: 银行账号
-    payable-amount: 应付金额（不含油卡费用）
-    pay-status: 应付结算状态 0未申请 1已支付
-  sample:
-    bank-name: 中国工商银行
-    account-name: 成昆

@@ -28,13 +28,10 @@ class FleetNamePageJsonVO : public JsonVO<FleetNamePageDTO::Wrapper> {
     DTO_INIT(FleetNamePageJsonVO, JsonVO<FleetNamePageDTO::Wrapper>);
 public:
     FleetNamePageJsonVO() {
-        message = ZH_WORDS_GETTER("data-selection.mock");
         data = FleetNamePageDTO::createShared();
         data->pageSize = 10;
-        data->rows = {};
-        data->rows->push_back(FleetNameDTO::createShared());
-        data->total = 1;
-        data->pages = 1;
+        data->rows = oatpp::List<FleetNameDTO::Wrapper>::createShared();
+        success(data);
     }
 };
 #include OATPP_CODEGEN_END(DTO)

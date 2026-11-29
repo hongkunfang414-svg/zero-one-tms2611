@@ -11,7 +11,7 @@ using namespace oatpp;
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /*
- * 地区列表响应（不分页）：JsonVO<List<AreaVO>>
+ * Area list response, not paged: JsonVO<List<AreaVO>>
  */
 class AreaJsonVO : public JsonVO<oatpp::List<Object<AreaVO>>> {
     DTO_INIT(AreaJsonVO, JsonVO<oatpp::List<Object<AreaVO>>>)
