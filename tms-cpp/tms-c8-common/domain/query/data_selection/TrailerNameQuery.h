@@ -32,6 +32,11 @@ class TrailerNameQuery : public PageQuery {
         info->description = ZH_WORDS_GETTER("data-selection.field.bracketNo");
         info->required = false;
     }
+    DTO_FIELD(String, vehicleId);
+    DTO_FIELD_INFO(vehicleId) {
+        info->description = ZH_WORDS_GETTER("data-selection.field.trailerPickerVehicleId");
+        info->required = false;
+    }
 };
 #include OATPP_CODEGEN_END(DTO)
 

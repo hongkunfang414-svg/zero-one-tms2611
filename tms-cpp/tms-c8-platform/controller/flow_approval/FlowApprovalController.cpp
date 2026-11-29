@@ -21,6 +21,7 @@
 #include "ContractValidation.h"
 #include "service/flow_approval/FlowApprovalService.h"
 
+#include <algorithm>
 #include <charconv>
 #include <iostream>
 
@@ -61,8 +62,9 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(
     for (const auto& param : params.getAll())
     {
         const auto key = param.first.toString();
-        const auto raw = param.second.getMemoryHandle().get();
-        const auto value = URIUtil::urlDecode(raw->c_str());
+        auto raw = *param.second.getMemoryHandle();
+        std::replace(raw.begin(), raw.end(), '+', ' ');
+        const auto value = URIUtil::urlDecode(raw);
         if (key == "pageIndex")
         {
             query->pageIndex = readNumber(value, 1, 1000000000, "invalid pageIndex");
@@ -87,15 +89,21 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(
         {
             query->submitEndDate = value;
         }
+        else if (key == "createDate")
+        {
+            query->createDate = value;
+        }
     }
 
     const auto startDate = query->submitStartDate.getValue("");
     const auto endDate = query->submitEndDate.getValue("");
+    const auto createDate = query->createDate.getValue("");
+    const auto validMySqlDate = [](const std::string& date) {
+        return date.empty() || (date >= "1000-01-01" && c8contract::validDate(date));
+    };
     OATPP_ASSERT_HTTP(c8contract::textLength(query->searchWord.getValue("")) <= 200,
         Status::CODE_400, "searchWord is too long");
-    OATPP_ASSERT_HTTP(c8contract::validDate(startDate) && c8contract::validDate(endDate) &&
-        (startDate.empty() || startDate >= "1000-01-01") &&
-        (endDate.empty() || endDate >= "1000-01-01"),
+    OATPP_ASSERT_HTTP(validMySqlDate(startDate) && validMySqlDate(endDate) && validMySqlDate(createDate),
         Status::CODE_400, "dates must be valid MySQL YYYY-MM-DD values");
     OATPP_ASSERT_HTTP(startDate.empty() || endDate.empty() || startDate <= endDate,
         Status::CODE_400, "submitStartDate must not exceed submitEndDate");
@@ -131,10 +139,6 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     const auto remark = dto->auditRemark.getValue("");
     OATPP_ASSERT_HTTP(c8contract::textLength(remark) <= 140, Status::CODE_400,
         "auditRemark is too long");
-    OATPP_ASSERT_HTTP(status != 4 || std::any_of(remark.begin(), remark.end(),
-        [](unsigned char c) { return !std::isspace(c); }),
-        Status::CODE_400, "auditRemark is required for rejection");
-
     if (dto->extData && !dto->extData->empty())
     {
         try
@@ -166,6 +170,8 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
         "approval instance was not found");
     OATPP_ASSERT_HTTP(outcome != ApprovalAuditOutcome::forbidden, Status::CODE_403,
         "current employee is not a handler for this task");
+    OATPP_ASSERT_HTTP(outcome != ApprovalAuditOutcome::businessConflict, Status::CODE_409,
+        "linked business record is missing, ineligible, or does not support audit writeback");
     OATPP_ASSERT_HTTP(outcome == ApprovalAuditOutcome::saved, Status::CODE_409,
         "approval task has changed, finished, or cannot be advanced");
 

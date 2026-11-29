@@ -27,11 +27,13 @@ class FleetDO : public BaseDO
 {
     MYSQL_SYNTHESIZE(std::string, fleetId, FleetId);
     MYSQL_SYNTHESIZE(std::string, fleetName, FleetName);
+    MYSQL_SYNTHESIZE(std::string, captainName, CaptainName);
 public:
     FleetDO() : BaseDO("t_fleet")
     {
         MYSQL_ADD_FIELD_PK("fleet_id", "s", fleetId);
         MYSQL_ADD_FIELD("fleet_name", "s", fleetName);
+        MYSQL_ADD_FIELD("captain_name", "s", captainName);
     }
 };
 

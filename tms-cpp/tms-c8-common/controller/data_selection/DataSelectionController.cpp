@@ -23,11 +23,52 @@
 #include "service/data_selection/DriverService.h"
 #include "service/data_selection/VehicleService.h"
 #include <algorithm>
+#include <charconv>
 #include <string>
 #include <stdexcept>
 #include "service/data_selection/DataSelectionService.h"
 #include <exception>
 #include <iostream>
+
+namespace
+{
+uint64_t readPageNumber(const std::string& value, uint64_t max, const char* message)
+{
+    uint64_t number = 0;
+    const auto end = value.data() + value.size();
+    const auto parsed = std::from_chars(value.data(), end, number);
+    OATPP_ASSERT_HTTP(parsed.ec == std::errc{} && parsed.ptr == end &&
+        number >= 1 && number <= max, Status::CODE_400, message);
+    return number;
+}
+
+std::string readPickerQuery(const QueryParams& params, PageQuery& query, const char* keywordName)
+{
+    std::string keyword;
+    for (const auto& param : params.getAll())
+    {
+        const auto key = param.first.toString();
+        const auto raw = param.second.getMemoryHandle().get();
+        if (key == "pageIndex")
+        {
+            query.pageIndex = readPageNumber(*raw, 1000000000, "invalid pageIndex");
+        }
+        else if (key == "pageSize")
+        {
+            query.pageSize = readPageNumber(*raw, 100, "invalid pageSize");
+        }
+        else if (key == keywordName)
+        {
+            keyword = URIUtil::urlDecode(*raw);
+            const auto length = std::count_if(keyword.begin(), keyword.end(),
+                [](unsigned char c) { return (c & 0xc0) != 0x80; });
+            OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400,
+                "search keyword must be at most 200 characters");
+        }
+    }
+    return keyword;
+}
+}
 
 AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
 {
@@ -88,18 +129,16 @@ VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(
 }
 
 TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
-    const TrailerNameQuery::Wrapper& query, const PayloadDTO& payload)
+    const QueryParams& params, const PayloadDTO& payload)
 {
-    OATPP_ASSERT_HTTP(query && query->pageIndex && query->pageSize &&
-        query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
-        query->pageSize >= 1 && query->pageSize <= 100,
-        Status::CODE_400, "invalid pagination");
-
-    const std::string keyword = query->bracketNo.getValue("");
-    const auto length = std::count_if(keyword.begin(), keyword.end(),
-        [](unsigned char c) { return (c & 0xc0) != 0x80; });
-    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400,
-        "bracketNo must be at most 200 characters");
+    auto query = TrailerNameQuery::createShared();
+    query->bracketNo = readPickerQuery(params, *query.get(), "bracketNo");
+    if (const auto rawVehicleId = params.get("vehicleId"))
+    {
+        const auto value = URIUtil::urlDecode(*rawVehicleId);
+        const auto vehicleId = readPageNumber(value, INT64_MAX, "invalid vehicleId");
+        query->vehicleId = std::to_string(vehicleId);
+    }
 
     const auto enterpriseId = payload.getEnterpriseId();
     OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403,
@@ -121,19 +160,10 @@ TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
 }
 
 FleetNamePageJsonVO::Wrapper DataSelectionController::execFleetNames(
-    const FleetNameQuery::Wrapper& query,
-    const PayloadDTO& payload)
+    const QueryParams& params, const PayloadDTO& payload)
 {
-    OATPP_ASSERT_HTTP(query && query->pageIndex && query->pageSize &&
-        query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
-        query->pageSize >= 1 && query->pageSize <= 100,
-        Status::CODE_400, "invalid pagination");
-
-    const std::string keyword = query->fleetName.getValue("");
-    const auto length = std::count_if(keyword.begin(), keyword.end(),
-        [](unsigned char c) { return (c & 0xc0) != 0x80; });
-    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400,
-        "fleetName must be at most 200 characters");
+    auto query = FleetNameQuery::createShared();
+    query->fleetName = readPickerQuery(params, *query.get(), "fleetName");
 
     const auto enterpriseId = payload.getEnterpriseId();
     OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403,
