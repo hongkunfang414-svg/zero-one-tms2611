@@ -2,7 +2,7 @@
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
- @Date: 2026/11/22 14:13:24
+ @Date: 2026/11/24 09:03:18
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -18,6 +18,8 @@
 */
 #include "stdafx.h"
 #include "OilCardRechargeController.h"
+#include "../../service/waybill/WaybillStatusService.h"
+#include <exception>
 
 OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 	const OilCardRechargeDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -43,13 +45,20 @@ OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 		return jvo;
 	}
 
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks that the waybill is completed and its
-	// oil card cost has not been recharged yet, then creates the recharge
-	// application and starts the approval flow, will be implemented later.
-	// For now the sample data defined in OilCardRechargeVO is returned, so that
-	// the Swagger document is able to show a complete response example.
-	auto vo = OilCardRechargeVO::createShared();
-	jvo->success(vo);
+	try
+	{
+		auto vo = WaybillStatusService().oilCardRecharge(
+			std::string(dto->waybillId->c_str()),
+			std::string(dto->oilCardId->c_str()),
+			dto->remark ? std::string(dto->remark->c_str()) : std::string(),
+			payload.getId(), payload.getUsername());
+		jvo->success(vo);
+	}
+	catch (const std::exception& e)
+	{
+		// The business rule is not satisfied, return the reason to the client
+		jvo->init(nullptr, RS_FAIL);
+		jvo->message = e.what();
+	}
 	return jvo;
 }

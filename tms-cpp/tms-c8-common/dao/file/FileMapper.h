@@ -2,7 +2,7 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
- @Author: erstwhile
+ @Author: erstwhile,mooon
  @Date: 2026/11/24 15:40:00
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,6 +32,20 @@ public:
 		auto data = std::make_shared<FileDO>();
 		data->setFileId(resultSet->getString("file_id"));
 		data->setFileKey(resultSet->getString("file_key"));
+		return data;
+	}
+};
+
+class FileDownloadMapper : public Mapper<PtrFileDO>
+{
+public:
+	PtrFileDO mapper(ResultSet* resultSet) const override
+	{
+		auto data = std::make_shared<FileDO>();
+		data->setFileKey(resultSet->getString("file_key"));
+		if (!resultSet->isNull("file_name")) {
+			data->setFileName(resultSet->getString("file_name"));
+		}
 		return data;
 	}
 };

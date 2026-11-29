@@ -2,7 +2,7 @@
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
- @Date: 2026/11/21 17:45:38
+ @Date: 2026/11/24 09:03:18
 
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
@@ -18,6 +18,8 @@
 */
 #include "stdafx.h"
 #include "CompleteWaybillController.h"
+#include "../../service/waybill/WaybillStatusService.h"
+#include <exception>
 
 CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 	const CompleteWaybillDTO::Wrapper& dto, const PayloadDTO& payload)
@@ -43,13 +45,17 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 		return jvo;
 	}
 
-	// #TIP: This work order only produces the interface and the domain models.
-	// The service layer, which checks whether the waybill status is 20 (in transport)
-	// and updates the status to 30 (transport completed) together with complete_time,
-	// will be implemented in a later work order.
-	// For now the sample data defined in CompleteWaybillVO is returned, so that the
-	// Swagger document is able to show a complete response example.
-	auto vo = CompleteWaybillVO::createShared();
-	jvo->success(vo);
+	try 
+	{
+        auto vo = WaybillStatusService().completeWaybill(std::string(dto->waybillId->c_str()),
+                                                            std::string(dto->completeTime->c_str()));
+        jvo->success(vo);
+    }
+	catch (const std::exception& e)
+	{
+		// The business rule is not satisfied, return the reason to the client
+		jvo->init(nullptr, RS_FAIL);
+		jvo->message = e.what();
+	}
 	return jvo;
 }

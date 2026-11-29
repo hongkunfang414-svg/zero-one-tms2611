@@ -70,9 +70,14 @@ class OrderDetailVO : public OrderAddDTO
     API_DTO_FIELD_DEFAULT(String, orderNo, ZH_WORDS_GETTER("order.field.orderNo"));
     API_DTO_FIELD_DEFAULT(Int32, status, ZH_WORDS_GETTER("order.field.status"));
     API_DTO_FIELD_DEFAULT(String, statusName, ZH_WORDS_GETTER("order.field.statusName"));
+    API_DTO_FIELD_DEFAULT(Int32, orderType, ZH_WORDS_GETTER("order.field.orderType"));
+    API_DTO_FIELD_DEFAULT(String, orderTypeName, ZH_WORDS_GETTER("order.field.orderTypeName"));
     API_DTO_FIELD_DEFAULT(Int32, scheduleFlag, ZH_WORDS_GETTER("order.field.scheduleFlag"));
+    API_DTO_FIELD_DEFAULT(String, companyName, ZH_WORDS_GETTER("order.field.companyName"));
     API_DTO_FIELD_DEFAULT(String, shipperName, ZH_WORDS_GETTER("order.field.shipperName"));
     API_DTO_FIELD_DEFAULT(String, scheduleName, ZH_WORDS_GETTER("order.field.scheduleName"));
+    API_DTO_FIELD_DEFAULT(String, creatorName, ZH_WORDS_GETTER("order.field.creatorName"));
+    API_DTO_FIELD_DEFAULT(String, createTime, ZH_WORDS_GETTER("order.field.createTime"));
     API_DTO_FIELD_DEFAULT(String, updateTime, ZH_WORDS_GETTER("order.field.updateTime"));
     API_DTO_FIELD_DEFAULT(List<OrderCostVO::Wrapper>, costs, ZH_WORDS_GETTER("order.field.costs"));
     API_DTO_FIELD_DEFAULT(List<OrderAssignmentVO::Wrapper>, assignments, ZH_WORDS_GETTER("order.field.assignments"));

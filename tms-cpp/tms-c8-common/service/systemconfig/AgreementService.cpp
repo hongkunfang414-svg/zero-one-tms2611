@@ -20,23 +20,23 @@
 
 AgreementVO::Wrapper AgreementService::getContentByType(const std::string& type)
 {
-    // 1.判断传进来的 type 是否为空
+    // Validate the agreement type.
     if (type.empty())
     {
         throw std::invalid_argument("agreement type cannot be empty");
     }
 
     SystemConfigDAO dao;
-    // 2. 直接把 type 传给 DAO 查询
+    // Query the system configuration by agreement type.
     const auto config = dao.selectByKey(type);
     if (!config)
     {
-        // 3. 把 type 拼到报错信息里
+        // Include the requested type in the error message.
         throw std::runtime_error("agreement config was not found for type: " + type);
     }
 
     auto result = AgreementVO::createShared();
-    // 4. 直接赋值字符串
+    // Build the response object.
     result->type = type;
     result->content = config->getConfigValue();
     return result;

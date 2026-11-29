@@ -29,6 +29,7 @@
 #include "service/data_selection/DataSelectionService.h"
 #include <exception>
 #include <iostream>
+#include "URIUtil.h"
 
 namespace
 {
@@ -51,11 +52,11 @@ std::string readPickerQuery(const QueryParams& params, PageQuery& query, const c
         const auto raw = param.second.getMemoryHandle().get();
         if (key == "pageIndex")
         {
-            query.pageIndex = readPageNumber(*raw, 1000000000, "invalid pageIndex");
+            query.pageIndex = readPageNumber(URIUtil::urlDecode(*raw), 1000000000, "invalid pageIndex");
         }
         else if (key == "pageSize")
         {
-            query.pageSize = readPageNumber(*raw, 100, "invalid pageSize");
+            query.pageSize = readPageNumber(URIUtil::urlDecode(*raw), 100, "invalid pageSize");
         }
         else if (key == keywordName)
         {

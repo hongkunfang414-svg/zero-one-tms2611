@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -47,13 +47,14 @@ Router::Router(Endpoints* docEndpoints, HttpRouter* router)
 
 void Router::initRouter()
 {
+	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(OrderController);
 	ROUTER_SIMPLE_BIND(OrderLookupController);
-	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(WaybillController);
 	ROUTER_SIMPLE_BIND(FlowApprovalController);
 	ROUTER_SIMPLE_BIND(CompleteWaybillController);
 	ROUTER_SIMPLE_BIND(CancelWaybillController);
 	ROUTER_SIMPLE_BIND(PayableSettlementController);
 	ROUTER_SIMPLE_BIND(OilCardRechargeController);
+	
 }

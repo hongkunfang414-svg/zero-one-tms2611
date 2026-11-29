@@ -24,6 +24,58 @@
 
 namespace
 {
+    std::string escapeJsonString(const std::string& value)
+    {
+        std::string result;
+        result.reserve(value.size());
+        for (const char ch : value)
+        {
+            switch (ch)
+            {
+            case '\\':
+                result += "\\\\";
+                break;
+            case '"':
+                result += "\\\"";
+                break;
+            case '\n':
+                result += "\\n";
+                break;
+            case '\r':
+                result += "\\r";
+                break;
+            case '\t':
+                result += "\\t";
+                break;
+            default:
+                result += ch;
+                break;
+            }
+        }
+        return result;
+    }
+
+    std::string serializeImageUrls(const oatpp::List<oatpp::String>& imageUrlList)
+    {
+        if (!imageUrlList || imageUrlList->empty())
+        {
+            return "";
+        }
+        std::string result = "[";
+        bool first = true;
+        for (const auto& item : *imageUrlList)
+        {
+            if (!first)
+            {
+                result += ",";
+            }
+            first = false;
+            result += "\"" + escapeJsonString(item.getValue("")) + "\"";
+        }
+        result += "]";
+        return result;
+    }
+
     uint64_t nextFeedbackId()
     {
         static std::atomic<uint64_t> sequence{0};
@@ -81,9 +133,10 @@ std::string FeedbackService::submit(const FeedbackSubmitDTO::Wrapper& dto, const
 
     FeedbackDO data;
     data.setFeedbackContent(dto->content.getValue(""));
-    if (dto->attachment && !dto->attachment.getValue("").empty())
+    const std::string imageUrls = serializeImageUrls(dto->imageUrlList);
+    if (!imageUrls.empty())
     {
-        data.setFeedbackAttachment(dto->attachment.getValue(""));
+        data.setFeedbackAttachment(imageUrls);
     }
     data.setCreateUserId(userId);
     data.setCreateUserName(payload.getUsername());
