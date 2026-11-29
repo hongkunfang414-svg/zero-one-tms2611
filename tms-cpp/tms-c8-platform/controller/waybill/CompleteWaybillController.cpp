@@ -47,10 +47,10 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 
 	try
 	{
-		auto vo = WaybillService().completeWaybill(
-			std::string(dto->waybillId->c_str()),
-			std::string(dto->completeTime->c_str()));
-		jvo->success(vo);
+		//auto vo = WaybillService().completeWaybill(
+		//	std::string(dto->waybillId->c_str()),
+		//	std::string(dto->completeTime->c_str()));
+		//jvo->success(vo);
 	}
 	catch (const std::exception& e)
 	{
