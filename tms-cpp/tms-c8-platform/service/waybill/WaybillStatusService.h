@@ -22,6 +22,8 @@
 
 #include "domain/vo/waybill/CompleteWaybillVO.h"
 #include "domain/vo/waybill/CancelWaybillVO.h"
+#include "domain/vo/waybill/PayableSettlementVO.h"
+#include "domain/vo/waybill/OilCardRechargeVO.h"
 #include <string>
 
 /**
@@ -36,6 +38,8 @@ public:
 	static const int STATUS_TRANSPORTING = 20;
 	static const int STATUS_COMPLETED = 30;
 	static const int STATUS_CANCELLED = 50;
+	// cash_pay_status, 1 means the payable settlement is done
+	static const int PAY_STATUS_PAID = 1;
 
 	/**
 	 * Complete one waybill, only the waybill in transport can be completed.
@@ -49,6 +53,22 @@ public:
 	 * @param waybillId waybill id
 	 */
 	CancelWaybillVO::Wrapper cancelWaybill(const std::string& waybillId);
+
+	/**
+	 * Submit the payable settlement of one waybill.
+	 * A pay order and its receiving bank are created, and the waybill is marked as paid.
+	 */
+	PayableSettlementVO::Wrapper payableSettlement(const std::string& waybillId,
+		const std::string& bankName, const std::string& accountName, const std::string& bankAccount,
+		const std::string& remark, const std::string& operatorId, const std::string& operatorName);
+
+	/**
+	 * Submit one oil card recharge application for the waybill.
+	 * The oil card cost is split from the payable settlement, so the settlement
+	 * must not have been submitted yet.
+	 */
+	OilCardRechargeVO::Wrapper oilCardRecharge(const std::string& waybillId, const std::string& oilCardId,
+		const std::string& remark, const std::string& operatorId, const std::string& operatorName);
 };
 
 #endif // !_WAYBILL_STATUS_SERVICE_
