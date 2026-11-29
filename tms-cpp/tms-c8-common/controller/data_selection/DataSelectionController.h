@@ -136,13 +136,12 @@ public:
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
     );
     // 5.2 Bind the trailer name interface
-    API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET,
-        "/app/common/data-selection/query-trailer",
-        queryTrailerNames,
-        TrailerNameQuery,
-        execTrailerNames(query, authObject->getPayload())
-    );
+    ENDPOINT(API_M_GET, "/app/common/data-selection/query-trailer", queryTrailerNames,
+        QUERIES(QueryParams, queryParams),
+        API_HANDLER_AUTH_PARAME)
+    {
+        API_HANDLER_RESP_VO(execTrailerNames(queryParams, authObject->getPayload()));
+    }
 
     // 6.1 Describe the fleet name interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.fleet.summary"),
@@ -165,13 +164,12 @@ public:
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
     );
     // 6.2 Bind the fleet name interface
-    API_HANDLER_ENDPOINT_QUERY_AUTH(
-        API_M_GET,
-        "/app/common/data-selection/query-fleet",
-        queryFleetNames,
-        FleetNameQuery,
-        execFleetNames(query,authObject->getPayload())
-    );
+    ENDPOINT(API_M_GET, "/app/common/data-selection/query-fleet", queryFleetNames,
+        QUERIES(QueryParams, queryParams),
+        API_HANDLER_AUTH_PARAME)
+    {
+        API_HANDLER_RESP_VO(execFleetNames(queryParams, authObject->getPayload()));
+    }
 
     // 7.1 Describe the in-transit cost category interface
     API_DEF_ENDPOINT_INFO_AUTH(ZH_WORDS_GETTER("data-selection.car-cost-category.summary"),
@@ -216,10 +214,10 @@ private:
     DriverJsonVO::Wrapper execQueryDriverPage(const DriverQuery::Wrapper& query, const PayloadDTO& payload);
     // Execute the vehicle name query
     VehicleJsonVO::Wrapper execQueryVehiclePage(const VehicleQuery::Wrapper& query, const PayloadDTO& payload);
-    // Execute the trailer name query
-    TrailerNamePageJsonVO::Wrapper execTrailerNames(const TrailerNameQuery::Wrapper& query,const PayloadDTO& payload);
-    // Execute the fleet name query
-    FleetNamePageJsonVO::Wrapper execFleetNames(const FleetNameQuery::Wrapper& query,const PayloadDTO& payload);
+    // Execute the trailer name query, the pagination is parsed from the raw parameters
+    TrailerNamePageJsonVO::Wrapper execTrailerNames(const QueryParams& params, const PayloadDTO& payload);
+    // Execute the fleet name query, the pagination is parsed from the raw parameters
+    FleetNamePageJsonVO::Wrapper execFleetNames(const QueryParams& params, const PayloadDTO& payload);
     // Execute the in-transit cost category query
     CarCostCategoryListJsonVO::Wrapper execQueryCarCostCategories(const CarCostCategoryQuery::Wrapper& query);
     // Execute the dictionary name query

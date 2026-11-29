@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: awei
@@ -34,42 +34,41 @@
 #include "controller/waybill/AddLoadUnloadController.h"
 #include "controller/waybill/ModifyLoadUnloadController.h"
 #include "controller/waybill/ModifyLeadSealController.h"
+
 // If the macro for disabling Swagger documentation is defined
 #ifdef CLOSE_SWAGGER_DOC
 // Simplified controller binding macro
-#define ROUTER_SIMPLE_BIND(__CLASS__) router->addController(__CLASS__::createShared())
+#define ROUTER_SIMPLE_BIND(__CLASS__) \
+router->addController(__CLASS__::createShared())
 #else
 // Simplified controller binding macro (with Swagger support)
-#define ROUTER_SIMPLE_BIND(__CLASS__) BIND_CONTROLLER(docEndpoints, router, __CLASS__)
+#define ROUTER_SIMPLE_BIND(__CLASS__) \
+BIND_CONTROLLER(docEndpoints, router, __CLASS__)
 #endif
-Router::Router(Endpoints* docEndpoints, HttpRouter* router) {
+
+Router::Router(Endpoints* docEndpoints, HttpRouter* router)
+{
 	this->docEndpoints = docEndpoints;
 	this->router = router;
 }
-void Router::initRouter() {
+
+void Router::initRouter()
+{
 	// #TIP: Add system extension route definitions below
 	ROUTER_SIMPLE_BIND(FeedbackController);
 	ROUTER_SIMPLE_BIND(AgreementController);
-
-	// Bind oil card name list endpoint
 	ROUTER_SIMPLE_BIND(OilCardController);
-	// Bind driver bank card name list endpoint
 	ROUTER_SIMPLE_BIND(DriverBankController);
-	// Bind employee name list endpoint
 	ROUTER_SIMPLE_BIND(EmployeeController);
-	// Bind file URL query endpoint
 	ROUTER_SIMPLE_BIND(FileController);
 	ROUTER_SIMPLE_BIND(NoticeController);
-	// Bind the merged data selection endpoints (area/shipper/driver/vehicle/trailer/fleet/car-cost-category)
 	ROUTER_SIMPLE_BIND(DataSelectionController);
-	// Bind the home page carousel list endpoint
 	ROUTER_SIMPLE_BIND(CarouselListController);
-	// Bind the waybill public endpoints (detail / load-unload / lead seal)
 	ROUTER_SIMPLE_BIND(WaybillDetailController);
 	ROUTER_SIMPLE_BIND(LoadUnloadRecordListController);
 	ROUTER_SIMPLE_BIND(LoadUnloadDetailController);
 	ROUTER_SIMPLE_BIND(AddLoadUnloadController);
 	ROUTER_SIMPLE_BIND(ModifyLoadUnloadController);
 	ROUTER_SIMPLE_BIND(ModifyLeadSealController);
+	
 }
-

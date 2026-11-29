@@ -28,6 +28,21 @@
 #include "service/data_selection/DataSelectionService.h"
 #include <exception>
 #include <iostream>
+#include <charconv>
+#include "URIUtil.h"
+
+namespace {
+	// Read one pagination value from the raw query string, reject non numeric or out of range
+	uint64_t readNumber(const std::string& value, uint64_t min, uint64_t max, const char* message)
+	{
+		uint64_t number = 0;
+		const auto end = value.data() + value.size();
+		const auto parsed = std::from_chars(value.data(), end, number);
+		OATPP_ASSERT_HTTP(parsed.ec == std::errc{} && parsed.ptr == end &&
+			number >= min && number <= max, Status::CODE_400, message);
+		return number;
+	}
+}
 
 AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
 {
@@ -88,12 +103,27 @@ VehicleJsonVO::Wrapper DataSelectionController::execQueryVehiclePage(
 }
 
 TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
-    const TrailerNameQuery::Wrapper& query, const PayloadDTO& payload)
+    const QueryParams& params, const PayloadDTO& payload)
 {
-    OATPP_ASSERT_HTTP(query && query->pageIndex && query->pageSize &&
-        query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
-        query->pageSize >= 1 && query->pageSize <= 100,
-        Status::CODE_400, "invalid pagination");
+    auto query = TrailerNameQuery::createShared();
+    for (const auto& param : params.getAll())
+    {
+        const auto key = param.first.toString();
+        const auto raw = param.second.getMemoryHandle().get();
+        const auto value = URIUtil::urlDecode(raw->c_str());
+        if (key == "pageIndex")
+        {
+            query->pageIndex = readNumber(value, 1, 1000000000, "invalid pageIndex");
+        }
+        else if (key == "pageSize")
+        {
+            query->pageSize = readNumber(value, 1, 100, "invalid pageSize");
+        }
+        else if (key == "bracketNo")
+        {
+            query->bracketNo = value;
+        }
+    }
 
     const std::string keyword = query->bracketNo.getValue("");
     const auto length = std::count_if(keyword.begin(), keyword.end(),
@@ -121,13 +151,28 @@ TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
 }
 
 FleetNamePageJsonVO::Wrapper DataSelectionController::execFleetNames(
-    const FleetNameQuery::Wrapper& query,
+    const QueryParams& params,
     const PayloadDTO& payload)
 {
-    OATPP_ASSERT_HTTP(query && query->pageIndex && query->pageSize &&
-        query->pageIndex >= 1 && query->pageIndex <= 1000000000 &&
-        query->pageSize >= 1 && query->pageSize <= 100,
-        Status::CODE_400, "invalid pagination");
+    auto query = FleetNameQuery::createShared();
+    for (const auto& param : params.getAll())
+    {
+        const auto key = param.first.toString();
+        const auto raw = param.second.getMemoryHandle().get();
+        const auto value = URIUtil::urlDecode(raw->c_str());
+        if (key == "pageIndex")
+        {
+            query->pageIndex = readNumber(value, 1, 1000000000, "invalid pageIndex");
+        }
+        else if (key == "pageSize")
+        {
+            query->pageSize = readNumber(value, 1, 100, "invalid pageSize");
+        }
+        else if (key == "fleetName")
+        {
+            query->fleetName = value;
+        }
+    }
 
     const std::string keyword = query->fleetName.getValue("");
     const auto length = std::count_if(keyword.begin(), keyword.end(),

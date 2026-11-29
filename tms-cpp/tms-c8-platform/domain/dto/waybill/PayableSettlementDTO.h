@@ -84,7 +84,7 @@ public:
 			return "accountName invalidate.";
 		if (!bankAccount || bankAccount->empty() || bankAccount->size() > 100)
 			return "bankAccount invalidate.";
-		if (remark && remark->size() > 140)
+		if (remark && remark->size() > 200)
 			return "remark invalidate.";
 		return "";
 	}
