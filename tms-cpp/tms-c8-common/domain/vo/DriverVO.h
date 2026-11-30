@@ -35,12 +35,15 @@ class DriverVO : public oatpp::DTO
 	API_DTO_FIELD_REQUIRE(Int64, driverId, ZH_WORDS_GETTER("data-selection.field.driverId"), true);
 	// Driver name
 	API_DTO_FIELD_REQUIRE(String, driverName, ZH_WORDS_GETTER("data-selection.field.driverName"), true);
+	// Driver telephone
+	API_DTO_FIELD_REQUIRE(String, telephone, ZH_WORDS_GETTER("data-selection.field.telephone"), true);
 
 public:
 	DriverVO()
 	{
 		driverId = 2001;
 		driverName = "John Smith";
+		telephone = "13800000001";
 	}
 };
 

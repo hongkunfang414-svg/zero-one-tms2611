@@ -63,6 +63,11 @@ DriverJsonVO::Wrapper DataSelectionController::execQueryDriverPage(
         [](unsigned char c) { return (c & 0xc0) != 0x80; });
     OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
 
+    const std::string telephone = query->telephone.getValue("");
+    const auto telLength = std::count_if(telephone.begin(), telephone.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(telLength <= 200, Status::CODE_400, "telephone condition must be at most 200 characters");
+
     const auto enterpriseId = payload.getEnterpriseId();
     OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
 
