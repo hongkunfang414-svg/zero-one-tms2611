@@ -32,7 +32,7 @@ class EmployeeNameVO : public oatpp::DTO
 {
 	DTO_INIT(EmployeeNameVO, DTO);
 	// Employee ID
-	DTO_FIELD(Int64, employeeId) = 3001;
+	DTO_FIELD(UInt64, employeeId) = 3001;
 	DTO_FIELD_INFO(employeeId) {
 		info->description = ZH_WORDS_GETTER("data-selection.field.employeeId");
 	}

@@ -56,7 +56,7 @@ EmployeeNameVOListVO::Wrapper EmployeeService::queryNameList(const EmployeeQuery
 	for (const auto& employee : employees)
 	{
 		auto item = EmployeeNameVO::createShared();
-		item->employeeId = std::stoll(employee->getEmployeeId());
+		item->employeeId = std::stoull(employee->getEmployeeId());
 		item->actualName = employee->getActualName();
 		vo->data->push_back(item);
 	}
