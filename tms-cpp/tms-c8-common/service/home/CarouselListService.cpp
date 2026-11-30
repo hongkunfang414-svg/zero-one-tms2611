@@ -69,7 +69,7 @@ CarouselListDTO::Wrapper CarouselListService::queryList(
 	for (const auto& record : records)
 	{
 		auto item = CarouselListItemDTO::createShared();
-		item->picId = static_cast<v_int64>(record->getPicId());
+		item->picId = static_cast<v_uint64>(record->getPicId());
 		item->title = record->getTitle();
 		item->imageUrl = buildImageUrl(record->getImgKey());
 		item->sequence = static_cast<v_int32>(record->getSeq());

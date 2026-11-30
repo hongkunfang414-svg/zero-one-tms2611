@@ -68,7 +68,7 @@ LoadUnloadRecordListDTO::Wrapper LoadUnloadService::queryRecordList(
 	{
 		throw std::invalid_argument("query is required");
 	}
-	if (!query->waybillId || query->waybillId.getValue(0) <= 0)
+	if (!query->waybillId || query->waybillId.getValue(0) == 0)
 	{
 		throw std::invalid_argument("waybillId is required and must be a positive integer");
 	}
@@ -90,7 +90,7 @@ LoadUnloadRecordListDTO::Wrapper LoadUnloadService::queryRecordList(
 	for (const auto& record : records)
 	{
 		auto item = LoadUnloadRecordListItemDTO::createShared();
-		item->voucherId = static_cast<v_int64>(
+		item->voucherId = static_cast<v_uint64>(
 			toUInt64(record->getWaybillVoucherId(), "voucherId"));
 		item->type = static_cast<v_int32>(record->getType());
 		item->location = record->getLocation();
@@ -107,7 +107,7 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::queryDetail(
 	{
 		throw std::invalid_argument("query is required");
 	}
-	if (!query->voucherId || query->voucherId.getValue(0) <= 0)
+	if (!query->voucherId || query->voucherId.getValue(0) == 0)
 	{
 		throw std::invalid_argument("voucherId is required and must be a positive integer");
 	}
@@ -123,9 +123,9 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::queryDetail(
 	}
 
 	auto data = LoadUnloadDetailDTO::createShared();
-	data->voucherId = static_cast<v_int64>(
+	data->voucherId = static_cast<v_uint64>(
 		toUInt64(record->getWaybillVoucherId(), "voucherId"));
-	data->waybillId = static_cast<v_int64>(
+	data->waybillId = static_cast<v_uint64>(
 		toUInt64(record->getWaybillId(), "waybillId"));
 	data->type = static_cast<v_int32>(record->getType());
 	data->location = record->getLocation();
@@ -157,9 +157,9 @@ namespace
 	LoadUnloadDetailDTO::Wrapper toDetailDTO(const WaybillVoucherDO& record)
 	{
 		auto data = LoadUnloadDetailDTO::createShared();
-		data->voucherId = static_cast<v_int64>(
+		data->voucherId = static_cast<v_uint64>(
 			toUInt64(record.getWaybillVoucherId(), "voucherId"));
-		data->waybillId = static_cast<v_int64>(
+		data->waybillId = static_cast<v_uint64>(
 			toUInt64(record.getWaybillId(), "waybillId"));
 		data->type = static_cast<v_int32>(record.getType());
 		data->location = record.getLocation();
