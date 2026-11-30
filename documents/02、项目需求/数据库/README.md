@@ -44,7 +44,7 @@ set global max_allowed_packet=1024102416;
 
 # 业务参考系统核心表
 
-`zo_tms.sql` 共 181 张表。全库主键统一为 `bigint`（地区编码沿用 `t_area.area_code` 的 `int unsigned`），业务表以 `enterprise_id` 隔离，表间为逻辑外键，无真实 `FOREIGN KEY` 约束。
+`zo_tms.sql` 共 181 张表。全库主键及关联 ID 字段统一为 `bigint unsigned`（雪花 ID 的取值可能超过有符号 `bigint` 上限 `9223372036854775807`，因此留出符号位；地区编码沿用 `t_area.area_code` 的 `int unsigned`），业务表以 `enterprise_id` 隔离，表间为逻辑外键，无真实 `FOREIGN KEY` 约束。非 ID 的数值列（`distance`、`count`、`last_number`、`update_version`）仍为有符号 `bigint`。
 
 | 分区 | 核心表 | 说明 |
 | --- | --- | --- |
