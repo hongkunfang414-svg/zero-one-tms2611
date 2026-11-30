@@ -13,6 +13,7 @@ public:
         PtrDriverDO driverDO = std::make_shared<DriverDO>();
         driverDO->setDriverId(resultSet->getInt64("driver_id"));
         driverDO->setDriverName(resultSet->getString("driver_name"));
+        driverDO->setTelephone(resultSet->getString("telephone"));
         driverDO->setEnterpriseId(resultSet->getString("enterprise_id"));
         return driverDO;
     }

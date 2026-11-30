@@ -18,7 +18,8 @@ DriverJsonVO::Wrapper DriverService::queryDriverPage(const DriverQuery::Wrapper&
         auto vo = DriverVO::createShared();
         ZO_STAR_DOMAIN_DO_TO_DTO_1(vo, one,
             driverId, DriverId,
-            driverName, DriverName);
+            driverName, DriverName,
+            telephone, Telephone);
         page->addData(vo);
     }
 
