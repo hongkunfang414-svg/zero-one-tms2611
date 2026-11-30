@@ -27,10 +27,10 @@
 
 class FleetNameQuery : public PageQuery {
     DTO_INIT(FleetNameQuery, PageQuery);
-    // Fleet name
+    // Keyword matched against the fleet name or captain name.
     DTO_FIELD(String, fleetName) = "";
     DTO_FIELD_INFO(fleetName) {
-        info->description = ZH_WORDS_GETTER("data-selection.field.fleetName");
+        info->description = ZH_WORDS_GETTER("data-selection.field.fleetKeyword");
         info->required = false;
     }
 };

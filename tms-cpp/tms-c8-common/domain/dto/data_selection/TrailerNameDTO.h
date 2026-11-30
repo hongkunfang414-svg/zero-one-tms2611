@@ -24,7 +24,7 @@
 #include "../../GlobalInclude.h"
 #include "domain/dto/PageDTO.h"
 #include OATPP_CODEGEN_BEGIN(DTO)
-//一个挂车数据
+// A trailer option.
 class TrailerNameDTO : public oatpp::DTO {
     DTO_INIT(TrailerNameDTO, DTO);
     // Unique trailer ID.
@@ -33,14 +33,18 @@ class TrailerNameDTO : public oatpp::DTO {
         info->description = ZH_WORDS_GETTER("data-selection.field.bracketId");
         info->required = true;
     }
-	//挂车号，显示给用户看
+    // Displayed trailer number.
     DTO_FIELD(String, bracketNo);
     DTO_FIELD_INFO(bracketNo) {
         info->description = ZH_WORDS_GETTER("data-selection.field.bracketNo");
         info->required = true;
     }
+    DTO_FIELD(String, bracketType);
+    DTO_FIELD_INFO(bracketType) {
+        info->description = ZH_WORDS_GETTER("data-selection.field.bracketType");
+    }
 };
-//一页数据
+// A page of trailer options.
 class TrailerNamePageDTO : public PageDTO<TrailerNameDTO::Wrapper> {
     DTO_INIT(TrailerNamePageDTO, PageDTO<TrailerNameDTO::Wrapper>);
 };

@@ -26,13 +26,20 @@ std::string BracketDAO::queryConditionBuilder(
     int64_t enterpriseId,
     SqlParams& params)
 {
-    std::string condition = " WHERE enterprise_id = ? AND deleted_flag = 0";
+    std::string condition =
+        " WHERE b.enterprise_id = ? AND b.deleted_flag = 0 AND b.audit_status = 2"
+        " AND (b.expire_time IS NULL OR b.expire_time >= CURRENT_DATE)"
+        " AND NOT EXISTS (SELECT 1 FROM t_vehicle v"
+        " WHERE v.bracket_id = b.bracket_id AND v.enterprise_id = b.enterprise_id"
+        " AND v.deleted_flag = 0 AND v.disabled_flag = 0 AND v.vehicle_id <> ?)";
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
+    const int64_t vehicleId = std::stoll(query->vehicleId.getValue("0"));
+    SQLPARAMS_PUSH(params, "ll", int64_t, vehicleId);
 
     const std::string keyword = query->bracketNo.getValue("");
     if (!keyword.empty())
     {
-        condition += " AND LOCATE(?, bracket_no) > 0";
+        condition += " AND LOCATE(?, b.bracket_no) > 0";
         SQLPARAMS_PUSH(params, "s", std::string, keyword);
     }
 
@@ -44,7 +51,7 @@ uint64_t BracketDAO::count(
     int64_t enterpriseId)
 {
     SqlParams params;
-    std::string sql = "SELECT COUNT(*) FROM t_bracket";
+    std::string sql = "SELECT COUNT(*) FROM t_bracket b";
     sql += queryConditionBuilder(query, enterpriseId, params);
     return dataSelection::count(*sqlSession, sql, params);
 }
@@ -54,13 +61,13 @@ std::list<PtrBracketDO> BracketDAO::selectWithPage(
     int64_t enterpriseId)
 {
     SqlParams params;
-    std::string sql = "SELECT bracket_id, bracket_no FROM t_bracket";
+    std::string sql = "SELECT b.bracket_id, b.bracket_no, COALESCE(b.type, '') AS bracket_type FROM t_bracket b";
     sql += queryConditionBuilder(query, enterpriseId, params);
 
     const uint64_t pageIndex = query->pageIndex.getValue(1);
     const uint64_t pageSize = query->pageSize.getValue(10);
     const uint64_t offset = (pageIndex - 1) * pageSize;
-    sql += " ORDER BY bracket_id ASC LIMIT ? OFFSET ?";
+    sql += " ORDER BY b.bracket_id ASC LIMIT ? OFFSET ?";
     SQLPARAMS_PUSH(params, "ull", uint64_t, pageSize);
     SQLPARAMS_PUSH(params, "ull", uint64_t, offset);
 

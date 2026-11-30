@@ -26,28 +26,34 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 class PendingApprovalQuery : public PageQuery {
     DTO_INIT(PendingApprovalQuery, PageQuery);
-    // 关键字，默认不限，最多200字符
+    // Optional keyword, up to 200 characters.
     DTO_FIELD(String, searchWord) = "";
     DTO_FIELD_INFO(searchWord) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.searchWord");
         info->required = false;
     }
-    // 审核类型，0不限；1运单调度审核、2油卡充值审核、3付款审核、4收款审核
+    // Approval type, with 0 selecting all types.
     DTO_FIELD(Int32, flowType) = 0;
     DTO_FIELD_INFO(flowType) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.flowType");
         info->required = false;
     }
-    // 申请开始日期，YYYY-MM-DD，默认不限
+    // Optional creation range start, inclusive.
     DTO_FIELD(String, submitStartDate) = "";
     DTO_FIELD_INFO(submitStartDate) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.submitStartDate");
         info->required = false;
     }
-    // 申请结束日期，YYYY-MM-DD，默认不限
+    // Optional creation range end, inclusive.
     DTO_FIELD(String, submitEndDate) = "";
     DTO_FIELD_INFO(submitEndDate) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.submitEndDate");
+        info->required = false;
+    }
+
+    DTO_FIELD(String, createDate) = "";
+    DTO_FIELD_INFO(createDate) {
+        info->description = ZH_WORDS_GETTER("flow-approval.field.createDate");
         info->required = false;
     }
 };

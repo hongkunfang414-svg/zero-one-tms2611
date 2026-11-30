@@ -54,8 +54,8 @@ public:
     void insertAuditRecord(const FlowInstanceTaskRecordDO& record);
     void moveToTask(int64_t instanceId, const FlowInstanceTaskDO& task);
     void finishInstance(int64_t instanceId, int32_t status);
-    bool writeLinkedRechargeResult(int64_t instanceId, int64_t enterpriseId,
-        int64_t applicationId, int32_t status);
+    bool finalizeLinkedBusiness(int32_t flowType, int64_t businessId,
+        int64_t instanceId, int64_t enterpriseId, int32_t status);
     void addRejectedWaitHandle(int64_t initiatorId, int32_t flowType);
 
 private:

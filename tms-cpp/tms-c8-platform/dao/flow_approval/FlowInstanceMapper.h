@@ -30,24 +30,15 @@ public:
     {
         auto row = std::make_shared<FlowInstanceDO>();
         row->setInstanceId(resultSet->getString("instance_id"));
-        row->setFlowId(resultSet->getString("flow_id"));
-        row->setEnterpriseId(resultSet->getString("enterprise_id"));
         row->setFlowType(resultSet->getInt("flow_type"));
         row->setAuditStatus(resultSet->getInt("audit_status"));
-        row->setInitiatorId(resultSet->getString("initiator_id"));
 
         row->setCurrentTaskId(resultSet->getString("current_task_id"));
         row->setCurrentTaskName(resultSet->getString("current_task_name"));
-        row->setCurrentHandlers(resultSet->getString("current_handlers"));
         row->setCurrentHandlerNames(resultSet->getString("current_handler_names"));
-        row->setCurrentOperateCode(resultSet->getString("current_operate_code"));
 
-        row->setBusinessId(readText(resultSet, "business_id"));
         row->setBusinessCode(readText(resultSet, "business_code"));
-        row->setBusinessData(resultSet->getString("business_data"));
-        row->setRemark(readText(resultSet, "remark"));
         row->setCreateTime(resultSet->getString("create_time"));
-        row->setFinishTime(readText(resultSet, "finish_time"));
 
         row->setExtendField1(readText(resultSet, "extend_field1"));
         row->setExtendFieldName1(readText(resultSet, "extend_field_name1"));
