@@ -77,17 +77,17 @@ private:
     bool committed_ = false;
 };
 
-std::vector<int64_t> parseHandlers(std::string_view handlers)
+std::vector<uint64_t> parseHandlers(std::string_view handlers)
 {
-    std::vector<int64_t> ids;
+    std::vector<uint64_t> ids;
     while (!handlers.empty())
     {
         const auto comma = handlers.find(',');
         const auto token = handlers.substr(0, comma);
-        int64_t id = 0;
+        uint64_t id = 0;
         const auto end = token.data() + token.size();
         const auto parsed = std::from_chars(token.data(), end, id);
-        if (parsed.ec != std::errc{} || parsed.ptr != end || id <= 0 ||
+        if (parsed.ec != std::errc{} || parsed.ptr != end || id == 0 ||
             (token.size() > 1 && token.front() == '0'))
         {
             throw std::runtime_error("Invalid task handler list");
@@ -106,14 +106,14 @@ std::vector<int64_t> parseHandlers(std::string_view handlers)
     return ids;
 }
 
-bool hasHandler(const std::string& handlers, int64_t employeeId)
+bool hasHandler(const std::string& handlers, uint64_t employeeId)
 {
     const auto ids = parseHandlers(handlers);
     return std::find(ids.begin(), ids.end(), employeeId) != ids.end();
 }
 
 void recordDecision(FlowInstanceDAO& dao, FlowInstanceTaskRecordDO& record,
-    const FlowInstanceTaskDO& task, int64_t employeeId, int32_t status,
+    const FlowInstanceTaskDO& task, uint64_t employeeId, int32_t status,
     const std::string& remark)
 {
     record.setTaskId(task.getTaskId());
@@ -192,8 +192,8 @@ PendingApprovalPageDTO::Wrapper FlowApprovalService::listPending(
 }
 
 ApprovalAuditOutcome FlowApprovalService::audit(
-    int64_t instanceId, int64_t enterpriseId, int64_t employeeId,
-    int64_t expectedTaskId, int32_t decision, const std::string& remark)
+    uint64_t instanceId, int64_t enterpriseId, uint64_t employeeId,
+    uint64_t expectedTaskId, int32_t decision, const std::string& remark)
 {
     FlowInstanceDAO dao;
     ApprovalTransaction transaction(*dao.getSqlSession());
@@ -211,13 +211,13 @@ ApprovalAuditOutcome FlowApprovalService::audit(
         return ApprovalAuditOutcome::forbidden;
     }
 
-    const int64_t currentTaskId = std::stoll(instance->getCurrentTaskId());
+    const uint64_t currentTaskId = std::stoull(instance->getCurrentTaskId());
     if (expectedTaskId != currentTaskId)
     {
         return ApprovalAuditOutcome::conflict;
     }
-    const int64_t flowId = std::stoll(instance->getFlowId());
-    const int64_t initiatorId = std::stoll(instance->getInitiatorId());
+    const uint64_t flowId = std::stoull(instance->getFlowId());
+    const uint64_t initiatorId = std::stoull(instance->getInitiatorId());
     const auto tasks = dao.lockTasks(instanceId, enterpriseId, flowId);
     const auto finish = [&](int32_t status) {
         const auto businessIdValue = instance->getBusinessIdPtr();

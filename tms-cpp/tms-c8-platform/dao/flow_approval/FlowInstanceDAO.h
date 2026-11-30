@@ -47,16 +47,16 @@ public:
         const PendingApprovalQuery::Wrapper& query,
         int64_t enterpriseId, const std::string& employeeId);
 
-    PtrFlowInstanceDO lockInstance(int64_t instanceId, int64_t enterpriseId);
+    PtrFlowInstanceDO lockInstance(uint64_t instanceId, int64_t enterpriseId);
     std::vector<std::shared_ptr<FlowInstanceTaskDO>> lockTasks(
-        int64_t instanceId, int64_t enterpriseId, int64_t flowId);
-    void finishTask(int64_t instanceTaskId, int32_t status, const std::string& remark);
+        uint64_t instanceId, int64_t enterpriseId, uint64_t flowId);
+    void finishTask(uint64_t instanceTaskId, int32_t status, const std::string& remark);
     void insertAuditRecord(const FlowInstanceTaskRecordDO& record);
-    void moveToTask(int64_t instanceId, const FlowInstanceTaskDO& task);
-    void finishInstance(int64_t instanceId, int32_t status);
+    void moveToTask(uint64_t instanceId, const FlowInstanceTaskDO& task);
+    void finishInstance(uint64_t instanceId, int32_t status);
     bool finalizeLinkedBusiness(int32_t flowType, uint64_t businessId,
-        int64_t instanceId, int64_t enterpriseId, int32_t status);
-    void addRejectedWaitHandle(int64_t initiatorId, int32_t flowType);
+        uint64_t instanceId, int64_t enterpriseId, int32_t status);
+    void addRejectedWaitHandle(uint64_t initiatorId, int32_t flowType);
 
 private:
     std::string buildPendingCondition(const PendingApprovalQuery::Wrapper& query,

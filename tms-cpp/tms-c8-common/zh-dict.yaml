@@ -82,9 +82,6 @@ data-selection:
     valueCode: 字典项编码
     valueName: 字典项名称
   mock: 接口定义阶段：内存模拟数据，未访问数据库
-  error:
-    invalid: 参数错误
-    unauthorized: 未登录或凭证无效
   mockData:
     bankName1: 中国银行
     bankName2: 中国工商银行

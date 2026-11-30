@@ -33,8 +33,8 @@ std::string BracketDAO::queryConditionBuilder(
         " WHERE v.bracket_id = b.bracket_id AND v.enterprise_id = b.enterprise_id"
         " AND v.deleted_flag = 0 AND v.disabled_flag = 0 AND v.vehicle_id <> ?)";
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
-    const int64_t vehicleId = std::stoll(query->vehicleId.getValue("0"));
-    SQLPARAMS_PUSH(params, "ll", int64_t, vehicleId);
+    const uint64_t vehicleId = std::stoull(query->vehicleId.getValue("0"));
+    SQLPARAMS_PUSH(params, "ull", uint64_t, vehicleId);
 
     const std::string keyword = query->bracketNo.getValue("");
     if (!keyword.empty())

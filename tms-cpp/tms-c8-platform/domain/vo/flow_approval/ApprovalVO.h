@@ -32,7 +32,6 @@ public:
         data = PendingApprovalPageDTO::createShared();
         data->pageSize = 10;
         data->rows = oatpp::List<PendingApprovalDTO::Wrapper>::createShared();
-        success(data);
     }
 };
 class ApprovalAuditJsonVO : public JsonVO<ApprovalAuditResultDTO::Wrapper> {

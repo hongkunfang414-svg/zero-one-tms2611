@@ -25,8 +25,8 @@
 
 class FlowInstanceTaskDO : public BaseDO
 {
-    MYSQL_SYNTHESIZE(int64_t, instanceTaskId, InstanceTaskId);
-    MYSQL_SYNTHESIZE(int64_t, taskId, TaskId);
+    MYSQL_SYNTHESIZE(uint64_t, instanceTaskId, InstanceTaskId);
+    MYSQL_SYNTHESIZE(uint64_t, taskId, TaskId);
     MYSQL_SYNTHESIZE(int32_t, taskType, TaskType);
     MYSQL_SYNTHESIZE(std::string, taskName, TaskName);
     MYSQL_SYNTHESIZE(std::string, handlers, Handlers);
@@ -37,8 +37,8 @@ class FlowInstanceTaskDO : public BaseDO
 public:
     FlowInstanceTaskDO() : BaseDO("t_flow_instance_task")
     {
-        MYSQL_ADD_FIELD_PK("instance_task_id", "ll", instanceTaskId);
-        MYSQL_ADD_FIELD("task_id", "ll", taskId);
+        MYSQL_ADD_FIELD_PK("instance_task_id", "ull", instanceTaskId);
+        MYSQL_ADD_FIELD("task_id", "ull", taskId);
         MYSQL_ADD_FIELD("task_type", "i", taskType);
         MYSQL_ADD_FIELD("task_name", "s", taskName);
         MYSQL_ADD_FIELD("handlers", "s", handlers);

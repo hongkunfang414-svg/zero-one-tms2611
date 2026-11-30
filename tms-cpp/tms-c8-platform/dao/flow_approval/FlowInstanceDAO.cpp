@@ -208,14 +208,14 @@ std::list<PendingApprovalRow> FlowInstanceDAO::selectPendingWithPage(
     return rows;
 }
 
-PtrFlowInstanceDO FlowInstanceDAO::lockInstance(int64_t instanceId, int64_t enterpriseId)
+PtrFlowInstanceDO FlowInstanceDAO::lockInstance(uint64_t instanceId, int64_t enterpriseId)
 {
     const std::string statement =
         "SELECT instance_id, flow_id, flow_type, audit_status, initiator_id,"
         " current_task_id, current_handlers, finish_time, business_id FROM t_flow_instance"
         " WHERE instance_id = ? AND enterprise_id = ? FOR UPDATE";
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceId);
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
     auto prepared = prepareQuery(*sqlSession, statement, params);
     std::unique_ptr<ResultSet> result(prepared->executeQuery());
@@ -244,7 +244,7 @@ PtrFlowInstanceDO FlowInstanceDAO::lockInstance(int64_t instanceId, int64_t ente
 }
 
 std::vector<std::shared_ptr<FlowInstanceTaskDO>> FlowInstanceDAO::lockTasks(
-    int64_t instanceId, int64_t enterpriseId, int64_t flowId)
+    uint64_t instanceId, int64_t enterpriseId, uint64_t flowId)
 {
     const std::string statement =
         "SELECT instance_task_id, task_id, task_type, task_name, handlers,"
@@ -252,17 +252,17 @@ std::vector<std::shared_ptr<FlowInstanceTaskDO>> FlowInstanceDAO::lockTasks(
         " WHERE instance_id = ? AND enterprise_id = ? AND flow_id = ?"
         " ORDER BY instance_task_id ASC FOR UPDATE";
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceId);
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
-    SQLPARAMS_PUSH(params, "ll", int64_t, flowId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, flowId);
     auto prepared = prepareQuery(*sqlSession, statement, params);
     std::unique_ptr<ResultSet> result(prepared->executeQuery());
     std::vector<std::shared_ptr<FlowInstanceTaskDO>> tasks;
     while (result->next())
     {
         auto task = std::make_shared<FlowInstanceTaskDO>();
-        task->setInstanceTaskId(result->getInt64("instance_task_id"));
-        task->setTaskId(result->getInt64("task_id"));
+        task->setInstanceTaskId(result->getUInt64("instance_task_id"));
+        task->setTaskId(result->getUInt64("task_id"));
         task->setTaskType(result->getInt("task_type"));
         task->setTaskName(result->getString("task_name"));
         task->setHandlers(result->getString("handlers"));
@@ -275,7 +275,7 @@ std::vector<std::shared_ptr<FlowInstanceTaskDO>> FlowInstanceDAO::lockTasks(
 }
 
 void FlowInstanceDAO::finishTask(
-    int64_t instanceTaskId, int32_t status, const std::string& remark)
+    uint64_t instanceTaskId, int32_t status, const std::string& remark)
 {
     const std::string statement =
         "UPDATE t_flow_instance_task SET handle_flag = 1, audit_status = ?,"
@@ -285,7 +285,7 @@ void FlowInstanceDAO::finishTask(
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
     SQLPARAMS_PUSH(params, "s", std::string, remark);
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceTaskId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceTaskId);
     writeOne(*sqlSession, statement, params);
 }
 
@@ -294,57 +294,57 @@ void FlowInstanceDAO::insertAuditRecord(const FlowInstanceTaskRecordDO& record)
     const std::string statement =
         "INSERT INTO t_flow_instance_task_record"
         " (record_id, instance_id, flow_id, enterprise_id, task_id, handler, audit_status, audit_remark)"
-        " VALUES (CAST(UUID_SHORT() AS SIGNED), ?, ?, ?, ?, ?, ?,"
+        " VALUES (UUID_SHORT(), ?, ?, ?, ?, ?, ?,"
         " NULLIF(CONVERT(CAST(? AS BINARY) USING utf8mb4), ''))";
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, record.getInstanceId());
-    SQLPARAMS_PUSH(params, "ll", int64_t, record.getFlowId());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, record.getInstanceId());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, record.getFlowId());
     SQLPARAMS_PUSH(params, "ll", int64_t, record.getEnterpriseId());
-    SQLPARAMS_PUSH(params, "ll", int64_t, record.getTaskId());
-    SQLPARAMS_PUSH(params, "ll", int64_t, record.getHandler());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, record.getTaskId());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, record.getHandler());
     SQLPARAMS_PUSH(params, "i", int32_t, record.getAuditStatus());
     SQLPARAMS_PUSH(params, "s", std::string, record.getAuditRemark());
     writeOne(*sqlSession, statement, params);
 }
 
-void FlowInstanceDAO::moveToTask(int64_t instanceId, const FlowInstanceTaskDO& task)
+void FlowInstanceDAO::moveToTask(uint64_t instanceId, const FlowInstanceTaskDO& task)
 {
     const std::string statement =
         "UPDATE t_flow_instance SET current_task_id = ?, current_task_name = ?,"
         " current_handlers = ?, current_handler_names = ?, current_operate_code = ?"
         " WHERE instance_id = ? AND audit_status = 2 AND finish_time IS NULL";
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, task.getTaskId());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, task.getTaskId());
     SQLPARAMS_PUSH(params, "s", std::string, task.getTaskName());
     SQLPARAMS_PUSH(params, "s", std::string, task.getHandlers());
     SQLPARAMS_PUSH(params, "s", std::string, task.getHandlerNames());
     SQLPARAMS_PUSH(params, "s", std::string, task.getOperateCode());
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceId);
     writeOne(*sqlSession, statement, params);
 }
 
-void FlowInstanceDAO::finishInstance(int64_t instanceId, int32_t status)
+void FlowInstanceDAO::finishInstance(uint64_t instanceId, int32_t status)
 {
     const std::string statement =
         "UPDATE t_flow_instance SET audit_status = ?, finish_time = CURRENT_TIMESTAMP"
         " WHERE instance_id = ? AND audit_status = 2 AND finish_time IS NULL";
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceId);
     writeOne(*sqlSession, statement, params);
 }
 
-void FlowInstanceDAO::addRejectedWaitHandle(int64_t initiatorId, int32_t flowType)
+void FlowInstanceDAO::addRejectedWaitHandle(uint64_t initiatorId, int32_t flowType)
 {
     const std::string statement =
         "INSERT INTO t_flow_wait_handle (id, employee_id, flow_type, num)"
-        " VALUES (CAST(UUID_SHORT() AS SIGNED), ?, ?, 1)"
+        " VALUES (UUID_SHORT(), ?, ?, 1)"
         " AS incoming ON DUPLICATE KEY UPDATE num ="
         " IF(t_flow_wait_handle.employee_id = incoming.employee_id"
         " AND t_flow_wait_handle.flow_type = incoming.flow_type, t_flow_wait_handle.num + 1,"
         " t_flow_wait_handle.num)";
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, initiatorId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, initiatorId);
     SQLPARAMS_PUSH(params, "i", int32_t, flowType);
     if (prepareQuery(*sqlSession, statement, params)->executeUpdate() == 0)
     {
@@ -353,7 +353,7 @@ void FlowInstanceDAO::addRejectedWaitHandle(int64_t initiatorId, int32_t flowTyp
 }
 
 bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, uint64_t businessId,
-    int64_t instanceId, int64_t enterpriseId, int32_t status)
+    uint64_t instanceId, int64_t enterpriseId, int32_t status)
 {
     const char* statement;
     switch (flowType)
@@ -393,7 +393,7 @@ bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, uint64_t business
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
     SQLPARAMS_PUSH(params, "ull", uint64_t, businessId);
-    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, instanceId);
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
     return prepareQuery(*sqlSession, statement, params)->executeUpdate() == 1;
 }

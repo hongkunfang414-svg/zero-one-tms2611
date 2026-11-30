@@ -369,7 +369,7 @@ std::vector<OrderCostDO> OrderDAO::queryCosts(uint64_t orderId)
         "SELECT order_cost_id, cost_item_id, cost_item_type, category, cost_item_name, cost_amount "
         "FROM t_order_cost WHERE order_id=? AND deleted_flag=0 ORDER BY order_cost_id",
         [](sql::ResultSet& row) {
-            return OrderCostDO{row.getUInt64("order_cost_id"), row.getInt64("cost_item_id"),
+            return OrderCostDO{row.getUInt64("order_cost_id"), row.getUInt64("cost_item_id"),
                 row.getInt("cost_item_type"), row.getInt("category"), text(row, "cost_item_name"),
                 static_cast<double>(row.getDouble("cost_amount"))};
         }, orderId);
