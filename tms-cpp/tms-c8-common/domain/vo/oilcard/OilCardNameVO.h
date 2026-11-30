@@ -32,7 +32,7 @@ class OilCardNameVO : public oatpp::DTO
 {
 	DTO_INIT(OilCardNameVO, DTO);
 	// Oil card ID
-	DTO_FIELD(Int64, oilCardId) = 1001;
+	DTO_FIELD(UInt64, oilCardId) = 1001;
 	DTO_FIELD_INFO(oilCardId) {
 		info->description = ZH_WORDS_GETTER("data-selection.field.oilCardId");
 	}

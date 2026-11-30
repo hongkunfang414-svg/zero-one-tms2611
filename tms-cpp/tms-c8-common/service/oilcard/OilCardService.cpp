@@ -70,7 +70,7 @@ OilCardNameListVO::Wrapper OilCardService::queryNameList(const OilCardQuery::Wra
 	for (const auto& oilCard : oilCards)
 	{
 		auto item = OilCardNameVO::createShared();
-		item->oilCardId = std::stoll(oilCard->getOilCardId());
+		item->oilCardId = std::stoull(oilCard->getOilCardId());
 		item->oilCardNo = oilCard->getOilCardNo();
 		vo->data->push_back(item);
 	}

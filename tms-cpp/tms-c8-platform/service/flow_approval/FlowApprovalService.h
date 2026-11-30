@@ -31,6 +31,7 @@ enum class ApprovalAuditOutcome
     saved,
     notFound,
     forbidden,
+    businessConflict,
     conflict
 };
 

@@ -24,7 +24,7 @@
 
 struct OrderGoodsDO
 {
-    int64_t orderGoodsId;
+    uint64_t orderGoodsId;
     std::string orderId;
     std::string goodsName;
     std::string goodsType;

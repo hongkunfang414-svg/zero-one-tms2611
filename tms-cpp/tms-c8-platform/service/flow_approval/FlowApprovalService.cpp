@@ -26,6 +26,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -35,7 +36,7 @@ constexpr int32_t REJECTED = 4;
 constexpr int32_t COPIED = 5;
 constexpr int32_t APPROVAL_TASK = 2;
 constexpr int32_t COPY_TASK = 4;
-constexpr int32_t OIL_CARD_RECHARGE = 2;
+constexpr int32_t WAYBILL_APPROVAL = 1;
 
 class ApprovalTransaction
 {
@@ -141,29 +142,50 @@ PendingApprovalPageDTO::Wrapper FlowApprovalService::listPending(
         return page;
     }
 
+    const auto handlerLabel = ZH_WORDS_GETTER("flow-approval.summary-label.current-handlers");
+    const auto waybillLabel = ZH_WORDS_GETTER("flow-approval.summary-label.waybill-no");
     for (const auto& row : dao.selectPendingWithPage(query, enterpriseId, employeeId))
     {
         auto dto = PendingApprovalDTO::createShared();
         const auto& instance = row.instance;
         ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, instance,
-            instanceId, InstanceId, flowId, FlowId, flowType, FlowType,
-            auditStatus, AuditStatus, initiatorId, InitiatorId,
+            instanceId, InstanceId, flowType, FlowType, auditStatus, AuditStatus,
             currentTaskId, CurrentTaskId, currentTaskName, CurrentTaskName,
-            currentHandlerNames, CurrentHandlerNames, currentOperateCode, CurrentOperateCode,
-            businessId, BusinessId, businessCode, BusinessCode, businessData, BusinessData,
-            remark, Remark, createTime, CreateTime, finishTime, FinishTime);
-        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, instance,
-            extendField1, ExtendField1, extendFieldName1, ExtendFieldName1,
-            extendField2, ExtendField2, extendFieldName2, ExtendFieldName2,
-            extendField3, ExtendField3, extendFieldName3, ExtendFieldName3,
-            extendField4, ExtendField4, extendFieldName4, ExtendFieldName4,
-            extendField5, ExtendField5, extendFieldName5, ExtendFieldName5,
-            extendField6, ExtendField6, extendFieldName6, ExtendFieldName6,
-            extendField7, ExtendField7, extendFieldName7, ExtendFieldName7,
-            extendField8, ExtendField8, extendFieldName8, ExtendFieldName8,
-            extendField9, ExtendField9, extendFieldName9, ExtendFieldName9,
-            extendField10, ExtendField10, extendFieldName10, ExtendFieldName10);
+            currentHandlerNames, CurrentHandlerNames, createTime, CreateTime);
         dto->initiatorName = row.initiatorName;
+        dto->summaryFields = oatpp::List<ApprovalSummaryFieldDTO::Wrapper>::createShared();
+        const auto addSummaryField = [&](const std::string& label, const std::string& value) {
+            if (label.empty() || value.empty() || label == handlerLabel ||
+                std::any_of(dto->summaryFields->begin(), dto->summaryFields->end(),
+                    [&](const auto& field) { return field->label.getValue("") == label; }))
+            {
+                return;
+            }
+            auto field = ApprovalSummaryFieldDTO::createShared();
+            field->label = label;
+            field->value = value;
+            dto->summaryFields->push_back(field);
+        };
+        const std::pair<std::string, std::string> fields[] = {
+            {instance->getExtendFieldName1(), instance->getExtendField1()},
+            {instance->getExtendFieldName2(), instance->getExtendField2()},
+            {instance->getExtendFieldName3(), instance->getExtendField3()},
+            {instance->getExtendFieldName4(), instance->getExtendField4()},
+            {instance->getExtendFieldName5(), instance->getExtendField5()},
+            {instance->getExtendFieldName6(), instance->getExtendField6()},
+            {instance->getExtendFieldName7(), instance->getExtendField7()},
+            {instance->getExtendFieldName8(), instance->getExtendField8()},
+            {instance->getExtendFieldName9(), instance->getExtendField9()},
+            {instance->getExtendFieldName10(), instance->getExtendField10()}
+        };
+        for (const auto& [label, value] : fields)
+        {
+            addSummaryField(label, value);
+        }
+        if (instance->getFlowType() == WAYBILL_APPROVAL)
+        {
+            addSummaryField(waybillLabel, instance->getBusinessCode());
+        }
         page->addData(dto);
     }
     return page;
@@ -198,11 +220,12 @@ ApprovalAuditOutcome FlowApprovalService::audit(
     const int64_t initiatorId = std::stoll(instance->getInitiatorId());
     const auto tasks = dao.lockTasks(instanceId, enterpriseId, flowId);
     const auto finish = [&](int32_t status) {
-        const auto businessId = instance->getBusinessIdPtr();
-        if (instance->getFlowType() == OIL_CARD_RECHARGE && businessId && *businessId != "0" &&
-            !dao.writeLinkedRechargeResult(instanceId, enterpriseId, std::stoll(*businessId), status))
+        const auto businessIdValue = instance->getBusinessIdPtr();
+        const auto businessId = businessIdValue ? std::stoull(*businessIdValue) : 0;
+        if (businessId == 0 || !dao.finalizeLinkedBusiness(instance->getFlowType(),
+            businessId, instanceId, enterpriseId, status))
         {
-            return ApprovalAuditOutcome::conflict;
+            return ApprovalAuditOutcome::businessConflict;
         }
         dao.finishInstance(instanceId, status);
         if (status == REJECTED)

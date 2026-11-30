@@ -32,7 +32,7 @@ class DriverBankNameVO : public oatpp::DTO
 {
 	DTO_INIT(DriverBankNameVO, DTO);
 	// Bank card ID
-	DTO_FIELD(Int64, bankId) = 2001;
+	DTO_FIELD(UInt64, bankId) = 2001;
 	DTO_FIELD_INFO(bankId) {
 		info->description = ZH_WORDS_GETTER("data-selection.field.bankId");
 	}

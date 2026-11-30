@@ -28,10 +28,10 @@ data-selection:
     summary: 获取车辆名称列表（条件＋分页）
   trailer:
     summary: 获取挂车名称列表（条件＋分页）
-    description: 分页查询当前企业中未删除的挂车，可按挂车号筛选。无匹配时返回空列表。
+    description: 分页查询当前企业内审核通过、未删除且可绑定的挂车。排除已过期和被其他启用车辆绑定的挂车。编辑车辆时传入 vehicleId 可保留本车绑定的挂车。未登录时 HTTP 状态为 200，响应体 code 为 401。
   fleet:
     summary: 获取车队名称列表（条件＋分页）
-    description: 分页查询当前企业中未删除的车队，可按车队名称筛选。无匹配时返回空列表。
+    description: 分页查询当前企业内审核通过且未删除的车队，可按车队名称或车队长姓名筛选。未登录时 HTTP 状态为 200，响应体 code 为 401。
   car-cost-category:
     summary: 获取在途费用类目列表（条件）
   oil-card:
@@ -55,8 +55,12 @@ data-selection:
     vehicleNumber: 车牌号
     bracketId: 挂车ID
     bracketNo: 挂车号
+    trailerPickerVehicleId: 编辑中的车辆ID，十进制字符串，新增车辆时省略
+    bracketType: 挂车型号，为空时返回空字符串
     fleetId: 车队ID
     fleetName: 车队名称
+    fleetKeyword: 车队名称或车队长姓名，支持部分匹配
+    captainName: 车队长姓名，为空时返回空字符串
     driverId: 司机ID
     enterpriseId: 企业ID
     oilCardId: 油卡ID

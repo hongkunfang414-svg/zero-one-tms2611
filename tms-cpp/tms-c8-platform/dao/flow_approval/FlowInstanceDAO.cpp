@@ -24,6 +24,11 @@
 #include <stdexcept>
 
 namespace {
+    constexpr int32_t WAYBILL_APPROVAL = 1;
+    constexpr int32_t OIL_CARD_RECHARGE_APPROVAL = 2;
+    constexpr int32_t PAY_ORDER_APPROVAL = 3;
+    constexpr int32_t RECEIVE_ORDER_APPROVAL = 4;
+
     constexpr char PENDING_FROM[] =
         " FROM t_flow_instance fi"
         " LEFT JOIN t_employee e ON e.employee_id = fi.initiator_id"
@@ -70,7 +75,7 @@ std::string FlowInstanceDAO::buildPendingCondition(
     int64_t enterpriseId, const std::string& employeeId, SqlParams& params)
 {
     std::string condition =
-        " WHERE fi.enterprise_id = ? AND fi.audit_status = 2"
+        " WHERE fi.enterprise_id = ? AND fi.audit_status = 2 AND fi.finish_time IS NULL"
         " AND FIND_IN_SET(?, fi.current_handlers) > 0";
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
     SQLPARAMS_PUSH(params, "s", std::string, employeeId);
@@ -96,18 +101,56 @@ std::string FlowInstanceDAO::buildPendingCondition(
         SQLPARAMS_PUSH(params, "s", std::string, endDate + " 23:59:59");
     }
 
+    const std::string createDate = query->createDate.getValue("");
+    if (!createDate.empty())
+    {
+        condition += " AND fi.create_time BETWEEN ? AND ?";
+        SQLPARAMS_PUSH(params, "s", std::string, createDate + " 00:00:00");
+        SQLPARAMS_PUSH(params, "s", std::string, createDate + " 23:59:59");
+    }
+
     const std::string keyword = query->searchWord.getValue("");
     if (!keyword.empty())
     {
         condition +=
-            " AND LOCATE(?, CONCAT_WS(' ', fi.business_id, fi.business_code,"
-            " fi.remark, e.actual_name, fi.current_handler_names,"
-            " fi.extend_field_name1, fi.extend_field1, fi.extend_field_name2, fi.extend_field2,"
-            " fi.extend_field_name3, fi.extend_field3, fi.extend_field_name4, fi.extend_field4,"
-            " fi.extend_field_name5, fi.extend_field5, fi.extend_field_name6, fi.extend_field6,"
-            " fi.extend_field_name7, fi.extend_field7, fi.extend_field_name8, fi.extend_field8,"
-            " fi.extend_field_name9, fi.extend_field9, fi.extend_field_name10, fi.extend_field10)) > 0";
+            " AND LOCATE(?, CONCAT_WS(' ',"
+            " CONCAT(COALESCE(e.actual_name, ''), ?, CASE fi.flow_type"
+            " WHEN 1 THEN ? WHEN 2 THEN ? WHEN 3 THEN ? WHEN 4 THEN ? ELSE fi.current_task_name END)";
         SQLPARAMS_PUSH(params, "s", std::string, keyword);
+        for (const auto* key : {
+            "flow-approval.submitted-by",
+            "flow-approval.type-title.waybill", "flow-approval.type-title.oil-card",
+            "flow-approval.type-title.payment", "flow-approval.type-title.receipt"})
+        {
+            SQLPARAMS_PUSH(params, "s", std::string, ZH_WORDS_GETTER(key));
+        }
+
+        // Match the card's first non-empty value for each label in display order.
+        const auto handlerLabel = ZH_WORDS_GETTER("flow-approval.summary-label.current-handlers");
+        std::string previousLabels = "BINARY ?";
+        for (int field = 1; field <= 10; ++field)
+        {
+            const auto label = "fi.extend_field_name" + std::to_string(field);
+            const auto value = "fi.extend_field" + std::to_string(field);
+            condition += ", CASE WHEN OCTET_LENGTH(" + label + ") > 0"
+                " AND OCTET_LENGTH(" + value + ") > 0"
+                " AND BINARY " + label + " NOT IN (" + previousLabels + ")"
+                " THEN CONCAT(" + label + ", ' ', " + value + ") END";
+            SQLPARAMS_PUSH(params, "s", std::string, handlerLabel);
+            previousLabels += ", COALESCE(IF(OCTET_LENGTH(" + value +
+                ") > 0, BINARY " + label + ", NULL), '')";
+        }
+
+        const auto waybillLabel = ZH_WORDS_GETTER("flow-approval.summary-label.waybill-no");
+        condition += ", CASE WHEN fi.flow_type = 1 AND OCTET_LENGTH(fi.business_code) > 0"
+            " AND BINARY ? NOT IN (" + previousLabels + ")"
+            " THEN CONCAT(?, ' ', fi.business_code COLLATE utf8mb4_0900_ai_ci) END,"
+            " CASE WHEN OCTET_LENGTH(fi.current_handler_names) > 0"
+            " THEN CONCAT(?, ' ', fi.current_handler_names) END)) > 0";
+        SQLPARAMS_PUSH(params, "s", std::string, waybillLabel);
+        SQLPARAMS_PUSH(params, "s", std::string, handlerLabel);
+        SQLPARAMS_PUSH(params, "s", std::string, waybillLabel);
+        SQLPARAMS_PUSH(params, "s", std::string, handlerLabel);
     }
 
     return condition;
@@ -136,11 +179,8 @@ std::list<PendingApprovalRow> FlowInstanceDAO::selectPendingWithPage(
 {
     SqlParams params;
     std::string statement =
-        "SELECT fi.instance_id, fi.flow_id, fi.enterprise_id, fi.flow_type,"
-        " fi.audit_status, fi.initiator_id, fi.current_task_id, fi.current_task_name,"
-        " fi.current_handlers, fi.current_handler_names, fi.current_operate_code,"
-        " fi.business_id, fi.business_code, fi.business_data, fi.remark,"
-        " fi.create_time, fi.finish_time,"
+        "SELECT fi.instance_id, fi.flow_type, fi.audit_status, fi.current_task_id,"
+        " fi.current_task_name, fi.current_handler_names, fi.business_code, fi.create_time,"
         " fi.extend_field1, fi.extend_field_name1, fi.extend_field2, fi.extend_field_name2,"
         " fi.extend_field3, fi.extend_field_name3, fi.extend_field4, fi.extend_field_name4,"
         " fi.extend_field5, fi.extend_field_name5, fi.extend_field6, fi.extend_field_name6,"
@@ -149,7 +189,7 @@ std::list<PendingApprovalRow> FlowInstanceDAO::selectPendingWithPage(
         " COALESCE(e.actual_name, '') AS initiator_name";
     statement += PENDING_FROM;
     statement += buildPendingCondition(query, enterpriseId, employeeId, params);
-    statement += " ORDER BY fi.instance_id ASC LIMIT ? OFFSET ?";
+    statement += " ORDER BY fi.create_time DESC, fi.instance_id DESC LIMIT ? OFFSET ?";
 
     const uint64_t pageIndex = query->pageIndex.getValue(1);
     const uint64_t pageSize = query->pageSize.getValue(10);
@@ -239,7 +279,8 @@ void FlowInstanceDAO::finishTask(
 {
     const std::string statement =
         "UPDATE t_flow_instance_task SET handle_flag = 1, audit_status = ?,"
-        " audit_remark = NULLIF(?, ''), finish_time = CURRENT_TIMESTAMP"
+        " audit_remark = NULLIF(CONVERT(CAST(? AS BINARY) USING utf8mb4), ''),"
+        " finish_time = CURRENT_TIMESTAMP"
         " WHERE instance_task_id = ? AND handle_flag = 0";
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
@@ -253,7 +294,8 @@ void FlowInstanceDAO::insertAuditRecord(const FlowInstanceTaskRecordDO& record)
     const std::string statement =
         "INSERT INTO t_flow_instance_task_record"
         " (record_id, instance_id, flow_id, enterprise_id, task_id, handler, audit_status, audit_remark)"
-        " VALUES (CAST(UUID_SHORT() AS SIGNED), ?, ?, ?, ?, ?, ?, NULLIF(?, ''))";
+        " VALUES (CAST(UUID_SHORT() AS SIGNED), ?, ?, ?, ?, ?, ?,"
+        " NULLIF(CONVERT(CAST(? AS BINARY) USING utf8mb4), ''))";
     SqlParams params;
     SQLPARAMS_PUSH(params, "ll", int64_t, record.getInstanceId());
     SQLPARAMS_PUSH(params, "ll", int64_t, record.getFlowId());
@@ -310,37 +352,48 @@ void FlowInstanceDAO::addRejectedWaitHandle(int64_t initiatorId, int32_t flowTyp
     }
 }
 
-bool FlowInstanceDAO::writeLinkedRechargeResult(int64_t instanceId, int64_t enterpriseId,
-    int64_t applicationId, int32_t status)
+bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, uint64_t businessId,
+    int64_t instanceId, int64_t enterpriseId, int32_t status)
 {
-    SqlParams key;
-    for (const auto id : {applicationId, instanceId, enterpriseId})
+    const char* statement;
+    switch (flowType)
     {
-        SQLPARAMS_PUSH(key, "ll", int64_t, id);
-    }
+    case WAYBILL_APPROVAL:
+        statement = "UPDATE t_waybill SET audit_status = ?"
+            " WHERE waybill_id = ? AND flow_instance_id = ? AND enterprise_id = ?"
+            " AND audit_status IN (1, 2) AND waybill_status <> 50";
+        break;
+    case OIL_CARD_RECHARGE_APPROVAL:
+        statement = "UPDATE t_waybill_oil_card_recharge_apply SET audit_status = ?"
+            " WHERE recharge_apply_id = ? AND flow_instance_id = ? AND enterprise_id = ?"
+            " AND audit_status IN (1, 2) AND recharge_flag = 0 AND disabled_flag = 0";
+        break;
+    case PAY_ORDER_APPROVAL:
+        statement = "UPDATE t_pay_order SET audit_status = ?"
+            " WHERE pay_order_id = ? AND flow_instance_id = ? AND enterprise_id = ?"
+            " AND audit_status IN (1, 2) AND verification_flag = 0";
+        break;
+    case RECEIVE_ORDER_APPROVAL:
     {
+        // Receipt approval status belongs to the flow instance.
+        SqlParams params;
+        SQLPARAMS_PUSH(params, "ull", uint64_t, businessId);
+        SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
         auto query = prepareQuery(*sqlSession,
-            "SELECT audit_status, recharge_flag, disabled_flag FROM t_waybill_oil_card_recharge_apply"
-            " WHERE recharge_apply_id=? AND flow_instance_id=? AND enterprise_id=? FOR UPDATE", key);
-        std::unique_ptr<ResultSet> row(query->executeQuery());
-        if (!row->next())
-        {
-            // Payment-backed approvals have no linked recharge application.
-            return true;
-        }
-        const auto currentStatus = row->getInt("audit_status");
-        if ((currentStatus != 1 && currentStatus != 2) ||
-            row->getBoolean("recharge_flag") || row->getBoolean("disabled_flag"))
-        {
-            return false;
-        }
+            "SELECT receive_order_id FROM t_receive_order"
+            " WHERE receive_order_id = ? AND enterprise_id = ? AND deleted_flag = 0 FOR UPDATE",
+            params);
+        std::unique_ptr<ResultSet> result(query->executeQuery());
+        return result->next();
+    }
+    default:
+        return false;
     }
 
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
-    params.insert(params.end(), key.begin(), key.end());
-    writeOne(*sqlSession,
-        "UPDATE t_waybill_oil_card_recharge_apply SET audit_status=?"
-        " WHERE recharge_apply_id=? AND flow_instance_id=? AND enterprise_id=?", params);
-    return true;
+    SQLPARAMS_PUSH(params, "ull", uint64_t, businessId);
+    SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
+    SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
+    return prepareQuery(*sqlSession, statement, params)->executeUpdate() == 1;
 }

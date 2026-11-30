@@ -28,22 +28,26 @@
 class FleetNameDTO : public oatpp::DTO {
     DTO_INIT(FleetNameDTO, DTO);
 
-    // 车队ID，唯一标识；前端选中后回传这个值
+    // Unique fleet ID returned by the picker.
     DTO_FIELD(String, fleetId);
     DTO_FIELD_INFO(fleetId) {
         info->description = ZH_WORDS_GETTER("data-selection.field.fleetId");
         info->required = true;
     }
 
-    // 车队名称，显示给用户看
+    // Displayed fleet name.
     DTO_FIELD(String, fleetName);
     DTO_FIELD_INFO(fleetName) {
         info->description = ZH_WORDS_GETTER("data-selection.field.fleetName");
         info->required = true;
     }
+    DTO_FIELD(String, captainName);
+    DTO_FIELD_INFO(captainName) {
+        info->description = ZH_WORDS_GETTER("data-selection.field.captainName");
+    }
 };
 
-// 一页数据：rows 里装 FleetNameDTO
+// A page of fleet options.
 class FleetNamePageDTO : public PageDTO<FleetNameDTO::Wrapper> {
     DTO_INIT(FleetNamePageDTO, PageDTO<FleetNameDTO::Wrapper>);
 };

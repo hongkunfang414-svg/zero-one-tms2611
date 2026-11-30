@@ -89,6 +89,7 @@ public:
         unauthorized->message = ZH_WORDS_GETTER("flow-approval.error.unauthorized");
         info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
             .addExample("unauthorized", unauthorized);
+        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_409, "application/json");
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,

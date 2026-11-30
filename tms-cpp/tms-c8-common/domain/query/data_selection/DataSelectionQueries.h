@@ -58,6 +58,8 @@ class DriverQuery : public PageQuery
 
 	// Driver name, matched by containment
 	API_DTO_FIELD_REQUIRE(String, driverName, ZH_WORDS_GETTER("data-selection.field.driverName"), false);
+	// Driver telephone, matched by containment
+	API_DTO_FIELD_REQUIRE(String, telephone, ZH_WORDS_GETTER("data-selection.field.telephone"), false);
 };
 
 /**

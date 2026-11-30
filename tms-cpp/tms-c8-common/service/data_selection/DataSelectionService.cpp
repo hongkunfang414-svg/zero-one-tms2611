@@ -72,7 +72,8 @@ TrailerNamePageDTO::Wrapper DataSelectionService::listTrailerNames(
     for (const auto& row : rows)
     {
         auto dto = TrailerNameDTO::createShared();
-        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row, bracketId, BracketId, bracketNo, BracketNo);
+        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row,
+            bracketId, BracketId, bracketNo, BracketNo, bracketType, BracketType);
         page->addData(dto);
     }
 
@@ -102,7 +103,8 @@ FleetNamePageDTO::Wrapper DataSelectionService::listFleetNames(
     for (const auto& row : rows)
     {
         auto dto = FleetNameDTO::createShared();
-        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row, fleetId, FleetId, fleetName, FleetName);
+        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row,
+            fleetId, FleetId, fleetName, FleetName, captainName, CaptainName);
         page->addData(dto);
     }
 

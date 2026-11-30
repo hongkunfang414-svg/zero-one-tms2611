@@ -31,6 +31,7 @@ public:
         auto row = std::make_shared<BracketDO>();
         row->setBracketId(resultSet->getString("bracket_id"));
         row->setBracketNo(resultSet->getString("bracket_no"));
+        row->setBracketType(resultSet->getString("bracket_type"));
         return row;
     }
 };

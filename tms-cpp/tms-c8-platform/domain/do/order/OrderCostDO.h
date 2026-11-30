@@ -23,8 +23,8 @@
 
 struct OrderCostDO
 {
-    int64_t orderCostId;
-    int64_t costItemId;
+    uint64_t orderCostId;
+    uint64_t costItemId;
     int32_t costItemType;
     int32_t category;
     std::string costItemName;

@@ -56,7 +56,7 @@ DriverBankNameVOListVO::Wrapper DriverBankService::queryNameList(const DriverBan
 	for (const auto& bankCard : bankCards)
 	{
 		auto item = DriverBankNameVO::createShared();
-		item->bankId = std::stoll(bankCard->getBankId());
+		item->bankId = std::stoull(bankCard->getBankId());
 		item->bankName = bankCard->getBankName();
 		vo->data->push_back(item);
 	}

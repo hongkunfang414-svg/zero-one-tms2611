@@ -15,12 +15,19 @@ uint64_t DriverDAO::count(const DriverQuery::Wrapper& query, uint64_t enterprise
         SQLPARAMS_PUSH(params, "s", std::string, driverName);
     }
 
+    string telephone = query->telephone.getValue("");
+    if (!telephone.empty())
+    {
+        sql += "AND telephone LIKE CONCAT('%',?,'%') ";
+        SQLPARAMS_PUSH(params, "s", std::string, telephone);
+    }
+
     return sqlSession->executeQueryNumerical(sql, params);
 }
 
 std::list<PtrDriverDO> DriverDAO::selectAll(const DriverQuery::Wrapper& query, uint64_t enterpriseId)
 {
-    string sql = "SELECT driver_id, driver_name, enterprise_id FROM t_driver "
+    string sql = "SELECT driver_id, driver_name, telephone, enterprise_id FROM t_driver "
                  "WHERE enterprise_id = ? AND deleted_flag = 0 ";
     SqlParams params;
     SQLPARAMS_PUSH(params, "ull", uint64_t, enterpriseId);
@@ -30,6 +37,13 @@ std::list<PtrDriverDO> DriverDAO::selectAll(const DriverQuery::Wrapper& query, u
     {
         sql += "AND driver_name LIKE CONCAT('%',?,'%') ";
         SQLPARAMS_PUSH(params, "s", std::string, driverName);
+    }
+
+    string telephone = query->telephone.getValue("");
+    if (!telephone.empty())
+    {
+        sql += "AND telephone LIKE CONCAT('%',?,'%') ";
+        SQLPARAMS_PUSH(params, "s", std::string, telephone);
     }
 
     sql += "ORDER BY driver_id ";

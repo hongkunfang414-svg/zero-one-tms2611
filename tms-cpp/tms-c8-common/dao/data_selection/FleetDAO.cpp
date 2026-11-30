@@ -26,13 +26,14 @@ std::string FleetDAO::queryConditionBuilder(
     int64_t enterpriseId,
     SqlParams& params)
 {
-    std::string condition = " WHERE enterprise_id = ? AND deleted_flag = 0";
+    std::string condition = " WHERE enterprise_id = ? AND deleted_flag = 0 AND audit_status = 2";
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
 
     const std::string keyword = query->fleetName.getValue("");
     if (!keyword.empty())
     {
-        condition += " AND LOCATE(?, fleet_name) > 0";
+        condition += " AND (LOCATE(?, fleet_name) > 0 OR LOCATE(?, captain_name) > 0)";
+        SQLPARAMS_PUSH(params, "s", std::string, keyword);
         SQLPARAMS_PUSH(params, "s", std::string, keyword);
     }
 
@@ -54,7 +55,7 @@ std::list<PtrFleetDO> FleetDAO::selectWithPage(
     int64_t enterpriseId)
 {
     SqlParams params;
-    std::string sql = "SELECT fleet_id, fleet_name FROM t_fleet";
+    std::string sql = "SELECT fleet_id, fleet_name, COALESCE(captain_name, '') AS captain_name FROM t_fleet";
     sql += queryConditionBuilder(query, enterpriseId, params);
 
     const uint64_t pageIndex = query->pageIndex.getValue(1);

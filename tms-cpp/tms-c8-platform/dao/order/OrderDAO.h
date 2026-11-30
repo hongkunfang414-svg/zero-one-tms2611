@@ -39,7 +39,7 @@ struct OrderRecord
 
 struct OrderWaybillRow
 {
-    int64_t waybillId;
+    uint64_t waybillId;
     std::string waybillNumber;
     int64_t driverId;
     std::optional<std::string> driverName;
@@ -67,12 +67,12 @@ public:
     std::optional<std::string> queryAreaName(int64_t areaCode, std::optional<int64_t> parentCode,
         std::optional<int32_t> depth = std::nullopt);
 
-    OrderRecord queryOrder(int64_t orderId, int64_t enterpriseId, bool lock = false);
+    OrderRecord queryOrder(uint64_t orderId, int64_t enterpriseId, bool lock = false);
     std::vector<OrderGoodsDO> queryGoods(const std::string& orderId);
     std::vector<OrderPathDO> queryPaths(const std::string& orderId);
-    std::vector<OrderCostDO> queryCosts(int64_t orderId);
-    std::vector<OrderWaybillRow> queryAssignments(int64_t orderId, int64_t enterpriseId);
-    std::vector<int64_t> queryReferencedGoods(int64_t orderId, int64_t enterpriseId);
+    std::vector<OrderCostDO> queryCosts(uint64_t orderId);
+    std::vector<OrderWaybillRow> queryAssignments(uint64_t orderId, int64_t enterpriseId);
+    std::vector<uint64_t> queryReferencedGoods(uint64_t orderId, int64_t enterpriseId);
     std::optional<OrderWaybillRow> queryAssignablePair(int64_t driverId, int64_t vehicleId,
         int64_t enterpriseId);
 
@@ -80,16 +80,16 @@ public:
     void updateOrder(const OrderDO& order);
     void insertGoods(const OrderGoodsDO& goods);
     void updateGoods(const OrderGoodsDO& goods);
-    void removeGoods(int64_t goodsId, const std::string& orderId);
+    void removeGoods(uint64_t goodsId, const std::string& orderId);
     void replacePaths(const std::string& orderId, const std::vector<OrderPathDO>& paths);
-    void insertWaybill(const OrderDO& order, int64_t orderId, const OrderWaybillRow& waybill,
+    void insertWaybill(const OrderDO& order, uint64_t orderId, const OrderWaybillRow& waybill,
         int64_t employeeId, const std::string& employeeName);
-    void insertWaybillGoods(int64_t id, int64_t waybillId, int64_t orderId,
+    void insertWaybillGoods(uint64_t id, uint64_t waybillId, uint64_t orderId,
         const OrderGoodsDO& goods);
-    void insertWaybillPath(int64_t id, int64_t waybillId, const OrderPathDO& path);
-    void insertWaybillFreightFees(int64_t waybillId, int64_t payableId, int64_t receivableId,
+    void insertWaybillPath(uint64_t id, uint64_t waybillId, const OrderPathDO& path);
+    void insertWaybillFreightFees(uint64_t waybillId, uint64_t payableId, uint64_t receivableId,
         const OrderDO& order);
-    void markAssigned(int64_t orderId, int64_t enterpriseId, int64_t employeeId);
+    void markAssigned(uint64_t orderId, int64_t enterpriseId, int64_t employeeId);
 
 private:
     void resetConnection(bool rollback) noexcept;
