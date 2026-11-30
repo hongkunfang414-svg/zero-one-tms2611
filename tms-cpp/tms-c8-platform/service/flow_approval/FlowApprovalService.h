@@ -43,8 +43,8 @@ public:
         int64_t enterpriseId,
         const std::string& employeeId);
 
-    ApprovalAuditOutcome audit(int64_t instanceId, int64_t enterpriseId,
-        int64_t employeeId, int64_t expectedTaskId, int32_t decision,
+    ApprovalAuditOutcome audit(uint64_t instanceId, int64_t enterpriseId,
+        uint64_t employeeId, uint64_t expectedTaskId, int32_t decision,
         const std::string& remark);
 };
 

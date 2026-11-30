@@ -24,6 +24,7 @@
 #include "service/data_selection/VehicleService.h"
 #include <algorithm>
 #include <charconv>
+#include <cstdint>
 #include <string>
 #include <stdexcept>
 #include "service/data_selection/DataSelectionService.h"
@@ -33,7 +34,7 @@
 
 namespace
 {
-uint64_t readPageNumber(const std::string& value, uint64_t max, const char* message)
+uint64_t readPositiveNumber(const std::string& value, uint64_t max, const char* message)
 {
     uint64_t number = 0;
     const auto end = value.data() + value.size();
@@ -52,11 +53,11 @@ std::string readPickerQuery(const QueryParams& params, PageQuery& query, const c
         const auto raw = param.second.getMemoryHandle().get();
         if (key == "pageIndex")
         {
-            query.pageIndex = readPageNumber(URIUtil::urlDecode(*raw), 1000000000, "invalid pageIndex");
+            query.pageIndex = readPositiveNumber(URIUtil::urlDecode(*raw), 1000000000, "invalid pageIndex");
         }
         else if (key == "pageSize")
         {
-            query.pageSize = readPageNumber(URIUtil::urlDecode(*raw), 100, "invalid pageSize");
+            query.pageSize = readPositiveNumber(URIUtil::urlDecode(*raw), 100, "invalid pageSize");
         }
         else if (key == keywordName)
         {
@@ -147,7 +148,7 @@ TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
     if (const auto rawVehicleId = params.get("vehicleId"))
     {
         const auto value = URIUtil::urlDecode(*rawVehicleId);
-        const auto vehicleId = readPageNumber(value, INT64_MAX, "invalid vehicleId");
+        const auto vehicleId = readPositiveNumber(value, UINT64_MAX, "invalid vehicleId");
         query->vehicleId = std::to_string(vehicleId);
     }
 
@@ -159,7 +160,7 @@ TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
     {
         auto page = DataSelectionService().listTrailerNames(query, enterpriseId);
         auto result = TrailerNamePageJsonVO::createShared();
-        result->success(page);
+        result->init(page, ResultStatus("success"));
         return result;
     }
     catch (const std::exception& error)
@@ -184,7 +185,7 @@ FleetNamePageJsonVO::Wrapper DataSelectionController::execFleetNames(
     {
         auto page = DataSelectionService().listFleetNames(query, enterpriseId);
         auto result = FleetNamePageJsonVO::createShared();
-        result->success(page);
+        result->init(page, ResultStatus("success"));
         return result;
     }
     catch (const std::exception& error)

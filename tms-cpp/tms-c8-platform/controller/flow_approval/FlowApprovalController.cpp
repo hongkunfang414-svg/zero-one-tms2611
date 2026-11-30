@@ -26,9 +26,9 @@
 #include <iostream>
 
 namespace {
-int64_t positiveId(const std::string& value, const char* message, const Status& status)
+uint64_t positiveId(const std::string& value, const char* message, const Status& status)
 {
-    int64_t id = 0;
+    uint64_t id = 0;
     const auto end = value.data() + value.size();
     const auto parsed = std::from_chars(value.data(), end, id);
     OATPP_ASSERT_HTTP(parsed.ec == std::errc{} && parsed.ptr == end &&
@@ -36,7 +36,7 @@ int64_t positiveId(const std::string& value, const char* message, const Status& 
     return id;
 }
 
-int64_t currentEmployee(const PayloadDTO& payload)
+uint64_t currentEmployee(const PayloadDTO& payload)
 {
     OATPP_ASSERT_HTTP(payload.getEnterpriseId() > 0 && payload.getUserType() == 1,
         Status::CODE_403, "an employee and enterprise are required");
@@ -113,7 +113,7 @@ PendingApprovalPageJsonVO::Wrapper FlowApprovalController::execQueryPending(
         auto page = FlowApprovalService().listPending(
             query, payload.getEnterpriseId(), std::to_string(employeeId));
         auto result = PendingApprovalPageJsonVO::createShared();
-        result->success(page);
+        result->init(page, ResultStatus("success"));
         return result;
     }
     catch (const std::exception& error)
@@ -180,6 +180,6 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     data->submittedAuditStatus = dto->auditStatus;
     data->persisted = true;
     auto result = ApprovalAuditJsonVO::createShared();
-    result->success(data);
+    result->init(data, ResultStatus("success"));
     return result;
 }

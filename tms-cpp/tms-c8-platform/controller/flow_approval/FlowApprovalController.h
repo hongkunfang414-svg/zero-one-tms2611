@@ -40,17 +40,7 @@ public:
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
         info->description = ZH_WORDS_GETTER("flow-approval.pending.description");
-        info->responses[Status::CODE_200].addExample("example", PendingApprovalPageJsonVO::createShared());
-        auto invalidParameters = NoDataJsonVO::createShared();
-        invalidParameters->code = 9994;
-        invalidParameters->message = ZH_WORDS_GETTER("flow-approval.error.invalid");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
-            .addExample("invalid", invalidParameters);
-        auto unauthorized = NoDataJsonVO::createShared();
-        unauthorized->code = 401;
-        unauthorized->message = ZH_WORDS_GETTER("flow-approval.error.unauthorized");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
-            .addExample("unauthorized", unauthorized);
+        info->responses[Status::CODE_200].addExample("default", PendingApprovalPageJsonVO::createShared());
     );
     API_HANDLER_ENDPOINT_OPTION_AUTH(
         API_M_GET,
@@ -65,8 +55,7 @@ public:
         info->description = ZH_WORDS_GETTER("flow-approval.audit.description");
         auto saved = ApprovalAuditJsonVO::createShared();
         saved->data->persisted = true;
-        saved->success(saved->data);
-        info->responses[Status::CODE_200].addExample("saved", saved);
+        info->responses[Status::CODE_200].addExample("default", saved);
         auto example = ApprovalAuditDTO::createShared();
         example->instanceId = "3001";
         example->currentTaskId = "401";
@@ -79,17 +68,6 @@ public:
         rejected->auditStatus = 4;
         rejected->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.rejectRemark");
         info->body.addExample("reject", rejected);
-        auto invalidParameters = NoDataJsonVO::createShared();
-        invalidParameters->code = 9994;
-        invalidParameters->message = ZH_WORDS_GETTER("flow-approval.error.invalid");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
-            .addExample("invalid", invalidParameters);
-        auto unauthorized = NoDataJsonVO::createShared();
-        unauthorized->code = 401;
-        unauthorized->message = ZH_WORDS_GETTER("flow-approval.error.unauthorized");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json")
-            .addExample("unauthorized", unauthorized);
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_409, "application/json");
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_POST,

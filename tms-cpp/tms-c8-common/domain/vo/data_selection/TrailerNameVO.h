@@ -31,7 +31,6 @@ public:
         data = TrailerNamePageDTO::createShared();
         data->pageSize = 10;
         data->rows = oatpp::List<TrailerNameDTO::Wrapper>::createShared();
-        success(data);
     }
 };
 #include OATPP_CODEGEN_END(DTO)

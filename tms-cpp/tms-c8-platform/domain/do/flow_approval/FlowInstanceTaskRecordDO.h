@@ -25,24 +25,24 @@
 
 class FlowInstanceTaskRecordDO : public BaseDO
 {
-    MYSQL_SYNTHESIZE(int64_t, recordId, RecordId);
-    MYSQL_SYNTHESIZE(int64_t, instanceId, InstanceId);
-    MYSQL_SYNTHESIZE(int64_t, flowId, FlowId);
+    MYSQL_SYNTHESIZE(uint64_t, recordId, RecordId);
+    MYSQL_SYNTHESIZE(uint64_t, instanceId, InstanceId);
+    MYSQL_SYNTHESIZE(uint64_t, flowId, FlowId);
     MYSQL_SYNTHESIZE(int64_t, enterpriseId, EnterpriseId);
-    MYSQL_SYNTHESIZE(int64_t, taskId, TaskId);
-    MYSQL_SYNTHESIZE(int64_t, handler, Handler);
+    MYSQL_SYNTHESIZE(uint64_t, taskId, TaskId);
+    MYSQL_SYNTHESIZE(uint64_t, handler, Handler);
     MYSQL_SYNTHESIZE(int32_t, auditStatus, AuditStatus);
     MYSQL_SYNTHESIZE(std::string, auditRemark, AuditRemark);
 
 public:
     FlowInstanceTaskRecordDO() : BaseDO("t_flow_instance_task_record")
     {
-        MYSQL_ADD_FIELD_PK("record_id", "ll", recordId);
-        MYSQL_ADD_FIELD("instance_id", "ll", instanceId);
-        MYSQL_ADD_FIELD("flow_id", "ll", flowId);
+        MYSQL_ADD_FIELD_PK("record_id", "ull", recordId);
+        MYSQL_ADD_FIELD("instance_id", "ull", instanceId);
+        MYSQL_ADD_FIELD("flow_id", "ull", flowId);
         MYSQL_ADD_FIELD("enterprise_id", "ll", enterpriseId);
-        MYSQL_ADD_FIELD("task_id", "ll", taskId);
-        MYSQL_ADD_FIELD("handler", "ll", handler);
+        MYSQL_ADD_FIELD("task_id", "ull", taskId);
+        MYSQL_ADD_FIELD("handler", "ull", handler);
         MYSQL_ADD_FIELD("audit_status", "i", auditStatus);
         MYSQL_ADD_FIELD("audit_remark", "s", auditRemark);
     }

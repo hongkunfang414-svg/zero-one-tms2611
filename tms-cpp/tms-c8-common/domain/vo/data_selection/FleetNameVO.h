@@ -31,7 +31,6 @@ public:
         data = FleetNamePageDTO::createShared();
         data->pageSize = 10;
         data->rows = oatpp::List<FleetNameDTO::Wrapper>::createShared();
-        success(data);
     }
 };
 #include OATPP_CODEGEN_END(DTO)

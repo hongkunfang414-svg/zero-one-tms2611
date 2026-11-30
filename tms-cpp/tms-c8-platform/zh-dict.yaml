@@ -276,9 +276,6 @@ flow-approval:
     description: 处理当前审批节点，3表示通过，4表示驳回，备注选填。必须传待审批列表返回的当前任务ID。运单、油卡充值申请和付款单审批流程结束时同步更新业务单审核状态。收款审核结束时校验关联收款单，并在审批流程保存结果。任务已变更或关联业务单无法完成审批时返回 HTTP 409。
     exampleRemark: 同意
     rejectRemark: 请补充资料
-  error:
-    invalid: 参数错误
-    unauthorized: 未登录或凭证无效
   field:
     searchWord: 关键字，默认不限，最多200字符
     flowType: 审核类型，0不限；1运单调度审核、2油卡充值审核、3付款审核、4收款审核

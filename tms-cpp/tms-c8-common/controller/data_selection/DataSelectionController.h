@@ -122,18 +122,7 @@ public:
         info->description = ZH_WORDS_GETTER("data-selection.trailer.description");
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
-        info->responses[Status::CODE_200].addExample("example", TrailerNamePageJsonVO::createShared());
-        auto invalidParameters = NoDataJsonVO::createShared();
-        invalidParameters->code = 9994;
-        invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
-            .addExample("invalid", invalidParameters);
-        auto unauthorized = NoDataJsonVO::createShared();
-        unauthorized->code = 401;
-        unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
-        info->responses[Status::CODE_200].addExample("unauthorized", unauthorized);
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_403, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
+        info->responses[Status::CODE_200].addExample("default", TrailerNamePageJsonVO::createShared());
     );
     // 5.2 Bind the trailer name interface
     API_HANDLER_ENDPOINT_OPTION_AUTH(
@@ -151,18 +140,7 @@ public:
         info->queryParams["pageIndex"].required = false;
         info->queryParams["pageSize"].required = false;
         info->description = ZH_WORDS_GETTER("data-selection.fleet.description");
-        info->responses[Status::CODE_200].addExample("example", FleetNamePageJsonVO::createShared());
-        auto invalidParameters = NoDataJsonVO::createShared();
-        invalidParameters->code = 9994;
-        invalidParameters->message = ZH_WORDS_GETTER("data-selection.error.invalid");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json")
-            .addExample("invalid", invalidParameters);
-        auto unauthorized = NoDataJsonVO::createShared();
-        unauthorized->code = 401;
-        unauthorized->message = ZH_WORDS_GETTER("data-selection.error.unauthorized");
-        info->responses[Status::CODE_200].addExample("unauthorized", unauthorized);
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_403, "application/json");
-        info->addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
+        info->responses[Status::CODE_200].addExample("default", FleetNamePageJsonVO::createShared());
     );
     // 6.2 Bind the fleet name interface
     API_HANDLER_ENDPOINT_OPTION_AUTH(
