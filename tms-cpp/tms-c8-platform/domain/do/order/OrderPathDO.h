@@ -24,7 +24,7 @@
 
 struct OrderPathDO
 {
-    int64_t orderPathId;
+    uint64_t orderPathId;
     std::string orderId;
     int32_t type;
     std::string province;

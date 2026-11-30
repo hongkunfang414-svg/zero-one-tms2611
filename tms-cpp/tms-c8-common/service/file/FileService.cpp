@@ -92,7 +92,7 @@ namespace
 	std::string nextFileId()
 	{
 		const auto id = SnowFlake::getInstance()->nextId();
-		if (id == 0 || id > static_cast<std::uint64_t>((std::numeric_limits<std::int64_t>::max)())) {
+		if (id == 0) {
 			throw std::runtime_error("Unable to generate a file ID");
 		}
 		return std::to_string(id);

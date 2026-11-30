@@ -221,8 +221,8 @@ ApprovalAuditOutcome FlowApprovalService::audit(
     const auto tasks = dao.lockTasks(instanceId, enterpriseId, flowId);
     const auto finish = [&](int32_t status) {
         const auto businessIdValue = instance->getBusinessIdPtr();
-        const auto businessId = businessIdValue ? std::stoll(*businessIdValue) : 0;
-        if (businessId <= 0 || !dao.finalizeLinkedBusiness(instance->getFlowType(),
+        const auto businessId = businessIdValue ? std::stoull(*businessIdValue) : 0;
+        if (businessId == 0 || !dao.finalizeLinkedBusiness(instance->getFlowType(),
             businessId, instanceId, enterpriseId, status))
         {
             return ApprovalAuditOutcome::businessConflict;

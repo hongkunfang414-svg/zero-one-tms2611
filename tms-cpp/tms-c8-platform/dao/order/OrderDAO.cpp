@@ -39,6 +39,11 @@ namespace
         statement.setInt64(index, value);
     }
 
+    void bindValue(sql::PreparedStatement& statement, unsigned index, uint64_t value)
+    {
+        statement.setUInt64(index, value);
+    }
+
     void bindValue(sql::PreparedStatement& statement, unsigned index, int32_t value)
     {
         statement.setInt(index, value);
@@ -124,6 +129,11 @@ namespace
         return std::stoll(value);
     }
 
+    uint64_t dbUnsigned(const std::string& value)
+    {
+        return std::stoull(value);
+    }
+
     std::optional<int64_t> nullableInteger(const std::string& value)
     {
         return value.empty() ? std::nullopt : std::optional<int64_t>(dbInteger(value));
@@ -165,14 +175,14 @@ namespace
 
     OrderGoodsDO mapGoods(sql::ResultSet& row)
     {
-        return {row.getInt64("order_goods_id"), text(row, "order_id"), text(row, "goods_name"),
+        return {row.getUInt64("order_goods_id"), text(row, "order_id"), text(row, "goods_name"),
             text(row, "goods_type"), static_cast<double>(row.getDouble("goods_quantity")), row.getInt("goods_unit"),
             nullableText(row, "remark"), static_cast<double>(row.getDouble("goods_remain"))};
     }
 
     OrderPathDO mapPath(sql::ResultSet& row)
     {
-        return {row.getInt64("order_path_id"), text(row, "order_id"), row.getInt("type"),
+        return {row.getUInt64("order_path_id"), text(row, "order_id"), row.getInt("type"),
             text(row, "province"), text(row, "province_name"), text(row, "city"),
             text(row, "city_name"), nullableText(row, "district"), nullableText(row, "district_name"),
             nullableText(row, "address"), nullableText(row, "contact_name"),
@@ -182,7 +192,7 @@ namespace
 
     OrderWaybillRow mapAssignment(sql::ResultSet& row)
     {
-        return {row.getInt64("waybill_id"), text(row, "waybill_number"), row.getInt64("driver_id"),
+        return {row.getUInt64("waybill_id"), text(row, "waybill_number"), row.getInt64("driver_id"),
             nullableText(row, "driver_name"), row.getInt64("vehicle_id"),
             nullableText(row, "vehicle_number")};
     }
@@ -206,7 +216,7 @@ namespace
         }
     }
 
-    void insertPath(sql::Connection& connection, const std::string& sql, int64_t pathId,
+    void insertPath(sql::Connection& connection, const std::string& sql, uint64_t pathId,
         const std::string& parentId, const OrderPathDO& path)
     {
         write(connection, sql, pathId, parentId, path.type, path.province, path.provinceName,
@@ -316,7 +326,7 @@ std::optional<std::string> OrderDAO::queryAreaName(int64_t areaCode, std::option
     return names.empty() ? std::nullopt : std::optional<std::string>(names.front());
 }
 
-OrderRecord OrderDAO::queryOrder(int64_t orderId, int64_t enterpriseId, bool lock)
+OrderRecord OrderDAO::queryOrder(uint64_t orderId, int64_t enterpriseId, bool lock)
 {
     const std::string sql =
         "SELECT o.order_id, o.enterprise_id, o.order_no, o.shipper_id, o.schedule_id, "
@@ -353,19 +363,19 @@ std::vector<OrderPathDO> OrderDAO::queryPaths(const std::string& orderId)
         + " FROM t_order_path WHERE order_id=? ORDER BY type, order_path_id", mapPath, orderId);
 }
 
-std::vector<OrderCostDO> OrderDAO::queryCosts(int64_t orderId)
+std::vector<OrderCostDO> OrderDAO::queryCosts(uint64_t orderId)
 {
     return queryRows(connection,
         "SELECT order_cost_id, cost_item_id, cost_item_type, category, cost_item_name, cost_amount "
         "FROM t_order_cost WHERE order_id=? AND deleted_flag=0 ORDER BY order_cost_id",
         [](sql::ResultSet& row) {
-            return OrderCostDO{row.getInt64("order_cost_id"), row.getInt64("cost_item_id"),
+            return OrderCostDO{row.getUInt64("order_cost_id"), row.getInt64("cost_item_id"),
                 row.getInt("cost_item_type"), row.getInt("category"), text(row, "cost_item_name"),
                 static_cast<double>(row.getDouble("cost_amount"))};
         }, orderId);
 }
 
-std::vector<OrderWaybillRow> OrderDAO::queryAssignments(int64_t orderId, int64_t enterpriseId)
+std::vector<OrderWaybillRow> OrderDAO::queryAssignments(uint64_t orderId, int64_t enterpriseId)
 {
     return queryRows(connection,
         "SELECT w.waybill_id, w.waybill_number, w.driver_id, d.driver_name, w.vehicle_id, v.vehicle_number "
@@ -376,13 +386,13 @@ std::vector<OrderWaybillRow> OrderDAO::queryAssignments(int64_t orderId, int64_t
         mapAssignment, orderId, enterpriseId);
 }
 
-std::vector<int64_t> OrderDAO::queryReferencedGoods(int64_t orderId, int64_t enterpriseId)
+std::vector<uint64_t> OrderDAO::queryReferencedGoods(uint64_t orderId, int64_t enterpriseId)
 {
     return queryRows(connection,
         "SELECT DISTINCT g.order_goods_id FROM t_waybill w "
         "JOIN t_waybill_goods g ON g.waybill_id=w.waybill_id AND g.order_id=w.order_id "
         "WHERE w.order_id=? AND w.enterprise_id=?",
-        [](sql::ResultSet& row) { return row.getInt64("order_goods_id"); }, orderId, enterpriseId);
+        [](sql::ResultSet& row) { return row.getUInt64("order_goods_id"); }, orderId, enterpriseId);
 }
 
 std::optional<OrderWaybillRow> OrderDAO::queryAssignablePair(int64_t driverId, int64_t vehicleId,
@@ -411,7 +421,7 @@ void OrderDAO::insertOrder(const OrderDO& order)
         "order_id,enterprise_id,order_no,order_type,status,create_user_id,create_user_name) "
         "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,LEFT(?,100),LEFT(?,100),LEFT(?,100),LEFT(?,100),"
         "?,?,?,?,?,?,?)",
-        order, dbInteger(order.getOrderId()), dbInteger(order.getEnterpriseId()), order.getOrderNo(),
+        order, dbUnsigned(order.getOrderId()), dbInteger(order.getEnterpriseId()), order.getOrderNo(),
         order.getOrderType(), order.getStatus(), dbInteger(order.getCreateUserId()),
         order.getCreateUserName());
 }
@@ -426,7 +436,7 @@ void OrderDAO::updateOrder(const OrderDO& order)
         "unloading_location=LEFT(?,100),return_container_location=LEFT(?,100),"
         "update_user_id=?,update_time=GREATEST(CURRENT_TIMESTAMP,update_time + INTERVAL 1 SECOND) "
         "WHERE order_id=? AND enterprise_id=? AND deleted_flag=0",
-        order, dbInteger(order.getUpdateUserId()), dbInteger(order.getOrderId()),
+        order, dbInteger(order.getUpdateUserId()), dbUnsigned(order.getOrderId()),
         dbInteger(order.getEnterpriseId()));
 }
 
@@ -446,7 +456,7 @@ void OrderDAO::updateGoods(const OrderGoodsDO& goods)
         goods.orderGoodsId, goods.orderId);
 }
 
-void OrderDAO::removeGoods(int64_t goodsId, const std::string& orderId)
+void OrderDAO::removeGoods(uint64_t goodsId, const std::string& orderId)
 {
     write(connection, "DELETE FROM t_order_goods WHERE order_goods_id=? AND order_id=?", goodsId, orderId);
 }
@@ -461,7 +471,7 @@ void OrderDAO::replacePaths(const std::string& orderId, const std::vector<OrderP
     }
 }
 
-void OrderDAO::insertWaybill(const OrderDO& order, int64_t orderId, const OrderWaybillRow& waybill,
+void OrderDAO::insertWaybill(const OrderDO& order, uint64_t orderId, const OrderWaybillRow& waybill,
     int64_t employeeId, const std::string& employeeName)
 {
     write(connection,
@@ -478,7 +488,7 @@ void OrderDAO::insertWaybill(const OrderDO& order, int64_t orderId, const OrderW
         employeeId, employeeName);
 }
 
-void OrderDAO::insertWaybillGoods(int64_t id, int64_t waybillId, int64_t orderId,
+void OrderDAO::insertWaybillGoods(uint64_t id, uint64_t waybillId, uint64_t orderId,
     const OrderGoodsDO& goods)
 {
     write(connection, "INSERT INTO t_waybill_goods (waybill_goods_id,waybill_id,order_id,"
@@ -487,14 +497,14 @@ void OrderDAO::insertWaybillGoods(int64_t id, int64_t waybillId, int64_t orderId
         goods.goodsType, goods.goodsName, goods.goodsQuantity, goods.goodsUnit, goods.remark);
 }
 
-void OrderDAO::insertWaybillPath(int64_t id, int64_t waybillId, const OrderPathDO& path)
+void OrderDAO::insertWaybillPath(uint64_t id, uint64_t waybillId, const OrderPathDO& path)
 {
     const auto sql = std::string("INSERT INTO t_waybill_path (waybill_path_id,waybill_id,") + PATH_COLUMNS
         + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
     insertPath(connection, sql, id, std::to_string(waybillId), path);
 }
 
-void OrderDAO::insertWaybillFreightFees(int64_t waybillId, int64_t payableId, int64_t receivableId,
+void OrderDAO::insertWaybillFreightFees(uint64_t waybillId, uint64_t payableId, uint64_t receivableId,
     const OrderDO& order)
 {
     constexpr int64_t CASH_COST_ITEM = 21;
@@ -519,7 +529,7 @@ void OrderDAO::insertWaybillFreightFees(int64_t waybillId, int64_t payableId, in
     }
 }
 
-void OrderDAO::markAssigned(int64_t orderId, int64_t enterpriseId, int64_t employeeId)
+void OrderDAO::markAssigned(uint64_t orderId, int64_t enterpriseId, int64_t employeeId)
 {
     const auto affected = write(connection, "UPDATE t_order SET schedule_flag=1,update_user_id=?,"
         "update_time=GREATEST(CURRENT_TIMESTAMP,update_time + INTERVAL 1 SECOND) "

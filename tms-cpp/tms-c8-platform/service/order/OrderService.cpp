@@ -58,17 +58,17 @@ namespace
         reject(key, 9995);
     }
 
-    int64_t parseId(const std::string& value)
+    uint64_t parseId(const std::string& value)
     {
-        int64_t id = 0;
+        uint64_t id = 0;
         const auto result = std::from_chars(value.data(), value.data() + value.size(), id);
-        if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || id <= 0) {
+        if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || id == 0) {
             return 0;
         }
         return id;
     }
 
-    int64_t requireId(const oatpp::String& value)
+    uint64_t requireId(const oatpp::String& value)
     {
         const auto id = parseId(value.getValue(""));
         if (!id) {
@@ -82,9 +82,9 @@ namespace
         return value ? std::to_string(requireId(value)) : std::string{};
     }
 
-    int64_t nextId()
+    uint64_t nextId()
     {
-        return static_cast<int64_t>(SnowFlake::getInstance()->nextId());
+        return SnowFlake::getInstance()->nextId();
     }
 
     std::optional<std::string> checkedText(const oatpp::String& value,
@@ -171,7 +171,7 @@ namespace
         return {employeeId, enterpriseId, *name};
     }
 
-    OrderRecord requireOrder(OrderDAO& dao, int64_t orderId, int64_t enterpriseId, bool lock = false)
+    OrderRecord requireOrder(OrderDAO& dao, uint64_t orderId, int64_t enterpriseId, bool lock = false)
     {
         auto record = dao.queryOrder(orderId, enterpriseId, lock);
         if (!record.order) {
@@ -185,7 +185,7 @@ namespace
         if (!dto.goods || dto.goods->empty() || !dto.paths || dto.paths->empty()) {
             invalid();
         }
-        std::unordered_set<int64_t> ids;
+        std::unordered_set<uint64_t> ids;
         for (const auto& input : *dto.goods) {
             if (!input) {
                 invalid();
@@ -310,7 +310,7 @@ namespace
         order.setReturnContainerLocation(addressOf(RETURN_PATH));
     }
 
-    OrderGoodsDO convertGoods(const OrderGoodsDTO& input, const std::string& orderId, int64_t goodsId)
+    OrderGoodsDO convertGoods(const OrderGoodsDTO& input, const std::string& orderId, uint64_t goodsId)
     {
         return {goodsId, orderId, *input.goodsName, *input.goodsType, *input.goodsQuantity,
             *input.goodsUnit, checkedText(input.remark, 1000)};
@@ -328,8 +328,8 @@ namespace
         const auto orderId = order.getOrderId();
         const auto oldGoods = dao.queryGoods(orderId);
         const auto referencedIds = dao.queryReferencedGoods(parseId(orderId), enterpriseId);
-        const std::unordered_set<int64_t> referenced(referencedIds.begin(), referencedIds.end());
-        std::unordered_set<int64_t> retainedIds;
+        const std::unordered_set<uint64_t> referenced(referencedIds.begin(), referencedIds.end());
+        std::unordered_set<uint64_t> retainedIds;
         for (const auto& input : *dto.goods) {
             if (!input->orderGoodsId) {
                 dao.insertGoods(convertGoods(*input.get(), orderId, nextId()));

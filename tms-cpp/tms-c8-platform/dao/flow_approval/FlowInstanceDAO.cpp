@@ -352,7 +352,7 @@ void FlowInstanceDAO::addRejectedWaitHandle(int64_t initiatorId, int32_t flowTyp
     }
 }
 
-bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, int64_t businessId,
+bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, uint64_t businessId,
     int64_t instanceId, int64_t enterpriseId, int32_t status)
 {
     const char* statement;
@@ -377,7 +377,7 @@ bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, int64_t businessI
     {
         // Receipt approval status belongs to the flow instance.
         SqlParams params;
-        SQLPARAMS_PUSH(params, "ll", int64_t, businessId);
+        SQLPARAMS_PUSH(params, "ull", uint64_t, businessId);
         SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
         auto query = prepareQuery(*sqlSession,
             "SELECT receive_order_id FROM t_receive_order"
@@ -392,7 +392,7 @@ bool FlowInstanceDAO::finalizeLinkedBusiness(int32_t flowType, int64_t businessI
 
     SqlParams params;
     SQLPARAMS_PUSH(params, "i", int32_t, status);
-    SQLPARAMS_PUSH(params, "ll", int64_t, businessId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, businessId);
     SQLPARAMS_PUSH(params, "ll", int64_t, instanceId);
     SQLPARAMS_PUSH(params, "ll", int64_t, enterpriseId);
     return prepareQuery(*sqlSession, statement, params)->executeUpdate() == 1;
