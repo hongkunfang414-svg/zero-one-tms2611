@@ -31,6 +31,11 @@
 
 AreaJsonVO::Wrapper DataSelectionController::execQueryAreaChildren(const AreaQuery::Wrapper& query)
 {
+    const std::string areaName = query->areaName.getValue("");
+    const auto length = std::count_if(areaName.begin(), areaName.end(),
+        [](unsigned char c) { return (c & 0xc0) != 0x80; });
+    OATPP_ASSERT_HTTP(length <= 200, Status::CODE_400, "name condition must be at most 200 characters");
+
     return AreaService().queryAreaChildren(query);
 }
 
