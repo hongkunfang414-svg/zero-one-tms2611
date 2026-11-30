@@ -139,6 +139,11 @@ namespace
         return value.empty() ? std::nullopt : std::optional<int64_t>(dbInteger(value));
     }
 
+    std::optional<uint64_t> nullableUnsigned(const std::string& value)
+    {
+        return value.empty() ? std::nullopt : std::optional<uint64_t>(dbUnsigned(value));
+    }
+
     OrderRecord mapOrder(sql::ResultSet& row)
     {
         auto order = std::make_shared<OrderDO>();
@@ -192,8 +197,8 @@ namespace
 
     OrderWaybillRow mapAssignment(sql::ResultSet& row)
     {
-        return {row.getUInt64("waybill_id"), text(row, "waybill_number"), row.getInt64("driver_id"),
-            nullableText(row, "driver_name"), row.getInt64("vehicle_id"),
+        return {row.getUInt64("waybill_id"), text(row, "waybill_number"), row.getUInt64("driver_id"),
+            nullableText(row, "driver_name"), row.getUInt64("vehicle_id"),
             nullableText(row, "vehicle_number")};
     }
 
@@ -201,9 +206,9 @@ namespace
     void writeOrder(sql::Connection& connection, const std::string& sql, const OrderDO& order,
         const Args&... args)
     {
-        const auto affected = write(connection, sql, dbInteger(order.getShipperId()),
-            dbInteger(order.getScheduleId()), order.getBusinessTypeCode(),
-            nullableInteger(order.getContainerBusinessTypeId()), nullableInteger(order.getCabinetId()),
+        const auto affected = write(connection, sql, dbUnsigned(order.getShipperId()),
+            dbUnsigned(order.getScheduleId()), order.getBusinessTypeCode(),
+            nullableUnsigned(order.getContainerBusinessTypeId()), nullableUnsigned(order.getCabinetId()),
             nullable(order.getAreaId()), nullableInteger(order.getDistance()),
             nullable(order.getLoadTime()), nullable(order.getUnloadTime()),
             nullable(order.getLatestPackingTime()), nullable(order.getShipperContact()),
@@ -271,8 +276,8 @@ void OrderDAO::resetConnection(bool rollback) noexcept
     }
 }
 
-std::optional<std::string> OrderDAO::queryAuthorizedEmployee(int64_t employeeId,
-    int64_t enterpriseId, const std::string& permission)
+std::optional<std::string> OrderDAO::queryAuthorizedEmployee(uint64_t employeeId,
+    uint64_t enterpriseId, const std::string& permission)
 {
     auto names = queryRows(connection,
         "SELECT e.actual_name FROM t_employee e "
@@ -289,26 +294,26 @@ std::optional<std::string> OrderDAO::queryAuthorizedEmployee(int64_t employeeId,
     return names.empty() ? std::nullopt : std::optional<std::string>(std::move(names.front()));
 }
 
-bool OrderDAO::hasDispatcher(int64_t employeeId, int64_t enterpriseId)
+bool OrderDAO::hasDispatcher(uint64_t employeeId, uint64_t enterpriseId)
 {
     return exists(connection, "SELECT 1 FROM t_employee WHERE employee_id=? AND enterprise_id=? "
         "AND disabled_flag=0 AND deleted_flag=0 AND leave_flag=0", employeeId, enterpriseId);
 }
 
-bool OrderDAO::hasShipper(int64_t shipperId, int64_t enterpriseId)
+bool OrderDAO::hasShipper(uint64_t shipperId, uint64_t enterpriseId)
 {
     return exists(connection, "SELECT 1 FROM t_shipper WHERE shipper_id=? AND enterprise_id=? "
         "AND disable_flag=0 AND deleted_flag=0", shipperId, enterpriseId);
 }
 
-bool OrderDAO::hasBusinessType(int64_t businessTypeId, int64_t enterpriseId)
+bool OrderDAO::hasBusinessType(uint64_t businessTypeId, uint64_t enterpriseId)
 {
     return exists(connection, "SELECT 1 FROM t_material_business_type WHERE business_type_id=? "
         "AND (enterprise_id=? OR enterprise_id IS NULL) AND disabled_flag=0 AND deleted_flag=0",
         businessTypeId, enterpriseId);
 }
 
-bool OrderDAO::hasCabinet(int64_t cabinetId, int64_t enterpriseId)
+bool OrderDAO::hasCabinet(uint64_t cabinetId, uint64_t enterpriseId)
 {
     return exists(connection, "SELECT 1 FROM t_material_cabinet WHERE cabinet_id=? "
         "AND (enterprise_id=? OR enterprise_id IS NULL) AND disabled_flag=0 AND deleted_flag=0",
@@ -326,7 +331,7 @@ std::optional<std::string> OrderDAO::queryAreaName(int64_t areaCode, std::option
     return names.empty() ? std::nullopt : std::optional<std::string>(names.front());
 }
 
-OrderRecord OrderDAO::queryOrder(uint64_t orderId, int64_t enterpriseId, bool lock)
+OrderRecord OrderDAO::queryOrder(uint64_t orderId, uint64_t enterpriseId, bool lock)
 {
     const std::string sql =
         "SELECT o.order_id, o.enterprise_id, o.order_no, o.shipper_id, o.schedule_id, "
@@ -375,7 +380,7 @@ std::vector<OrderCostDO> OrderDAO::queryCosts(uint64_t orderId)
         }, orderId);
 }
 
-std::vector<OrderWaybillRow> OrderDAO::queryAssignments(uint64_t orderId, int64_t enterpriseId)
+std::vector<OrderWaybillRow> OrderDAO::queryAssignments(uint64_t orderId, uint64_t enterpriseId)
 {
     return queryRows(connection,
         "SELECT w.waybill_id, w.waybill_number, w.driver_id, d.driver_name, w.vehicle_id, v.vehicle_number "
@@ -386,7 +391,7 @@ std::vector<OrderWaybillRow> OrderDAO::queryAssignments(uint64_t orderId, int64_
         mapAssignment, orderId, enterpriseId);
 }
 
-std::vector<uint64_t> OrderDAO::queryReferencedGoods(uint64_t orderId, int64_t enterpriseId)
+std::vector<uint64_t> OrderDAO::queryReferencedGoods(uint64_t orderId, uint64_t enterpriseId)
 {
     return queryRows(connection,
         "SELECT DISTINCT g.order_goods_id FROM t_waybill w "
@@ -395,8 +400,8 @@ std::vector<uint64_t> OrderDAO::queryReferencedGoods(uint64_t orderId, int64_t e
         [](sql::ResultSet& row) { return row.getUInt64("order_goods_id"); }, orderId, enterpriseId);
 }
 
-std::optional<OrderWaybillRow> OrderDAO::queryAssignablePair(int64_t driverId, int64_t vehicleId,
-    int64_t enterpriseId)
+std::optional<OrderWaybillRow> OrderDAO::queryAssignablePair(uint64_t driverId, uint64_t vehicleId,
+    uint64_t enterpriseId)
 {
     auto pairs = queryRows(connection,
         "SELECT d.driver_id, d.driver_name, v.vehicle_id, v.vehicle_number FROM t_driver_vehicle link "
@@ -405,8 +410,8 @@ std::optional<OrderWaybillRow> OrderDAO::queryAssignablePair(int64_t driverId, i
         "AND d.deleted_flag=0 AND d.status=1 AND d.audit_status=2 AND d.id_card_license_status=0 "
         "AND v.deleted_flag=0 AND v.disabled_flag=0 AND v.audit_status=2 FOR SHARE",
         [](sql::ResultSet& row) {
-            return OrderWaybillRow{0, {}, row.getInt64("driver_id"), nullableText(row, "driver_name"),
-                row.getInt64("vehicle_id"), nullableText(row, "vehicle_number")};
+            return OrderWaybillRow{0, {}, row.getUInt64("driver_id"), nullableText(row, "driver_name"),
+                row.getUInt64("vehicle_id"), nullableText(row, "vehicle_number")};
         }, driverId, vehicleId, enterpriseId, enterpriseId);
     return pairs.empty() ? std::nullopt : std::optional<OrderWaybillRow>(std::move(pairs.front()));
 }
@@ -421,8 +426,8 @@ void OrderDAO::insertOrder(const OrderDO& order)
         "order_id,enterprise_id,order_no,order_type,status,create_user_id,create_user_name) "
         "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,LEFT(?,100),LEFT(?,100),LEFT(?,100),LEFT(?,100),"
         "?,?,?,?,?,?,?)",
-        order, dbUnsigned(order.getOrderId()), dbInteger(order.getEnterpriseId()), order.getOrderNo(),
-        order.getOrderType(), order.getStatus(), dbInteger(order.getCreateUserId()),
+        order, dbUnsigned(order.getOrderId()), dbUnsigned(order.getEnterpriseId()), order.getOrderNo(),
+        order.getOrderType(), order.getStatus(), dbUnsigned(order.getCreateUserId()),
         order.getCreateUserName());
 }
 
@@ -436,8 +441,8 @@ void OrderDAO::updateOrder(const OrderDO& order)
         "unloading_location=LEFT(?,100),return_container_location=LEFT(?,100),"
         "update_user_id=?,update_time=GREATEST(CURRENT_TIMESTAMP,update_time + INTERVAL 1 SECOND) "
         "WHERE order_id=? AND enterprise_id=? AND deleted_flag=0",
-        order, dbInteger(order.getUpdateUserId()), dbUnsigned(order.getOrderId()),
-        dbInteger(order.getEnterpriseId()));
+        order, dbUnsigned(order.getUpdateUserId()), dbUnsigned(order.getOrderId()),
+        dbUnsigned(order.getEnterpriseId()));
 }
 
 void OrderDAO::insertGoods(const OrderGoodsDO& goods)
@@ -472,15 +477,15 @@ void OrderDAO::replacePaths(const std::string& orderId, const std::vector<OrderP
 }
 
 void OrderDAO::insertWaybill(const OrderDO& order, uint64_t orderId, const OrderWaybillRow& waybill,
-    int64_t employeeId, const std::string& employeeName)
+    uint64_t employeeId, const std::string& employeeName)
 {
     write(connection,
         "INSERT INTO t_waybill (waybill_id,waybill_number,order_id,shipper_id,enterprise_id,order_type,"
         "tax_point,nft_enterprise_id,settle_type,driver_id,vehicle_id,receive_amount,payable_amount,payable_cash_amount,"
         "load_time,unload_time,distance,create_user_id,create_user_name) "
         "VALUES (?,?,?,?,?,?,?,?,10,?,?,?,?,?,?,?,COALESCE(?,0),?,?)",
-        waybill.waybillId, waybill.waybillNumber, orderId, dbInteger(order.getShipperId()),
-        dbInteger(order.getEnterpriseId()), order.getOrderType(), order.getTaxPoint(),
+        waybill.waybillId, waybill.waybillNumber, orderId, dbUnsigned(order.getShipperId()),
+        dbUnsigned(order.getEnterpriseId()), order.getOrderType(), order.getTaxPoint(),
         nullableInteger(order.getNftEnterpriseId()), waybill.driverId, waybill.vehicleId,
         order.getSingleTripReceiveAmount(), order.getSingleTripFreightAmount(),
         order.getSingleTripFreightAmount(), order.getLoadTime(), nullable(order.getUnloadTime()),
@@ -529,7 +534,7 @@ void OrderDAO::insertWaybillFreightFees(uint64_t waybillId, uint64_t payableId, 
     }
 }
 
-void OrderDAO::markAssigned(uint64_t orderId, int64_t enterpriseId, int64_t employeeId)
+void OrderDAO::markAssigned(uint64_t orderId, uint64_t enterpriseId, uint64_t employeeId)
 {
     const auto affected = write(connection, "UPDATE t_order SET schedule_flag=1,update_user_id=?,"
         "update_time=GREATEST(CURRENT_TIMESTAMP,update_time + INTERVAL 1 SECOND) "

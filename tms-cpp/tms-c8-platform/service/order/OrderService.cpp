@@ -43,8 +43,8 @@ namespace
 
     struct OrderOperator
     {
-        int64_t employeeId;
-        int64_t enterpriseId;
+        uint64_t employeeId;
+        uint64_t enterpriseId;
         std::string name;
     };
 
@@ -159,11 +159,11 @@ namespace
 
     OrderOperator authorize(OrderDAO& dao, const PayloadDTO& payload, const std::string& permission)
     {
-        const int64_t employeeId = parseId(payload.getId());
-        const int64_t enterpriseId = payload.getEnterpriseId();
-        if (!employeeId || enterpriseId <= 0 || payload.getUserType() != EMPLOYEE_USER) {
+        const uint64_t employeeId = parseId(payload.getId());
+        if (!employeeId || payload.getEnterpriseId() <= 0 || payload.getUserType() != EMPLOYEE_USER) {
             reject("order.validation.forbidden", 403);
         }
+        const auto enterpriseId = static_cast<uint64_t>(payload.getEnterpriseId());
         auto name = dao.queryAuthorizedEmployee(employeeId, enterpriseId, permission);
         if (!name) {
             reject("order.validation.forbidden", 403);
@@ -171,7 +171,7 @@ namespace
         return {employeeId, enterpriseId, *name};
     }
 
-    OrderRecord requireOrder(OrderDAO& dao, uint64_t orderId, int64_t enterpriseId, bool lock = false)
+    OrderRecord requireOrder(OrderDAO& dao, uint64_t orderId, uint64_t enterpriseId, bool lock = false)
     {
         auto record = dao.queryOrder(orderId, enterpriseId, lock);
         if (!record.order) {
@@ -323,7 +323,7 @@ namespace
             && left.remark == right.remark;
     }
 
-    void syncGoods(OrderDAO& dao, const OrderAddDTO& dto, const OrderDO& order, int64_t enterpriseId)
+    void syncGoods(OrderDAO& dao, const OrderAddDTO& dto, const OrderDO& order, uint64_t enterpriseId)
     {
         const auto orderId = order.getOrderId();
         const auto oldGoods = dao.queryGoods(orderId);
