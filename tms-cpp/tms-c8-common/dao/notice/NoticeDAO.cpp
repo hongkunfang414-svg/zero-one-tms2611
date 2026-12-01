@@ -20,6 +20,7 @@
 #include "NoticeDAO.h"
 #include "NoticeMapper.h"
 
+#include <charconv>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -47,7 +48,7 @@ namespace
     }
 
     std::string buildVisibilityCondition(
-        const PayloadDTO& payload, std::int64_t employeeId, SqlParams& params)
+        const PayloadDTO& payload, std::uint64_t employeeId, SqlParams& params)
     {
         std::string condition =
             " WHERE n.enterprise_id = ? AND n.notice_push_type = ?"
@@ -67,7 +68,7 @@ namespace
             " SELECT 1 FROM t_notice_visible_range v WHERE v.notice_id = n.notice_id"
             " AND ((v.data_type = 1 AND v.data_id = e.employee_id)"
             " OR (v.data_type = 2 AND v.data_id = e.department_id)))))";
-        SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+        SQLPARAMS_PUSH(params, "ull", uint64_t, employeeId);
         return condition;
     }
 
@@ -80,7 +81,7 @@ namespace
 }
 
 std::string NoticeDAO::queryConditionBuilder(const NoticeQuery::Wrapper& query,
-    const PayloadDTO& payload, std::int64_t employeeId, SqlParams& params)
+    const PayloadDTO& payload, std::uint64_t employeeId, SqlParams& params)
 {
     auto condition = buildVisibilityCondition(payload, employeeId, params);
     const auto title = query->title.getValue("");
@@ -89,15 +90,22 @@ std::string NoticeDAO::queryConditionBuilder(const NoticeQuery::Wrapper& query,
         SQLPARAMS_PUSH(params, "s", std::string, title);
     }
     if (query->noticeTypeId) {
+        const auto& value = *query->noticeTypeId;
+        std::uint64_t noticeTypeId = 0;
+        const auto* end = value.data() + value.size();
+        const auto parsed = std::from_chars(value.data(), end, noticeTypeId);
+        if (parsed.ec != std::errc{} || parsed.ptr != end) {
+            throw std::invalid_argument("Invalid notice type ID");
+        }
         condition += " AND n.notice_type_id = ?";
-        SQLPARAMS_PUSH(params, "i", int32_t, query->noticeTypeId.getValue(0));
+        SQLPARAMS_PUSH(params, "ull", uint64_t, noticeTypeId);
     }
 
     return condition;
 }
 
 std::uint64_t NoticeDAO::count(const NoticeQuery::Wrapper& query, const PayloadDTO& payload,
-    std::int64_t employeeId)
+    std::uint64_t employeeId)
 {
     SqlParams params;
     const auto condition = queryConditionBuilder(query, payload, employeeId, params);
@@ -111,7 +119,7 @@ std::uint64_t NoticeDAO::count(const NoticeQuery::Wrapper& query, const PayloadD
 }
 
 std::list<PtrNoticeDO> NoticeDAO::selectWithPage(const NoticeQuery::Wrapper& query,
-    const PayloadDTO& payload, std::int64_t employeeId, std::uint64_t pageSize, std::uint64_t offset)
+    const PayloadDTO& payload, std::uint64_t employeeId, std::uint64_t pageSize, std::uint64_t offset)
 {
     SqlParams params;
     const auto condition = queryConditionBuilder(query, payload, employeeId, params);
@@ -129,12 +137,12 @@ std::list<PtrNoticeDO> NoticeDAO::selectWithPage(const NoticeQuery::Wrapper& que
     return notices;
 }
 
-PtrNoticeDO NoticeDAO::selectById(std::int64_t noticeId, const PayloadDTO& payload,
-    std::int64_t employeeId, bool lockForUpdate)
+PtrNoticeDO NoticeDAO::selectById(std::uint64_t noticeId, const PayloadDTO& payload,
+    std::uint64_t employeeId, bool lockForUpdate)
 {
     SqlParams params;
     const auto condition = buildVisibilityCondition(payload, employeeId, params);
-    SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, noticeId);
     auto sql = std::string("SELECT ") + SUMMARY_COLUMNS +
         ", n.content_text, n.attachment FROM t_notice n" + condition + " AND n.notice_id = ?";
     if (lockForUpdate) {
@@ -143,11 +151,11 @@ PtrNoticeDO NoticeDAO::selectById(std::int64_t noticeId, const PayloadDTO& paylo
     return selectOne(getConnection(*sqlSession), sql, params);
 }
 
-bool NoticeDAO::hasEmployeeView(std::int64_t noticeId, std::int64_t employeeId)
+bool NoticeDAO::hasEmployeeView(std::uint64_t noticeId, std::uint64_t employeeId)
 {
     SqlParams params;
-    SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
-    SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, noticeId);
+    SQLPARAMS_PUSH(params, "ull", uint64_t, employeeId);
     auto statement = prepare(getConnection(*sqlSession),
         "SELECT 1 FROM t_notice_view_record WHERE notice_id = ? AND employee_id = ? FOR UPDATE",
         params);

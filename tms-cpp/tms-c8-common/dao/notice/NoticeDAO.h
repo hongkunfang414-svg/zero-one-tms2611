@@ -33,16 +33,16 @@ class NoticeDAO : public BaseDAO
 {
 private:
     std::string queryConditionBuilder(const NoticeQuery::Wrapper& query,
-        const PayloadDTO& payload, std::int64_t employeeId, SqlParams& params);
+        const PayloadDTO& payload, std::uint64_t employeeId, SqlParams& params);
 
 public:
     std::uint64_t count(const NoticeQuery::Wrapper& query, const PayloadDTO& payload,
-        std::int64_t employeeId);
+        std::uint64_t employeeId);
     std::list<PtrNoticeDO> selectWithPage(const NoticeQuery::Wrapper& query, const PayloadDTO& payload,
-        std::int64_t employeeId, std::uint64_t pageSize, std::uint64_t offset);
-    PtrNoticeDO selectById(std::int64_t noticeId, const PayloadDTO& payload,
-        std::int64_t employeeId, bool lockForUpdate = false);
-    bool hasEmployeeView(std::int64_t noticeId, std::int64_t employeeId);
+        std::uint64_t employeeId, std::uint64_t pageSize, std::uint64_t offset);
+    PtrNoticeDO selectById(std::uint64_t noticeId, const PayloadDTO& payload,
+        std::uint64_t employeeId, bool lockForUpdate = false);
+    bool hasEmployeeView(std::uint64_t noticeId, std::uint64_t employeeId);
 };
 
 #endif // !_NOTICE_DAO_H_

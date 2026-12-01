@@ -36,7 +36,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <limits>
 #include <mutex>
 
 namespace
@@ -75,10 +74,10 @@ namespace
 	{
 		const auto creatorId = payload.getId();
 		if (!creatorId.empty()) {
-			std::int64_t id = 0;
+			std::uint64_t id = 0;
 			const auto end = creatorId.data() + creatorId.size();
 			const auto parsed = std::from_chars(creatorId.data(), end, id);
-			if (parsed.ec != std::errc{} || parsed.ptr != end || id <= 0) {
+			if (parsed.ec != std::errc{} || parsed.ptr != end || id == 0) {
 				throw std::invalid_argument("Invalid upload creator ID");
 			}
 			record.setCreatorId(creatorId);

@@ -18,7 +18,7 @@ class NoticeSummaryDTO : public oatpp::DTO
 	//标题
     API_DTO_FIELD_REQUIRE(String, title, ZH_WORDS_GETTER("notice.field.title"), true);
 	//公告类型ID
-    API_DTO_FIELD_REQUIRE(Int32, noticeTypeId, ZH_WORDS_GETTER("notice.field.noticeTypeId"), true);
+    API_DTO_FIELD_REQUIRE(String, noticeTypeId, ZH_WORDS_GETTER("notice.field.noticeTypeId"), true);
 	//发布时间
     API_DTO_FIELD_REQUIRE(String, publishTime, ZH_WORDS_GETTER("notice.field.publishTime"), true);
 	//作者

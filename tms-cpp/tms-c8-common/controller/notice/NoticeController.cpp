@@ -107,10 +107,10 @@ NoticeDetailJsonVO::Wrapper NoticeController::execQueryOneNotice(const String& n
     }
 
     const auto id = noticeId.getValue("");
-    std::int64_t numericId = 0;
+    std::uint64_t numericId = 0;
     const auto* end = id.data() + id.size();
     const auto parsed = std::from_chars(id.data(), end, numericId);
-    if (parsed.ec != std::errc{} || parsed.ptr != end || numericId <= 0) {
+    if (parsed.ec != std::errc{} || parsed.ptr != end || numericId == 0) {
         result->init(nullptr, RS_PARAMS_INVALID);
         return result;
     }

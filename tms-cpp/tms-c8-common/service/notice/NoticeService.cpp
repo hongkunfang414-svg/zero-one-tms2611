@@ -38,12 +38,12 @@ namespace
         }
     }
 
-    std::int64_t parseId(const std::string& value)
+    std::uint64_t parseId(const std::string& value)
     {
-        std::int64_t id = 0;
+        std::uint64_t id = 0;
         const auto* end = value.data() + value.size();
         const auto parsed = std::from_chars(value.data(), end, id);
-        if (parsed.ec != std::errc{} || parsed.ptr != end || id <= 0) {
+        if (parsed.ec != std::errc{} || parsed.ptr != end || id == 0) {
             throw std::invalid_argument("Expected a positive numeric ID");
         }
         return id;
@@ -55,14 +55,7 @@ namespace
         dto.title = notice.getTitle();
         dto.publishTime = notice.getPublishTime();
 
-        const auto typeId = notice.getNoticeTypeId();
-        int value = 0;
-        const auto* end = typeId.data() + typeId.size();
-        const auto parsed = std::from_chars(typeId.data(), end, value);
-        if (parsed.ec != std::errc{} || parsed.ptr != end) {
-            throw std::runtime_error("Notice type ID is outside the response field range");
-        }
-        dto.noticeTypeId = value;
+        dto.noticeTypeId = notice.getNoticeTypeId();
         if (const auto author = notice.getAuthorPtr()) {
             dto.author = *author;
         }
@@ -98,8 +91,8 @@ namespace
         return value.size() > limit ? value.substr(0, limit) : value;
     }
 
-    void recordEmployeeView(sql::Connection& connection, std::int64_t noticeId,
-        std::int64_t employeeId, bool alreadyViewed, const std::string& ip,
+    void recordNoticeView(sql::Connection& connection, std::uint64_t noticeId,
+        std::uint64_t readerId, bool alreadyViewed, const std::string& ip,
         const std::string& userAgent)
     {
         const std::string safeIp = truncate(ip.empty() ? std::string("unknown") : ip, 255);
@@ -110,8 +103,8 @@ namespace
             SqlParams params;
             SQLPARAMS_PUSH(params, "s", std::string, safeIp);
             SQLPARAMS_PUSH(params, "s", std::string, safeAgent);
-            SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
-            SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+            SQLPARAMS_PUSH(params, "ull", uint64_t, noticeId);
+            SQLPARAMS_PUSH(params, "ull", uint64_t, readerId);
             writeSingleRow(connection,
                 "UPDATE t_notice_view_record SET page_view_count = COALESCE(page_view_count, 0) + 1,"
                 " last_ip = ?, last_user_agent = ?, update_time = CURRENT_TIMESTAMP"
@@ -121,8 +114,8 @@ namespace
         else {
             // The first view stores the first and the last access information
             SqlParams params;
-            SQLPARAMS_PUSH(params, "ll", int64_t, noticeId);
-            SQLPARAMS_PUSH(params, "ll", int64_t, employeeId);
+            SQLPARAMS_PUSH(params, "ull", uint64_t, noticeId);
+            SQLPARAMS_PUSH(params, "ull", uint64_t, readerId);
             SQLPARAMS_PUSH(params, "s", std::string, safeIp);
             SQLPARAMS_PUSH(params, "s", std::string, safeAgent);
             SQLPARAMS_PUSH(params, "s", std::string, safeIp);
@@ -137,7 +130,7 @@ namespace
 
         SqlParams totals;
         SQLPARAMS_PUSH(totals, "i", int32_t, alreadyViewed ? 0 : 1);
-        SQLPARAMS_PUSH(totals, "ll", int64_t, noticeId);
+        SQLPARAMS_PUSH(totals, "ull", uint64_t, noticeId);
         writeSingleRow(connection,
             "UPDATE t_notice SET page_view_count = page_view_count + 1,"
             " user_view_count = user_view_count + ?, update_time = update_time WHERE notice_id = ?",
@@ -194,12 +187,8 @@ NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
 {
     checkReader(payload);
     const auto id = parseId(noticeId.getValue(""));
+    const auto readerId = parseId(payload.getId());
     NoticeDAO dao;
-    if (payload.getUserType() == 2) {
-        return makeDetail(dao.selectById(id, payload, 0));
-    }
-
-    const auto employeeId = parseId(payload.getId());
     auto* connection = dao.getSqlSession()->getConnection();
     if (!connection) {
         throw std::runtime_error("Database connection is unavailable");
@@ -208,10 +197,11 @@ NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
     connection->setAutoCommit(false);
     try {
         // Lock the notice before checking for a first view and updating its totals.
-        auto detail = makeDetail(dao.selectById(id, payload, employeeId, true));
+        auto detail = makeDetail(dao.selectById(id, payload, readerId, true));
         if (detail) {
-            const bool alreadyViewed = dao.hasEmployeeView(id, employeeId);
-            recordEmployeeView(*connection, id, employeeId, alreadyViewed, ip, userAgent);
+            // The notice's fixed push type determines which reader ID the employee_id column holds.
+            const bool alreadyViewed = dao.hasEmployeeView(id, readerId);
+            recordNoticeView(*connection, id, readerId, alreadyViewed, ip, userAgent);
         }
         connection->commit();
         connection->setAutoCommit(true);

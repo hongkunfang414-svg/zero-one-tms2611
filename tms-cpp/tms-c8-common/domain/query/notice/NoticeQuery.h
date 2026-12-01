@@ -16,7 +16,7 @@ class NoticeQuery : public PageQuery
 	//公告标题
     API_DTO_FIELD_DEFAULT(String, title, ZH_WORDS_GETTER("notice.query-all.title"));
 	//公告类型ID
-    API_DTO_FIELD_DEFAULT(Int32, noticeTypeId, ZH_WORDS_GETTER("notice.field.noticeTypeId"));
+    API_DTO_FIELD_DEFAULT(String, noticeTypeId, ZH_WORDS_GETTER("notice.field.noticeTypeId"));
 };
 
 #include OATPP_CODEGEN_END(DTO)
