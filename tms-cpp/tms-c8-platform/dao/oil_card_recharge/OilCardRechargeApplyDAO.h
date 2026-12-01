@@ -32,6 +32,6 @@ public:
 	 * Count the valid recharge applications of one waybill, it is used to avoid
 	 * submitting the same waybill twice.
 	 */
-	uint64_t countByWaybillId(const std::string& waybillId);
+	uint64_t countByWaybillId(uint64_t waybillId);
 };
 #endif // !_OIL_CARD_RECHARGE_APPLY_DAO_

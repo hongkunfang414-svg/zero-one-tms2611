@@ -64,21 +64,21 @@ WaybillPageDTO::Wrapper WaybillService::queryWaybills(
 	for (const auto& row : rows)
 	{
 		auto dto = WaybillDTO::createShared();
-		dto->waybillId = static_cast<v_int64>(row->getWaybillId());
+		dto->waybillId = static_cast<v_uint64>(row->getWaybillId());
 		dto->waybillNumber = row->getWaybillNumber();
 		dto->waybillStatus = static_cast<v_int32>(row->getWaybillStatus());
 		dto->auditStatus = static_cast<v_int32>(row->getAuditStatus());
-		dto->orderId = static_cast<v_int64>(row->getOrderId());
-		dto->shipperId = static_cast<v_int64>(row->getShipperId());
+		dto->orderId = static_cast<v_uint64>(row->getOrderId());
+		dto->shipperId = static_cast<v_uint64>(row->getShipperId());
 		dto->shipperName = row->getShipperName();
-		dto->enterpriseId = static_cast<v_int64>(row->getEnterpriseId());
+		dto->enterpriseId = static_cast<v_uint64>(row->getEnterpriseId());
 		dto->orderType = static_cast<v_int32>(row->getOrderType());
-		dto->driverId = static_cast<v_int64>(row->getDriverId());
+		dto->driverId = static_cast<v_uint64>(row->getDriverId());
 		dto->driverName = row->getDriverName();
 		dto->driverTelephone = row->getDriverTelephone();
-		dto->vehicleId = static_cast<v_int64>(row->getVehicleId());
+		dto->vehicleId = static_cast<v_uint64>(row->getVehicleId());
 		dto->vehicleNumber = row->getVehicleNumber();
-		dto->fleetId = static_cast<v_int64>(row->getFleetId());
+		dto->fleetId = static_cast<v_uint64>(row->getFleetId());
 		dto->fleetName = row->getFleetName();
 		dto->receiveAmount = row->getReceiveAmount();
 		dto->payableAmount = row->getPayableAmount();

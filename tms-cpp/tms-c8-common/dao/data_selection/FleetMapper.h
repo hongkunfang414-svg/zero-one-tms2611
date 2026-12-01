@@ -29,7 +29,7 @@ public:
     PtrFleetDO mapper(ResultSet* resultSet) const override
     {
         auto row = std::make_shared<FleetDO>();
-        row->setFleetId(resultSet->getString("fleet_id"));
+        row->setFleetId(resultSet->getUInt64("fleet_id"));
         row->setFleetName(resultSet->getString("fleet_name"));
         row->setCaptainName(resultSet->getString("captain_name"));
         return row;

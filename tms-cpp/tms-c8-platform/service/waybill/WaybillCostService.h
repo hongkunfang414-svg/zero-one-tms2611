@@ -33,7 +33,7 @@ class WaybillCostService
 {
 public:
 	// Query the cost summary of one waybill
-	WaybillCostSummaryDTO::Wrapper queryCost(int64_t waybillId, int64_t enterpriseId);
+	WaybillCostSummaryDTO::Wrapper queryCost(uint64_t waybillId, int64_t enterpriseId);
 
 	// Modify the cost amounts of one waybill and refresh its summary
 	WaybillCostResultDTO::Wrapper modifyCosts(const WaybillCostUpdateDTO::Wrapper& dto,

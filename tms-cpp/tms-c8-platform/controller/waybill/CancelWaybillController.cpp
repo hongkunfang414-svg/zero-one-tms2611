@@ -47,7 +47,7 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 
 	try
 	{
-		auto vo = WaybillStatusService().cancelWaybill(std::string(dto->waybillId->c_str()));
+		auto vo = WaybillStatusService().cancelWaybill(dto->waybillId.getValue(0));
 		jvo->success(vo);
 	}
 	catch (const std::exception& e)

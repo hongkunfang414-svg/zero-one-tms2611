@@ -26,12 +26,12 @@
 
 class ApprovalAuditDTO : public oatpp::DTO {
     DTO_INIT(ApprovalAuditDTO, DTO);
-    DTO_FIELD(String, instanceId);
+    DTO_FIELD(UInt64, instanceId);
     DTO_FIELD_INFO(instanceId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.instanceId");
         info->required = true;
     }
-    DTO_FIELD(String, currentTaskId);
+    DTO_FIELD(UInt64, currentTaskId);
     DTO_FIELD_INFO(currentTaskId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.auditTaskId");
         info->required = true;
@@ -55,7 +55,7 @@ class ApprovalAuditDTO : public oatpp::DTO {
 };
 class ApprovalAuditResultDTO : public oatpp::DTO {
     DTO_INIT(ApprovalAuditResultDTO, DTO);
-    DTO_FIELD(String, instanceId) = "3001";
+    DTO_FIELD(UInt64, instanceId) = 3001;
     DTO_FIELD_INFO(instanceId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.instanceId");
         info->required = true;

@@ -25,11 +25,11 @@
 class NoticeVisibleRangeDO : public BaseDO
 {
     // Notice ID
-    MYSQL_SYNTHESIZE(string, noticeId, NoticeId);
+    MYSQL_SYNTHESIZE(uint64_t, noticeId, NoticeId);
     // Audience type: 1 for employees, 2 for departments
     MYSQL_SYNTHESIZE(int, dataType, DataType);
     // Employee or department ID
-    MYSQL_SYNTHESIZE(string, dataId, DataId);
+    MYSQL_SYNTHESIZE(uint64_t, dataId, DataId);
     // Creation time
     MYSQL_SYNTHESIZE(string, createTime, CreateTime);
 
@@ -37,9 +37,9 @@ public:
     NoticeVisibleRangeDO() : BaseDO("t_notice_visible_range")
     {
         // The unique key consists of notice_id, data_type, and data_id.
-        MYSQL_ADD_FIELD_NULLABLE("notice_id", "s", noticeId, false);
+        MYSQL_ADD_FIELD_NULLABLE("notice_id", "ull", noticeId, false);
         MYSQL_ADD_FIELD_NULLABLE("data_type", "i", dataType, false);
-        MYSQL_ADD_FIELD_NULLABLE("data_id", "s", dataId, false);
+        MYSQL_ADD_FIELD_NULLABLE("data_id", "ull", dataId, false);
         MYSQL_ADD_FIELD_NULLABLE("create_time", "dt", createTime, false);
     }
 };

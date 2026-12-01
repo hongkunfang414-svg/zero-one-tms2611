@@ -32,9 +32,9 @@ public:
 	PtrWaybillReceiveCostDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<WaybillReceiveCostDO>();
-		data->setWaybillReceiveCostId(resultSet->getInt64("waybill_receive_cost_id"));
-		data->setWaybillId(resultSet->getInt64("waybill_id"));
-		data->setCostItemId(resultSet->isNull("cost_item_id") ? 0 : resultSet->getInt64("cost_item_id"));
+		data->setWaybillReceiveCostId(resultSet->getUInt64("waybill_receive_cost_id"));
+		data->setWaybillId(resultSet->getUInt64("waybill_id"));
+		data->setCostItemId(resultSet->isNull("cost_item_id") ? 0 : resultSet->getUInt64("cost_item_id"));
 		data->setCostItemType(resultSet->isNull("cost_item_type") ? 0 : resultSet->getInt("cost_item_type"));
 		data->setCostItemCategory(resultSet->isNull("cost_item_category")
 			? 0

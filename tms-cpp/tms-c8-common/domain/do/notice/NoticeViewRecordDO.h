@@ -25,9 +25,9 @@
 class NoticeViewRecordDO : public BaseDO
 {
     // Notice ID
-    MYSQL_SYNTHESIZE(string, noticeId, NoticeId);
+    MYSQL_SYNTHESIZE(uint64_t, noticeId, NoticeId);
     // Employee ID
-    MYSQL_SYNTHESIZE(string, employeeId, EmployeeId);
+    MYSQL_SYNTHESIZE(uint64_t, employeeId, EmployeeId);
     // Number of views by this employee
     MYSQL_SYNTHESIZE(int, pageViewCount, PageViewCount);
     // IP address of the first view
@@ -47,8 +47,8 @@ public:
     NoticeViewRecordDO() : BaseDO("t_notice_view_record")
     {
         // The DAO must use both notice_id and employee_id to identify a record.
-        MYSQL_ADD_FIELD_NULLABLE("notice_id", "s", noticeId, false);
-        MYSQL_ADD_FIELD_NULLABLE("employee_id", "s", employeeId, false);
+        MYSQL_ADD_FIELD_NULLABLE("notice_id", "ull", noticeId, false);
+        MYSQL_ADD_FIELD_NULLABLE("employee_id", "ull", employeeId, false);
         MYSQL_ADD_FIELD_NULLABLE("page_view_count", "i", pageViewCount, true);
         MYSQL_ADD_FIELD_NULLABLE("first_ip", "s", firstIp, true);
         MYSQL_ADD_FIELD_NULLABLE("first_user_agent", "s", firstUserAgent, true);

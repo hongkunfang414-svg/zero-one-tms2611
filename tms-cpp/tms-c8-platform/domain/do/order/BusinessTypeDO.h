@@ -29,13 +29,13 @@
 class BusinessTypeDO : public BaseDO
 {
 	// Business type ID
-	MYSQL_SYNTHESIZE(string, businessTypeId, BusinessTypeId);
+	MYSQL_SYNTHESIZE(uint64_t, businessTypeId, BusinessTypeId);
 	// Business type name
 	MYSQL_SYNTHESIZE(string, businessTypeName, BusinessTypeName);
 	// Business type code
 	MYSQL_SYNTHESIZE(string, businessTypeCode, BusinessTypeCode);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Trip type, 1 outbound, 2 inbound, 3 short haul
 	MYSQL_SYNTHESIZE(int, tripType, TripType);
 	// Default flag
@@ -45,7 +45,7 @@ class BusinessTypeDO : public BaseDO
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Update time
@@ -56,15 +56,15 @@ class BusinessTypeDO : public BaseDO
 public:
 	BusinessTypeDO() : BaseDO("t_material_business_type")
 	{
-		MYSQL_ADD_FIELD_PK("business_type_id", "s", businessTypeId);
+		MYSQL_ADD_FIELD_PK("business_type_id", "ull", businessTypeId);
 		MYSQL_ADD_FIELD("business_type_name", "s", businessTypeName);
 		MYSQL_ADD_FIELD("business_type_code", "s", businessTypeCode);
-		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "s", enterpriseId, true);
+		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "ull", enterpriseId, true);
 		MYSQL_ADD_FIELD("trip_type", "i", tripType);
 		MYSQL_ADD_FIELD("default_flag", "i", defaultFlag);
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);

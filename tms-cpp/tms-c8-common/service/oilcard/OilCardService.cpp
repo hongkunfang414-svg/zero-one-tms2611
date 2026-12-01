@@ -21,48 +21,19 @@
 #include "dao/oilcard/OilCardDAO.h"
 #include <stdexcept>
 
-namespace
-{
-	// Validate that a required id parameter is a positive integer string
-	void validateRequiredId(const std::string& value, const char* fieldName)
-	{
-		if (value.empty())
-		{
-			throw std::invalid_argument(std::string(fieldName) + " is required");
-		}
-		try
-		{
-			std::size_t parsed = 0;
-			const unsigned long long id = std::stoull(value, &parsed);
-			if (parsed != value.size() || id == 0)
-			{
-				throw std::invalid_argument(std::string(fieldName) + " must be a positive number");
-			}
-		}
-		catch (const std::out_of_range&)
-		{
-			throw std::invalid_argument(std::string(fieldName) + " must be a positive number");
-		}
-		catch (const std::invalid_argument&)
-		{
-			throw std::invalid_argument(std::string(fieldName) + " must be a positive number");
-		}
-	}
-}
-
 OilCardNameListVO::Wrapper OilCardService::queryNameList(const OilCardQuery::Wrapper& query)
 {
 	if (!query)
 	{
 		throw std::invalid_argument("query parameters are required");
 	}
-	const std::string driverId = query->driverId.getValue("");
-	validateRequiredId(driverId, "driverId");
-	const std::string enterpriseId = query->enterpriseId.getValue("");
-	if (!enterpriseId.empty())
+	// The driver is required, the enterprise is an optional filter and 0 means all
+	const uint64_t driverId = query->driverId.getValue(0);
+	if (driverId == 0)
 	{
-		validateRequiredId(enterpriseId, "enterpriseId");
+		throw std::invalid_argument("driverId is required");
 	}
+	const uint64_t enterpriseId = query->enterpriseId.getValue(0);
 	OilCardDAO dao;
 	const std::list<PtrOilCardDO> oilCards = dao.selectNameList(driverId, enterpriseId);
 	// Convert the DO list into the response VO list
@@ -70,8 +41,8 @@ OilCardNameListVO::Wrapper OilCardService::queryNameList(const OilCardQuery::Wra
 	for (const auto& oilCard : oilCards)
 	{
 		auto item = OilCardNameVO::createShared();
-		item->oilCardId = std::stoull(oilCard->getOilCardId());
-		item->oilCardNo = oilCard->getOilCardNo();
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(item, oilCard,
+			oilCardId, OilCardId, oilCardNo, OilCardNo);
 		vo->data->push_back(item);
 	}
 	return vo;

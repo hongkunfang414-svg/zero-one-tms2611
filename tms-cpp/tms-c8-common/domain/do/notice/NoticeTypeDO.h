@@ -25,7 +25,7 @@
 class NoticeTypeDO : public BaseDO
 {
     // Notice type ID
-    MYSQL_SYNTHESIZE(string, noticeTypeId, NoticeTypeId);
+    MYSQL_SYNTHESIZE(uint64_t, noticeTypeId, NoticeTypeId);
     // Notice type name
     MYSQL_SYNTHESIZE(string, noticeTypeName, NoticeTypeName);
     // Creation time
@@ -36,7 +36,7 @@ class NoticeTypeDO : public BaseDO
 public:
     NoticeTypeDO() : BaseDO("t_notice_type")
     {
-        MYSQL_ADD_FIELD_PK("notice_type_id", "s", noticeTypeId);
+        MYSQL_ADD_FIELD_PK("notice_type_id", "ull", noticeTypeId);
         MYSQL_ADD_FIELD_NULLABLE("notice_type_name", "s", noticeTypeName, false);
         MYSQL_ADD_FIELD_NULLABLE("create_time", "dt", createTime, false);
         MYSQL_ADD_FIELD_NULLABLE("update_time", "dt", updateTime, false);

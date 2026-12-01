@@ -29,9 +29,9 @@
 class WaybillVoucherDO : public BaseDO
 {
 	// Voucher ID
-	MYSQL_SYNTHESIZE(string, waybillVoucherId, WaybillVoucherId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillVoucherId, WaybillVoucherId);
 	// Waybill ID
-	MYSQL_SYNTHESIZE(string, waybillId, WaybillId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillId, WaybillId);
 	// Voucher type, 1 load, 2 unload
 	MYSQL_SYNTHESIZE(int, type, Type);
 	// Voucher attachment
@@ -49,7 +49,7 @@ class WaybillVoucherDO : public BaseDO
 	// Area code
 	MYSQL_SYNTHESIZE(string, adcode, Adcode);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Creator user type
@@ -62,8 +62,8 @@ class WaybillVoucherDO : public BaseDO
 public:
 	WaybillVoucherDO() : BaseDO("t_waybill_voucher")
 	{
-		MYSQL_ADD_FIELD_PK("waybill_voucher_id", "s", waybillVoucherId);
-		MYSQL_ADD_FIELD_NULLABLE("waybill_id", "s", waybillId, true);
+		MYSQL_ADD_FIELD_PK("waybill_voucher_id", "ull", waybillVoucherId);
+		MYSQL_ADD_FIELD_NULLABLE("waybill_id", "ull", waybillId, true);
 		MYSQL_ADD_FIELD_NULLABLE("type", "i", type, true);
 		MYSQL_ADD_FIELD_NULLABLE("attachment", "s", attachment, true);
 		MYSQL_ADD_FIELD_NULLABLE("scene_attachment", "s", sceneAttachment, true);
@@ -72,7 +72,7 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("longitude", "s", longitude, true);
 		MYSQL_ADD_FIELD_NULLABLE("latitude", "s", latitude, true);
 		MYSQL_ADD_FIELD_NULLABLE("adcode", "s", adcode, true);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
 		MYSQL_ADD_FIELD("create_user_type", "i", createUserType);
 		MYSQL_ADD_FIELD("create_user_type_desc", "s", createUserTypeDesc);

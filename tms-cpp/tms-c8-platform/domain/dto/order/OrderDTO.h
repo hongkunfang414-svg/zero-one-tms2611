@@ -26,7 +26,7 @@ class OrderGoodsDTO : public oatpp::DTO
 {
     DTO_INIT(OrderGoodsDTO, oatpp::DTO);
 
-    API_DTO_FIELD_DEFAULT(String, orderGoodsId, ZH_WORDS_GETTER("order.field.orderGoodsId"));
+    API_DTO_FIELD_DEFAULT(UInt64, orderGoodsId, ZH_WORDS_GETTER("order.field.orderGoodsId"));
     API_DTO_FIELD_REQUIRE(String, goodsName, ZH_WORDS_GETTER("order.field.goodsName"), true);
     API_DTO_FIELD_REQUIRE(String, goodsType, ZH_WORDS_GETTER("order.field.goodsType"), true);
     API_DTO_FIELD_REQUIRE(Int32, goodsUnit, ZH_WORDS_GETTER("order.field.goodsUnit"), true);
@@ -55,11 +55,11 @@ class OrderAddDTO : public oatpp::DTO
 {
     DTO_INIT(OrderAddDTO, oatpp::DTO);
 
-    API_DTO_FIELD_REQUIRE(String, shipperId, ZH_WORDS_GETTER("order.field.shipperId"), true);
-    API_DTO_FIELD_REQUIRE(String, scheduleId, ZH_WORDS_GETTER("order.field.scheduleId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, shipperId, ZH_WORDS_GETTER("order.field.shipperId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, scheduleId, ZH_WORDS_GETTER("order.field.scheduleId"), true);
     API_DTO_FIELD_REQUIRE(Int32, businessTypeCode, ZH_WORDS_GETTER("order.field.businessTypeCode"), true);
-    API_DTO_FIELD_DEFAULT(String, containerBusinessTypeId, ZH_WORDS_GETTER("order.field.containerBusinessTypeId"));
-    API_DTO_FIELD_DEFAULT(String, cabinetId, ZH_WORDS_GETTER("order.field.cabinetId"));
+    API_DTO_FIELD_DEFAULT(UInt64, containerBusinessTypeId, ZH_WORDS_GETTER("order.field.containerBusinessTypeId"));
+    API_DTO_FIELD_DEFAULT(UInt64, cabinetId, ZH_WORDS_GETTER("order.field.cabinetId"));
     API_DTO_FIELD_DEFAULT(String, areaId, ZH_WORDS_GETTER("order.field.areaId"));
     API_DTO_FIELD_DEFAULT(Int64, distance, ZH_WORDS_GETTER("order.field.distance"));
     API_DTO_FIELD_DEFAULT(String, loadTime, ZH_WORDS_GETTER("order.field.loadTime"));
@@ -79,7 +79,7 @@ class OrderModifyDTO : public OrderAddDTO
 {
     DTO_INIT(OrderModifyDTO, OrderAddDTO);
 
-    API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
     API_DTO_FIELD_REQUIRE(String, updateTime, ZH_WORDS_GETTER("order.field.previousUpdateTime"), true);
 };
 
@@ -87,9 +87,9 @@ class OrderAssignDriverDTO : public oatpp::DTO
 {
     DTO_INIT(OrderAssignDriverDTO, oatpp::DTO);
 
-    API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
-    API_DTO_FIELD_REQUIRE(String, driverId, ZH_WORDS_GETTER("order.field.driverId"), true);
-    API_DTO_FIELD_REQUIRE(String, vehicleId, ZH_WORDS_GETTER("order.field.vehicleId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, driverId, ZH_WORDS_GETTER("order.field.driverId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, vehicleId, ZH_WORDS_GETTER("order.field.vehicleId"), true);
 };
 
 #include OATPP_CODEGEN_END(DTO)

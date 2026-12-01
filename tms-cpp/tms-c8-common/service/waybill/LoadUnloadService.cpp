@@ -23,33 +23,12 @@
 #include "dao/waybill/WaybillDetailDAO.h"
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 
 namespace
 {
-	// Convert the numeric string stored in the DO back to an unsigned integer
-	uint64_t toUInt64(const std::string& value, const char* fieldName)
-	{
-		if (value.empty())
-		{
-			return 0;
-		}
-		try
-		{
-			std::size_t parsed = 0;
-			const uint64_t result = std::stoull(value, &parsed);
-			if (parsed != value.size())
-			{
-				throw std::invalid_argument(std::string("invalid ") + fieldName);
-			}
-			return result;
-		}
-		catch (const std::out_of_range&)
-		{
-			throw std::invalid_argument(std::string("invalid ") + fieldName);
-		}
-	}
 
 	// The load / unload type is 1 load, 2 unload
 	void validateType(int32_t type)
@@ -90,11 +69,9 @@ LoadUnloadRecordListDTO::Wrapper LoadUnloadService::queryRecordList(
 	for (const auto& record : records)
 	{
 		auto item = LoadUnloadRecordListItemDTO::createShared();
-		item->voucherId = static_cast<v_uint64>(
-			toUInt64(record->getWaybillVoucherId(), "voucherId"));
-		item->type = static_cast<v_int32>(record->getType());
-		item->location = record->getLocation();
-		item->operateTime = record->getCreateTime();
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(item, record,
+			voucherId, WaybillVoucherId, type, Type,
+			location, Location, operateTime, CreateTime);
 		data->rows->push_back(item);
 	}
 	return data;
@@ -123,18 +100,11 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::queryDetail(
 	}
 
 	auto data = LoadUnloadDetailDTO::createShared();
-	data->voucherId = static_cast<v_uint64>(
-		toUInt64(record->getWaybillVoucherId(), "voucherId"));
-	data->waybillId = static_cast<v_uint64>(
-		toUInt64(record->getWaybillId(), "waybillId"));
-	data->type = static_cast<v_int32>(record->getType());
-	data->location = record->getLocation();
-	data->longitude = record->getLongitude();
-	data->latitude = record->getLatitude();
-	data->attachment = record->getAttachment();
-	data->sceneAttachment = record->getSceneAttachment();
-	data->poundListAttachment = record->getPoundListAttachment();
-	data->operateTime = record->getCreateTime();
+	ZO_STAR_DOMAIN_DO_TO_DTO_1(data, record,
+		voucherId, WaybillVoucherId, waybillId, WaybillId, type, Type,
+		location, Location, longitude, Longitude, latitude, Latitude,
+		attachment, Attachment, sceneAttachment, SceneAttachment,
+		poundListAttachment, PoundListAttachment, operateTime, CreateTime);
 	// The pound weight is not stored in t_waybill_voucher, keep it null
 	return data;
 }
@@ -157,18 +127,11 @@ namespace
 	LoadUnloadDetailDTO::Wrapper toDetailDTO(const WaybillVoucherDO& record)
 	{
 		auto data = LoadUnloadDetailDTO::createShared();
-		data->voucherId = static_cast<v_uint64>(
-			toUInt64(record.getWaybillVoucherId(), "voucherId"));
-		data->waybillId = static_cast<v_uint64>(
-			toUInt64(record.getWaybillId(), "waybillId"));
-		data->type = static_cast<v_int32>(record.getType());
-		data->location = record.getLocation();
-		data->longitude = record.getLongitude();
-		data->latitude = record.getLatitude();
-		data->attachment = record.getAttachment();
-		data->sceneAttachment = record.getSceneAttachment();
-		data->poundListAttachment = record.getPoundListAttachment();
-		data->operateTime = record.getCreateTime();
+		ZO_STAR_DOMAIN_DO_TO_DTO(data, record,
+			voucherId, WaybillVoucherId, waybillId, WaybillId, type, Type,
+			location, Location, longitude, Longitude, latitude, Latitude,
+			attachment, Attachment, sceneAttachment, SceneAttachment,
+			poundListAttachment, PoundListAttachment, operateTime, CreateTime);
 		return data;
 	}
 
@@ -210,6 +173,7 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::addRecord(
 	{
 		throw std::invalid_argument("user is required");
 	}
+	const uint64_t operatorId = std::stoull(payload.getId());
 
 	// The waybill must exist and must still accept load / unload records
 	WaybillDetailDAO waybillDao;
@@ -224,8 +188,8 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::addRecord(
 	}
 
 	WaybillVoucherDO data;
-	data.setWaybillVoucherId(std::to_string(nextVoucherId()));
-	data.setWaybillId(std::to_string(waybillId));
+	data.setWaybillVoucherId(nextVoucherId());
+	data.setWaybillId(waybillId);
 	data.setType(type);
 	data.setAttachment(dto->attachment.getValue(""));
 	data.setSceneAttachment(dto->sceneAttachment.getValue(""));
@@ -235,7 +199,7 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::addRecord(
 	data.setLatitude(dto->latitude.getValue(""));
 	// The area code is not supplied by the client yet
 	data.setAdcode(std::string());
-	data.setCreateUserId(payload.getId());
+	data.setCreateUserId(operatorId);
 	data.setCreateUserName(payload.getUsername());
 	data.setCreateUserType(payload.getUserType());
 	data.setCreateUserTypeDesc(payload.getUserTypeDesc());
@@ -278,7 +242,7 @@ LoadUnloadDetailDTO::Wrapper LoadUnloadService::modifyRecord(
 		throw std::runtime_error("load / unload record not found");
 	}
 
-	const uint64_t waybillId = toUInt64(record->getWaybillId(), "waybillId");
+	const uint64_t waybillId = record->getWaybillId();
 	if (waybillId != static_cast<uint64_t>(dto->waybillId.getValue(0)))
 	{
 		throw std::invalid_argument(

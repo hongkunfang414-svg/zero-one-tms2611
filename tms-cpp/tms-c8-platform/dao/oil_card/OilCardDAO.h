@@ -32,6 +32,6 @@ public:
 	/**
 	 * Query one oil card by primary key, deleted cards are excluded.
 	 */
-	PtrOilCardDO selectById(const std::string& oilCardId);
+	PtrOilCardDO selectById(uint64_t oilCardId);
 };
 #endif // !_OIL_CARD_DAO_

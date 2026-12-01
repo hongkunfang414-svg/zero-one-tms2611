@@ -32,7 +32,7 @@ class CarCostCategoryDTO : public oatpp::DTO
 	DTO_INIT(CarCostCategoryDTO, DTO);
 
 	// Cost category ID
-	API_DTO_FIELD_DEFAULT(Int64, categoryId, ZH_WORDS_GETTER("data-selection.field.categoryId"));
+	API_DTO_FIELD_DEFAULT(UInt64, categoryId, ZH_WORDS_GETTER("data-selection.field.categoryId"));
 	// Cost type
 	API_DTO_FIELD_DEFAULT(Int32, costType, ZH_WORDS_GETTER("data-selection.field.costType"));
 	// Cost category name

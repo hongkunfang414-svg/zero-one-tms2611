@@ -20,18 +20,18 @@
 #include "OilCardDAO.h"
 #include "OilCardMapper.h"
 
-std::list<PtrOilCardDO> OilCardDAO::selectNameList(const std::string& driverId, const std::string& enterpriseId)
+std::list<PtrOilCardDO> OilCardDAO::selectNameList(uint64_t driverId, uint64_t enterpriseId)
 {
 	SqlParams params;
 	// Explicit column list, no SELECT *; only valid cards are returned
 	std::string sql =
 		"SELECT oil_card_id, oil_card_no FROM t_oil_card "
 		"WHERE use_driver_id = ? AND deleted_flag = 0 AND disabled_flag = 0";
-	SQLPARAMS_PUSH(params, "s", std::string, driverId);
-	if (!enterpriseId.empty())
+	SQLPARAMS_PUSH(params, "ull", uint64_t, driverId);
+	if (enterpriseId > 0)
 	{
 		sql += " AND enterprise_id = ?";
-		SQLPARAMS_PUSH(params, "s", std::string, enterpriseId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, enterpriseId);
 	}
 	sql += " ORDER BY oil_card_id";
 	return sqlSession->executeQuery<PtrOilCardDO>(sql, OilCardMapper(), params);

@@ -27,7 +27,7 @@ class EmployeeDAO : public BaseDAO
 {
 public:
 	// Query the on-job employee name list, optional fuzzy name and department filter
-	std::list<PtrEmployeeDO> selectNameList(const std::string& actualName, const std::string& departmentId);
+	std::list<PtrEmployeeDO> selectNameList(const std::string& actualName, uint64_t departmentId);
 };
 
 #endif // !_EMPLOYEE_DAO_H_

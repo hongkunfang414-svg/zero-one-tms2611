@@ -82,6 +82,15 @@ namespace
         return value ? std::to_string(requireId(value)) : std::string{};
     }
 
+    uint64_t requireId(const oatpp::UInt64& value)
+    {
+        const auto id = value.getValue(0);
+        if (!id) {
+            invalid();
+        }
+        return id;
+    }
+
     uint64_t nextId()
     {
         return SnowFlake::getInstance()->nextId();
@@ -282,11 +291,11 @@ namespace
             invalid("order.validation.invalid-time");
         }
 
-        order.setShipperId(std::to_string(shipperId));
-        order.setScheduleId(std::to_string(scheduleId));
+        order.setShipperId(shipperId);
+        order.setScheduleId(scheduleId);
         order.setBusinessTypeCode(businessType);
-        order.setContainerBusinessTypeId(optionalId(dto.containerBusinessTypeId));
-        order.setCabinetId(optionalId(dto.cabinetId));
+        order.setContainerBusinessTypeId(dto.containerBusinessTypeId ? dto.containerBusinessTypeId.getValue(0) : 0);
+        order.setCabinetId(dto.cabinetId ? dto.cabinetId.getValue(0) : 0);
         order.setAreaId(area);
         order.setDistance(dto.distance ? std::to_string(distance) : std::string{});
         order.setTaxPoint(taxPoint);
@@ -325,9 +334,9 @@ namespace
 
     void syncGoods(OrderDAO& dao, const OrderAddDTO& dto, const OrderDO& order, uint64_t enterpriseId)
     {
-        const auto orderId = order.getOrderId();
+        const auto orderId = std::to_string(order.getOrderId());
         const auto oldGoods = dao.queryGoods(orderId);
-        const auto referencedIds = dao.queryReferencedGoods(parseId(orderId), enterpriseId);
+        const auto referencedIds = dao.queryReferencedGoods(order.getOrderId(), enterpriseId);
         const std::unordered_set<uint64_t> referenced(referencedIds.begin(), referencedIds.end());
         std::unordered_set<uint64_t> retainedIds;
         for (const auto& input : *dto.goods) {
@@ -396,11 +405,11 @@ namespace
 
     void fillAssignment(OrderAssignmentVO& result, const OrderWaybillRow& row)
     {
-        result.waybillId = std::to_string(row.waybillId);
+        result.waybillId = row.waybillId;
         result.waybillNumber = row.waybillNumber;
-        result.driverId = std::to_string(row.driverId);
+        result.driverId = row.driverId;
         result.driverName = optionalText(row.driverName);
-        result.vehicleId = std::to_string(row.vehicleId);
+        result.vehicleId = row.vehicleId;
         result.vehicleNumber = optionalText(row.vehicleNumber);
     }
 
@@ -437,8 +446,13 @@ namespace
         result.shipperId = order.getShipperId();
         result.scheduleId = order.getScheduleId();
         result.businessTypeCode = order.getBusinessTypeCode();
-        result.containerBusinessTypeId = optionalText(order.getContainerBusinessTypeId());
-        result.cabinetId = optionalText(order.getCabinetId());
+        // The optional business type and cabinet are null when they are not selected
+        if (order.getContainerBusinessTypeId() > 0) {
+            result.containerBusinessTypeId = order.getContainerBusinessTypeId();
+        }
+        if (order.getCabinetId() > 0) {
+            result.cabinetId = order.getCabinetId();
+        }
         result.areaId = optionalText(order.getAreaId());
         if (!order.getDistance().empty()) {
             result.distance = std::stoll(order.getDistance());
@@ -463,14 +477,15 @@ OrderDetailVO::Wrapper OrderService::queryOrderDetail(const OrderDetailQuery::Wr
     const auto actor = authorize(dao, payload, "order:detail");
     dao.beginTransaction();
     const auto record = requireOrder(dao, orderId, actor.enterpriseId);
-    const auto id = record.order->getOrderId();
+    // The goods and path tables store the order id as text
+    const auto orderIdText = std::to_string(record.order->getOrderId());
 
     auto result = OrderDetailVO::createShared();
     fillOrderDetail(*result.get(), record);
     result->goods = {};
-    for (const auto& row : dao.queryGoods(id)) {
+    for (const auto& row : dao.queryGoods(orderIdText)) {
         auto item = OrderGoodsDTO::createShared();
-        item->orderGoodsId = std::to_string(row.orderGoodsId);
+        item->orderGoodsId = row.orderGoodsId;
         item->goodsName = row.goodsName;
         item->goodsType = row.goodsType;
         item->goodsQuantity = row.goodsQuantity;
@@ -480,7 +495,7 @@ OrderDetailVO::Wrapper OrderService::queryOrderDetail(const OrderDetailQuery::Wr
         result->goods->push_back(item);
     }
     result->paths = {};
-    for (const auto& row : dao.queryPaths(id)) {
+    for (const auto& row : dao.queryPaths(orderIdText)) {
         auto item = OrderPathDTO::createShared();
         item->type = row.type;
         item->province = row.province;
@@ -497,8 +512,8 @@ OrderDetailVO::Wrapper OrderService::queryOrderDetail(const OrderDetailQuery::Wr
     result->costs = {};
     for (const auto& row : dao.queryCosts(orderId)) {
         auto item = OrderCostVO::createShared();
-        item->orderCostId = std::to_string(row.orderCostId);
-        item->costItemId = std::to_string(row.costItemId);
+        item->orderCostId = row.orderCostId;
+        item->costItemId = row.costItemId;
         item->costItemType = row.costItemType;
         item->category = row.category;
         item->costItemName = row.costItemName;
@@ -521,23 +536,24 @@ OrderIdentityVO::Wrapper OrderService::addOrder(const OrderAddDTO::Wrapper& dto,
     OrderDAO dao;
     const auto actor = authorize(dao, payload, "order:add");
     OrderDO order;
-    const auto orderId = std::to_string(nextId());
+    const auto orderId = nextId();
     order.setOrderId(orderId);
-    order.setOrderNo("ORD-" + orderId);
-    order.setEnterpriseId(std::to_string(actor.enterpriseId));
+    order.setOrderNo("ORD-" + std::to_string(orderId));
+    order.setEnterpriseId(actor.enterpriseId);
     order.setOrderType(ORDINARY_ORDER);
     order.setStatus(WAITING_ORDER);
-    order.setCreateUserId(std::to_string(actor.employeeId));
+    order.setCreateUserId(actor.employeeId);
     order.setCreateUserName(actor.name);
 
     dao.beginTransaction();
-    const auto paths = convertPaths(dao, *dto.get(), orderId);
+    const auto orderIdText = std::to_string(orderId);
+    const auto paths = convertPaths(dao, *dto.get(), orderIdText);
     applyOrderFields(dao, order, *dto.get(), actor, paths);
     dao.insertOrder(order);
     for (const auto& goods : *dto->goods) {
-        dao.insertGoods(convertGoods(*goods.get(), orderId, nextId()));
+        dao.insertGoods(convertGoods(*goods.get(), orderIdText, nextId()));
     }
-    dao.replacePaths(orderId, paths);
+    dao.replacePaths(orderIdText, paths);
     auto result = identity(order);
     dao.commit();
     return result;
@@ -562,13 +578,15 @@ OrderIdentityVO::Wrapper OrderService::modifyOrder(const OrderModifyDTO::Wrapper
         reject("order.validation.not-editable", 409);
     }
 
-    auto paths = convertPaths(dao, *dto.get(), order.getOrderId());
-    retainCoordinates(paths, dao.queryPaths(order.getOrderId()));
+    // The goods and path tables store the order id as text
+    const auto orderIdText = std::to_string(order.getOrderId());
+    auto paths = convertPaths(dao, *dto.get(), orderIdText);
+    retainCoordinates(paths, dao.queryPaths(orderIdText));
     applyOrderFields(dao, order, *dto.get(), actor, paths);
-    order.setUpdateUserId(std::to_string(actor.employeeId));
+    order.setUpdateUserId(actor.employeeId);
     dao.updateOrder(order);
     syncGoods(dao, *dto.get(), order, actor.enterpriseId);
-    dao.replacePaths(order.getOrderId(), paths);
+    dao.replacePaths(orderIdText, paths);
     auto result = identity(order);
     dao.commit();
     return result;
@@ -610,8 +628,10 @@ OrderAssignDriverVO::Wrapper OrderService::assignDriver(const OrderAssignDriverD
     if (!assignment) {
         invalid("order.validation.invalid-assignment");
     }
-    const auto goods = dao.queryGoods(order.getOrderId());
-    const auto paths = dao.queryPaths(order.getOrderId());
+    // The goods and path tables store the order id as text
+    const auto orderIdText = std::to_string(order.getOrderId());
+    const auto goods = dao.queryGoods(orderIdText);
+    const auto paths = dao.queryPaths(orderIdText);
     const auto hasPath = [&paths](int32_t type) {
         return std::any_of(paths.begin(), paths.end(),
             [type](const OrderPathDO& path) { return path.type == type; });

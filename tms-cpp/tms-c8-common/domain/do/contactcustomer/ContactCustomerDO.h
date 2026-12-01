@@ -14,41 +14,6 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
-#ifndef _CONTACT_CUSTOMER_DO_H_
-#define _CONTACT_CUSTOMER_DO_H_
 
-#include "../DoInclude.h"
-#include <cstdint>
-
-class ContactCustomerDO : public BaseDO
-{
-    MYSQL_SYNTHESIZE(uint64_t, contactId, ContactId);
-    MYSQL_SYNTHESIZE(string, contactName, ContactName);
-    MYSQL_SYNTHESIZE(string, contactPhone, ContactPhone);
-    MYSQL_SYNTHESIZE(string, contactContent, ContactContent);
-    MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
-    MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
-    MYSQL_SYNTHESIZE(int32_t, createUserType, CreateUserType);
-    MYSQL_SYNTHESIZE(string, createUserTypeDesc, CreateUserTypeDesc);
-    MYSQL_SYNTHESIZE(string, createTime, CreateTime);
-    MYSQL_SYNTHESIZE(string, updateTime, UpdateTime);
-
-public:
-    ContactCustomerDO() : BaseDO("t_contact_customer")
-    {
-        MYSQL_ADD_FIELD_PK("contact_id", "ull", contactId);
-        MYSQL_ADD_FIELD("contact_name", "s", contactName);
-        MYSQL_ADD_FIELD("contact_phone", "s", contactPhone);
-        MYSQL_ADD_FIELD("contact_content", "s", contactContent);
-        MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
-        MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
-        MYSQL_ADD_FIELD("create_user_type", "i", createUserType);
-        MYSQL_ADD_FIELD("create_user_type_desc", "s", createUserTypeDesc);
-        MYSQL_ADD_FIELD("create_time", "dt", createTime);
-        MYSQL_ADD_FIELD("update_time", "dt", updateTime);
-    }
-};
-
-typedef std::shared_ptr<ContactCustomerDO> PtrContactCustomerDO;
-
-#endif // !_CONTACT_CUSTOMER_DO_H_
+// Deprecated: the customer service message is stored in t_feedback by FeedbackDO.
+// Keep this file only to avoid breaking stale includes, do not add a DO for it.

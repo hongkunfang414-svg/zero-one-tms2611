@@ -75,7 +75,7 @@ class CompleteWaybillDTO : public oatpp::DTO
 	DTO_INIT(CompleteWaybillDTO, DTO);
 
 	// Waybill id, primary key of table t_waybill
-	DTO_FIELD(String, waybillId) = "1900000000000000001";
+	DTO_FIELD(UInt64, waybillId) = 1900000000000000001;
 	DTO_FIELD_INFO(waybillId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 		info->required = true;
@@ -95,9 +95,7 @@ public:
 	 */
 	std::string validate()
 	{
-		if (!waybillId || waybillId->empty())
-			return "waybillId invalidate.";
-		if (waybillId->find_first_not_of("0123456789") != std::string::npos)
+		if (!waybillId || waybillId.getValue(0) == 0)
 			return "waybillId invalidate.";
 		if (!completeTime || completeTime->empty())
 			return "completeTime invalidate.";

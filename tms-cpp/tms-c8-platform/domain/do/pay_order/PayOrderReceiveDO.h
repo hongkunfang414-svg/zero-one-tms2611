@@ -29,16 +29,16 @@
  */
 class PayOrderReceiveDO : public BaseDO
 {
-	MYSQL_SYNTHESIZE(string, payOrderReceiveId, PayOrderReceiveId);
-	MYSQL_SYNTHESIZE(string, payOrderId, PayOrderId);
+	MYSQL_SYNTHESIZE(uint64_t, payOrderReceiveId, PayOrderReceiveId);
+	MYSQL_SYNTHESIZE(uint64_t, payOrderId, PayOrderId);
 	MYSQL_SYNTHESIZE(string, receiveBankName, ReceiveBankName);
 	MYSQL_SYNTHESIZE(string, receiveAccountName, ReceiveAccountName);
 	MYSQL_SYNTHESIZE(string, receiveBankAccount, ReceiveBankAccount);
 public:
 	PayOrderReceiveDO() : BaseDO("t_pay_order_receive")
 	{
-		MYSQL_ADD_FIELD_PK("pay_order_receive_id", "s", payOrderReceiveId);
-		MYSQL_ADD_FIELD("pay_order_id", "s", payOrderId);
+		MYSQL_ADD_FIELD_PK("pay_order_receive_id", "ull", payOrderReceiveId);
+		MYSQL_ADD_FIELD("pay_order_id", "ull", payOrderId);
 		MYSQL_ADD_FIELD_NULLABLE("receive_bank_name", "s", receiveBankName, true);
 		MYSQL_ADD_FIELD_NULLABLE("receive_account_name", "s", receiveAccountName, true);
 		MYSQL_ADD_FIELD_NULLABLE("receive_bank_account", "s", receiveBankAccount, true);

@@ -27,7 +27,7 @@ class DriverBankDAO : public BaseDAO
 {
 public:
 	// Query the valid bank card name list of the given driver, default card first
-	std::list<PtrDriverBankDO> selectNameList(const std::string& driverId);
+	std::list<PtrDriverBankDO> selectNameList(uint64_t driverId);
 };
 
 #endif // !_DRIVER_BANK_DAO_H_

@@ -29,11 +29,11 @@ public:
     PtrFlowInstanceDO mapper(ResultSet* resultSet) const override
     {
         auto row = std::make_shared<FlowInstanceDO>();
-        row->setInstanceId(resultSet->getString("instance_id"));
+        row->setInstanceId(resultSet->getUInt64("instance_id"));
         row->setFlowType(resultSet->getInt("flow_type"));
         row->setAuditStatus(resultSet->getInt("audit_status"));
 
-        row->setCurrentTaskId(resultSet->getString("current_task_id"));
+        row->setCurrentTaskId(resultSet->getUInt64("current_task_id"));
         row->setCurrentTaskName(resultSet->getString("current_task_name"));
         row->setCurrentHandlerNames(resultSet->getString("current_handler_names"));
 

@@ -72,7 +72,7 @@ ModifyLeadSealVO::Wrapper WaybillLeadSealService::modifyLeadSeal(
 	dao.updateLeadSealNumber(waybillId, leadSealNumber, now);
 
 	auto result = ModifyLeadSealVO::createShared();
-	result->waybillId = static_cast<v_int64>(waybillId);
+	result->waybillId = static_cast<v_uint64>(waybillId);
 	result->leadSealNumber = leadSealNumber;
 	result->updateTime = now;
 	return result;

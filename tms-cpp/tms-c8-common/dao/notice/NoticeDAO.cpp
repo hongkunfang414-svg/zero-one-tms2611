@@ -89,14 +89,8 @@ std::string NoticeDAO::queryConditionBuilder(const NoticeQuery::Wrapper& query,
         condition += " AND LOCATE(?, n.title) > 0";
         SQLPARAMS_PUSH(params, "s", std::string, title);
     }
-    if (query->noticeTypeId) {
-        const auto& value = *query->noticeTypeId;
-        std::uint64_t noticeTypeId = 0;
-        const auto* end = value.data() + value.size();
-        const auto parsed = std::from_chars(value.data(), end, noticeTypeId);
-        if (parsed.ec != std::errc{} || parsed.ptr != end) {
-            throw std::invalid_argument("Invalid notice type ID");
-        }
+    const uint64_t noticeTypeId = query->noticeTypeId.getValue(0);
+    if (noticeTypeId > 0) {
         condition += " AND n.notice_type_id = ?";
         SQLPARAMS_PUSH(params, "ull", uint64_t, noticeTypeId);
     }

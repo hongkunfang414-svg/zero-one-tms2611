@@ -33,7 +33,7 @@ class ModifyLeadSealVO : public oatpp::DTO
 	DTO_INIT(ModifyLeadSealVO, DTO);
 
 	// Waybill ID
-	DTO_FIELD(Int64, waybillId) = 10001;
+	DTO_FIELD(UInt64, waybillId) = 10001;
 	DTO_FIELD_INFO(waybillId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 	}

@@ -36,7 +36,7 @@ class PayableSettlementVO : public oatpp::DTO
 	DTO_INIT(PayableSettlementVO, DTO);
 
 	// Waybill id
-	DTO_FIELD(String, waybillId) = "1900000000000000001";
+	DTO_FIELD(UInt64, waybillId) = 1900000000000000001;
 	DTO_FIELD_INFO(waybillId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 	}

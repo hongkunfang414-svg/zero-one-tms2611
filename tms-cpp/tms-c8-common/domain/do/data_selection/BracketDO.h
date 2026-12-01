@@ -25,13 +25,13 @@
 
 class BracketDO : public BaseDO
 {
-    MYSQL_SYNTHESIZE(std::string, bracketId, BracketId);
+    MYSQL_SYNTHESIZE(uint64_t, bracketId, BracketId);
     MYSQL_SYNTHESIZE(std::string, bracketNo, BracketNo);
     MYSQL_SYNTHESIZE(std::string, bracketType, BracketType);
 public:
     BracketDO() : BaseDO("t_bracket")
     {
-		MYSQL_ADD_FIELD_PK("bracket_id","s",bracketId);
+		MYSQL_ADD_FIELD_PK("bracket_id", "ull", bracketId);
 		MYSQL_ADD_FIELD("bracket_no", "s", bracketNo);
 		MYSQL_ADD_FIELD("type", "s", bracketType);
     }

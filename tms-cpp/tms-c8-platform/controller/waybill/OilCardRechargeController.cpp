@@ -48,8 +48,8 @@ OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 	try
 	{
 		auto vo = WaybillStatusService().oilCardRecharge(
-			std::string(dto->waybillId->c_str()),
-			std::string(dto->oilCardId->c_str()),
+			dto->waybillId.getValue(0),
+			dto->oilCardId.getValue(0),
 			dto->remark ? std::string(dto->remark->c_str()) : std::string(),
 			payload.getId(), payload.getUsername());
 		jvo->success(vo);

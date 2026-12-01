@@ -23,25 +23,25 @@
 
 namespace
 {
-    constexpr const char* EXAMPLE_DRIVER_ID = "40001";
-    constexpr const char* EXAMPLE_VEHICLE_ID = "50001";
-    constexpr const char* EXAMPLE_ORDER_GOODS_ID = "70001";
+    constexpr uint64_t EXAMPLE_DRIVER_ID = 40001;
+    constexpr uint64_t EXAMPLE_VEHICLE_ID = 50001;
+    constexpr uint64_t EXAMPLE_ORDER_GOODS_ID = 70001;
     constexpr const char* EXAMPLE_UPDATE_TIME = "2026-11-20 09:30:00";
     constexpr v_int32 LOAD_PATH_TYPE = 20;
     constexpr v_int32 UNLOAD_PATH_TYPE = 30;
 
-    oatpp::String formatOrderNo(const oatpp::String& orderId)
+    oatpp::String formatOrderNo(uint64_t orderId)
     {
-        return "ORD-" + *orderId;
+        return oatpp::String("ORD-" + std::to_string(orderId));
     }
 
     void fillOrderExample(OrderAddDTO& order)
     {
-        order.shipperId = "20001";
-        order.scheduleId = "30001";
+        order.shipperId = 20001;
+        order.scheduleId = 30001;
         order.businessTypeCode = 10;
-        order.containerBusinessTypeId = "1001";
-        order.cabinetId = "1101";
+        order.containerBusinessTypeId = 1001;
+        order.cabinetId = 1101;
         order.areaId = "310115";
         order.distance = 85;
         order.loadTime = "2026-11-21 08:00:00";
@@ -88,10 +88,10 @@ namespace
         order.paths = {loadPath, unloadPath};
     }
 
-    void fillAssignmentExample(OrderAssignmentVO& assignment, const oatpp::String& driverId,
-        const oatpp::String& vehicleId)
+    void fillAssignmentExample(OrderAssignmentVO& assignment, uint64_t driverId,
+        uint64_t vehicleId)
     {
-        assignment.waybillId = "60001";
+        assignment.waybillId = 60001;
         assignment.waybillNumber = "WB-60001";
         assignment.driverId = driverId;
         assignment.driverName = "Demo Driver";
@@ -123,7 +123,7 @@ namespace
     }
 }
 
-OrderDetailQuery::Wrapper OrderController::buildDetailQuery(const String& orderId)
+OrderDetailQuery::Wrapper OrderController::buildDetailQuery(const UInt64& orderId)
 {
     auto query = OrderDetailQuery::createShared();
     query->orderId = orderId;
@@ -156,7 +156,7 @@ OrderAssignDriverDTO::Wrapper OrderController::createAssignDriverExample()
     return dto;
 }
 
-OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const String& orderId)
+OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(uint64_t orderId)
 {
     auto detail = OrderDetailVO::createShared();
     fillOrderExample(*detail.get());
@@ -177,8 +177,8 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Strin
     detail->goods->front()->goodsRemainQuantity = 20;
 
     auto cost = OrderCostVO::createShared();
-    cost->orderCostId = "80001";
-    cost->costItemId = "81001";
+    cost->orderCostId = 80001;
+    cost->costItemId = 81001;
     cost->costItemType = 1;
     cost->category = 1;
     cost->costItemName = "Loading fee";
@@ -194,7 +194,7 @@ OrderDetailJsonVO::Wrapper OrderController::createOrderDetailExample(const Strin
     return result;
 }
 
-OrderIdentityJsonVO::Wrapper OrderController::createOrderIdentityExample(const String& orderId)
+OrderIdentityJsonVO::Wrapper OrderController::createOrderIdentityExample(uint64_t orderId)
 {
     auto order = OrderIdentityVO::createShared();
     order->orderId = orderId;

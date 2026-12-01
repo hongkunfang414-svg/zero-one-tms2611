@@ -28,11 +28,11 @@
 class WaybillReceiveCostDO : public BaseDO
 {
 	// Waybill receive cost ID
-	MYSQL_SYNTHESIZE(int64_t, waybillReceiveCostId, WaybillReceiveCostId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillReceiveCostId, WaybillReceiveCostId);
 	// Waybill ID
-	MYSQL_SYNTHESIZE(int64_t, waybillId, WaybillId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillId, WaybillId);
 	// Cost item ID
-	MYSQL_SYNTHESIZE(int64_t, costItemId, CostItemId);
+	MYSQL_SYNTHESIZE(uint64_t, costItemId, CostItemId);
 	// Cost item type
 	MYSQL_SYNTHESIZE(int, costItemType, CostItemType);
 	// Cost item category
@@ -51,9 +51,9 @@ class WaybillReceiveCostDO : public BaseDO
 public:
 	WaybillReceiveCostDO() : BaseDO("t_waybill_receive_cost")
 	{
-		MYSQL_ADD_FIELD_PK("waybill_receive_cost_id", "ll", waybillReceiveCostId);
-		MYSQL_ADD_FIELD("waybill_id", "ll", waybillId);
-		MYSQL_ADD_FIELD("cost_item_id", "ll", costItemId);
+		MYSQL_ADD_FIELD_PK("waybill_receive_cost_id", "ull", waybillReceiveCostId);
+		MYSQL_ADD_FIELD("waybill_id", "ull", waybillId);
+		MYSQL_ADD_FIELD("cost_item_id", "ull", costItemId);
 		MYSQL_ADD_FIELD("cost_item_type", "i", costItemType);
 		MYSQL_ADD_FIELD("cost_item_category", "i", costItemCategory);
 		MYSQL_ADD_FIELD("cost_item_name", "s", costItemName);

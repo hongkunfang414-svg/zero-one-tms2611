@@ -29,11 +29,11 @@
 class CabinetTypeDO : public BaseDO
 {
 	// Cabinet type ID
-	MYSQL_SYNTHESIZE(string, cabinetId, CabinetId);
+	MYSQL_SYNTHESIZE(uint64_t, cabinetId, CabinetId);
 	// Cabinet type name, for example 20GP or 40HQ
 	MYSQL_SYNTHESIZE(string, cabinetName, CabinetName);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Cabinet tare weight
 	MYSQL_SYNTHESIZE(string, tare, Tare);
 	// Default flag
@@ -43,7 +43,7 @@ class CabinetTypeDO : public BaseDO
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Update time
@@ -54,14 +54,14 @@ class CabinetTypeDO : public BaseDO
 public:
 	CabinetTypeDO() : BaseDO("t_material_cabinet")
 	{
-		MYSQL_ADD_FIELD_PK("cabinet_id", "s", cabinetId);
+		MYSQL_ADD_FIELD_PK("cabinet_id", "ull", cabinetId);
 		MYSQL_ADD_FIELD("cabinet_name", "s", cabinetName);
-		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "s", enterpriseId, true);
+		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "ull", enterpriseId, true);
 		MYSQL_ADD_FIELD("tare", "s", tare);
 		MYSQL_ADD_FIELD("default_flag", "i", defaultFlag);
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_name", "s", createUserName, true);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);

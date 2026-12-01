@@ -16,38 +16,7 @@
 #include "stdafx.h"
 #include "ContactCustomerService.h"
 
-#include "dao/contactcustomer/ContactCustomerDAO.h"
-#include "domain/do/contactcustomer/ContactCustomerDO.h"
-#include "SimpleDateTimeFormat.h"
-
-namespace
-{
-    uint64_t parseUserId(const std::string& userId)
-    {
-        if (userId.empty())
-        {
-            throw std::invalid_argument("user id is missing");
-        }
-        try
-        {
-            std::size_t parsed = 0;
-            const uint64_t value = std::stoull(userId, &parsed);
-            if (parsed != userId.size() || value == 0)
-            {
-                throw std::invalid_argument("user id is invalid");
-            }
-            return value;
-        }
-        catch (const std::invalid_argument&)
-        {
-            throw;
-        }
-        catch (const std::out_of_range&)
-        {
-            throw std::invalid_argument("user id is invalid");
-        }
-    }
-}
+#include "service/feedback/FeedbackService.h"
 
 std::string ContactCustomerService::submit(const ContactCustomerSubmitDTO::Wrapper& dto, const PayloadDTO& payload)
 {
@@ -62,26 +31,6 @@ std::string ContactCustomerService::submit(const ContactCustomerSubmitDTO::Wrapp
         throw std::invalid_argument(error);
     }
 
-    const uint64_t userId = parseUserId(payload.getId());
-
-    ContactCustomerDO data;
-    data.setContactName(dto->name.getValue(""));
-    data.setContactPhone(dto->phone.getValue(""));
-    data.setContactContent(dto->content.getValue(""));
-    data.setCreateUserId(userId);
-    data.setCreateUserName(payload.getUsername());
-    data.setCreateUserType(payload.getUserType());
-    data.setCreateUserTypeDesc(payload.getUserTypeDesc());
-
-    const std::string now = SimpleDateTimeFormat::format();
-    data.setCreateTime(now);
-    data.setUpdateTime(now);
-
-    ContactCustomerDAO dao;
-    const uint64_t contactId = dao.insertOne(data);
-    if (contactId == 0)
-    {
-        throw std::runtime_error("contact customer insert failed");
-    }
-    return std::to_string(contactId);
+    // The message is stored in t_feedback, the login user is identified by the token
+    return FeedbackService().submitMessage(dto->content.getValue(""), payload);
 }

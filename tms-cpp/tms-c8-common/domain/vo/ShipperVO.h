@@ -32,7 +32,7 @@ class ShipperVO : public oatpp::DTO
 	DTO_INIT(ShipperVO, DTO);
 
 	// Shipper ID
-	API_DTO_FIELD_REQUIRE(Int64, shipperId, ZH_WORDS_GETTER("data-selection.field.shipperId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, shipperId, ZH_WORDS_GETTER("data-selection.field.shipperId"), true);
 	// Shipper name
 	API_DTO_FIELD_REQUIRE(String, consignor, ZH_WORDS_GETTER("data-selection.field.consignor"), true);
 

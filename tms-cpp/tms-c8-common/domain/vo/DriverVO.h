@@ -32,7 +32,7 @@ class DriverVO : public oatpp::DTO
 	DTO_INIT(DriverVO, DTO);
 
 	// Driver ID
-	API_DTO_FIELD_REQUIRE(Int64, driverId, ZH_WORDS_GETTER("data-selection.field.driverId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, driverId, ZH_WORDS_GETTER("data-selection.field.driverId"), true);
 	// Driver name
 	API_DTO_FIELD_REQUIRE(String, driverName, ZH_WORDS_GETTER("data-selection.field.driverName"), true);
 	// Driver telephone

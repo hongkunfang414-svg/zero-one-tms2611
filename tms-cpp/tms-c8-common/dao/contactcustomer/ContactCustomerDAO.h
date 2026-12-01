@@ -14,24 +14,6 @@
  See the License for the specific language governing permissions and
  limitations under the License.
 */
-#ifndef _CONTACT_CUSTOMER_DAO_H_
-#define _CONTACT_CUSTOMER_DAO_H_
 
-#include "BaseDAO.h"
-#include "domain/do/contactcustomer/ContactCustomerDO.h"
-
-class ContactCustomerDAO : public BaseDAO
-{
-public:
-    /**
-     * Insert one contact customer record, primary key is auto increment.
-     * @param data contact customer data
-     * @return generated primary key value, 0 means insert failed
-     */
-    uint64_t insertOne(const ContactCustomerDO& data)
-    {
-        return BaseDAO::insertAutoPk(data);
-    }
-};
-
-#endif // !_CONTACT_CUSTOMER_DAO_H_
+// Deprecated: use FeedbackService to submit a customer service message,
+// the record is stored in t_feedback.

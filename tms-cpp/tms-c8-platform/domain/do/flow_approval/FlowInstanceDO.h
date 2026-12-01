@@ -24,18 +24,18 @@
 
 class FlowInstanceDO : public BaseDO
 {
-    MYSQL_SYNTHESIZE(std::string, instanceId, InstanceId);
-    MYSQL_SYNTHESIZE(std::string, flowId, FlowId);
-    MYSQL_SYNTHESIZE(std::string, enterpriseId, EnterpriseId);
+    MYSQL_SYNTHESIZE(uint64_t, instanceId, InstanceId);
+    MYSQL_SYNTHESIZE(uint64_t, flowId, FlowId);
+    MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
     MYSQL_SYNTHESIZE(int, flowType, FlowType);
     MYSQL_SYNTHESIZE(int, auditStatus, AuditStatus);
-    MYSQL_SYNTHESIZE(std::string, initiatorId, InitiatorId);
-    MYSQL_SYNTHESIZE(std::string, currentTaskId, CurrentTaskId);
+    MYSQL_SYNTHESIZE(uint64_t, initiatorId, InitiatorId);
+    MYSQL_SYNTHESIZE(uint64_t, currentTaskId, CurrentTaskId);
     MYSQL_SYNTHESIZE(std::string, currentTaskName, CurrentTaskName);
     MYSQL_SYNTHESIZE(std::string, currentHandlers, CurrentHandlers);
     MYSQL_SYNTHESIZE(std::string, currentHandlerNames, CurrentHandlerNames);
     MYSQL_SYNTHESIZE(std::string, currentOperateCode, CurrentOperateCode);
-    MYSQL_SYNTHESIZE(std::string, businessId, BusinessId);
+    MYSQL_SYNTHESIZE(uint64_t, businessId, BusinessId);
     MYSQL_SYNTHESIZE(std::string, businessCode, BusinessCode);
     MYSQL_SYNTHESIZE(std::string, businessData, BusinessData);
 
@@ -68,18 +68,18 @@ class FlowInstanceDO : public BaseDO
 public:
     FlowInstanceDO() : BaseDO("t_flow_instance")
     {
-        MYSQL_ADD_FIELD_PK("instance_id", "s", instanceId);
-        MYSQL_ADD_FIELD("flow_id", "s", flowId);
-        MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
+        MYSQL_ADD_FIELD_PK("instance_id", "ull", instanceId);
+        MYSQL_ADD_FIELD("flow_id", "ull", flowId);
+        MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
         MYSQL_ADD_FIELD("flow_type", "i", flowType);
         MYSQL_ADD_FIELD("audit_status", "i", auditStatus);
-        MYSQL_ADD_FIELD("initiator_id", "s", initiatorId);
-        MYSQL_ADD_FIELD("current_task_id", "s", currentTaskId);
+        MYSQL_ADD_FIELD("initiator_id", "ull", initiatorId);
+        MYSQL_ADD_FIELD("current_task_id", "ull", currentTaskId);
         MYSQL_ADD_FIELD("current_task_name", "s", currentTaskName);
         MYSQL_ADD_FIELD("current_handlers", "s", currentHandlers);
         MYSQL_ADD_FIELD("current_handler_names", "s", currentHandlerNames);
         MYSQL_ADD_FIELD("current_operate_code", "s", currentOperateCode);
-        MYSQL_ADD_FIELD_NULLABLE("business_id", "s", businessId, true);
+        MYSQL_ADD_FIELD_NULLABLE("business_id", "ull", businessId, true);
         MYSQL_ADD_FIELD_NULLABLE("business_code", "s", businessCode, true);
         MYSQL_ADD_FIELD("business_data", "s", businessData);
 

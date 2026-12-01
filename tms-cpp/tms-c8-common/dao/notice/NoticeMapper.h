@@ -31,10 +31,10 @@ public:
     PtrNoticeDO mapper(ResultSet* row) const override
     {
         auto notice = make_shared<NoticeDO>();
-        notice->setNoticeId(string(row->getString("notice_id")));
-        notice->setTitle(string(row->getString("title")));
-        notice->setNoticeTypeId(string(row->getString("notice_type_id")));
-        notice->setPublishTime(string(row->getString("publish_time")));
+        notice->setNoticeId(row->getUInt64("notice_id"));
+        notice->setTitle(row->getString("title"));
+        notice->setNoticeTypeId(row->getUInt64("notice_type_id"));
+        notice->setPublishTime(row->getString("publish_time"));
         if (!row->isNull("author")) {
             notice->setAuthor(string(row->getString("author")));
         }

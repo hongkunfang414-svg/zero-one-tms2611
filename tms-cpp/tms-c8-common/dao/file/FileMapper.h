@@ -30,7 +30,7 @@ public:
 	PtrFileDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<FileDO>();
-		data->setFileId(resultSet->getString("file_id"));
+		data->setFileId(resultSet->getUInt64("file_id"));
 		data->setFileKey(resultSet->getString("file_key"));
 		return data;
 	}

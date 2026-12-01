@@ -30,7 +30,7 @@
 class WaybillListDO : public BaseDO
 {
 	// Waybill ID
-	MYSQL_SYNTHESIZE(int64_t, waybillId, WaybillId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillId, WaybillId);
 	// Waybill number
 	MYSQL_SYNTHESIZE(string, waybillNumber, WaybillNumber);
 	// Waybill status
@@ -38,27 +38,27 @@ class WaybillListDO : public BaseDO
 	// Audit status
 	MYSQL_SYNTHESIZE(int, auditStatus, AuditStatus);
 	// Order ID
-	MYSQL_SYNTHESIZE(int64_t, orderId, OrderId);
+	MYSQL_SYNTHESIZE(uint64_t, orderId, OrderId);
 	// Shipper ID
-	MYSQL_SYNTHESIZE(int64_t, shipperId, ShipperId);
+	MYSQL_SYNTHESIZE(uint64_t, shipperId, ShipperId);
 	// Shipper name, from t_shipper
 	MYSQL_SYNTHESIZE(string, shipperName, ShipperName);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(int64_t, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Order type
 	MYSQL_SYNTHESIZE(int, orderType, OrderType);
 	// Driver ID
-	MYSQL_SYNTHESIZE(int64_t, driverId, DriverId);
+	MYSQL_SYNTHESIZE(uint64_t, driverId, DriverId);
 	// Driver name, from t_driver
 	MYSQL_SYNTHESIZE(string, driverName, DriverName);
 	// Driver telephone, from t_driver
 	MYSQL_SYNTHESIZE(string, driverTelephone, DriverTelephone);
 	// Vehicle ID
-	MYSQL_SYNTHESIZE(int64_t, vehicleId, VehicleId);
+	MYSQL_SYNTHESIZE(uint64_t, vehicleId, VehicleId);
 	// Vehicle number, from t_vehicle
 	MYSQL_SYNTHESIZE(string, vehicleNumber, VehicleNumber);
 	// Fleet ID
-	MYSQL_SYNTHESIZE(int64_t, fleetId, FleetId);
+	MYSQL_SYNTHESIZE(uint64_t, fleetId, FleetId);
 	// Fleet name, from t_fleet
 	MYSQL_SYNTHESIZE(string, fleetName, FleetName);
 	// Receive amount
@@ -99,17 +99,17 @@ class WaybillListDO : public BaseDO
 public:
 	WaybillListDO() : BaseDO("t_waybill")
 	{
-		MYSQL_ADD_FIELD_PK("waybill_id", "ll", waybillId);
+		MYSQL_ADD_FIELD_PK("waybill_id", "ull", waybillId);
 		MYSQL_ADD_FIELD("waybill_number", "s", waybillNumber);
 		MYSQL_ADD_FIELD("waybill_status", "i", waybillStatus);
 		MYSQL_ADD_FIELD("audit_status", "i", auditStatus);
-		MYSQL_ADD_FIELD("order_id", "ll", orderId);
-		MYSQL_ADD_FIELD("shipper_id", "ll", shipperId);
-		MYSQL_ADD_FIELD("enterprise_id", "ll", enterpriseId);
+		MYSQL_ADD_FIELD("order_id", "ull", orderId);
+		MYSQL_ADD_FIELD("shipper_id", "ull", shipperId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
 		MYSQL_ADD_FIELD("order_type", "i", orderType);
-		MYSQL_ADD_FIELD("driver_id", "ll", driverId);
-		MYSQL_ADD_FIELD("vehicle_id", "ll", vehicleId);
-		MYSQL_ADD_FIELD("fleet_id", "ll", fleetId);
+		MYSQL_ADD_FIELD("driver_id", "ull", driverId);
+		MYSQL_ADD_FIELD("vehicle_id", "ull", vehicleId);
+		MYSQL_ADD_FIELD("fleet_id", "ull", fleetId);
 		MYSQL_ADD_FIELD("pay_status", "i", payStatus);
 		MYSQL_ADD_FIELD("settle_type", "i", settleType);
 		MYSQL_ADD_FIELD("settle_mode", "i", settleMode);

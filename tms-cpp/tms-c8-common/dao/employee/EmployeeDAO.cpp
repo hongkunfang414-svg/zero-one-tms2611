@@ -20,7 +20,7 @@
 #include "EmployeeDAO.h"
 #include "EmployeeMapper.h"
 
-std::list<PtrEmployeeDO> EmployeeDAO::selectNameList(const std::string& actualName, const std::string& departmentId)
+std::list<PtrEmployeeDO> EmployeeDAO::selectNameList(const std::string& actualName, uint64_t departmentId)
 {
 	SqlParams params;
 	// Explicit column list, no SELECT *; deleted, disabled and resigned employees are excluded
@@ -33,10 +33,10 @@ std::list<PtrEmployeeDO> EmployeeDAO::selectNameList(const std::string& actualNa
 		const std::string keyword = "%" + actualName + "%";
 		SQLPARAMS_PUSH(params, "s", std::string, keyword);
 	}
-	if (!departmentId.empty())
+	if (departmentId > 0)
 	{
 		sql += " AND department_id = ?";
-		SQLPARAMS_PUSH(params, "s", std::string, departmentId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, departmentId);
 	}
 	// Safety cap to avoid oversized responses on empty conditions
 	sql += " ORDER BY employee_id LIMIT 1000";

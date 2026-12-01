@@ -1,4 +1,22 @@
 
+/*
+ Copyright Zero One Star. All rights reserved.
+
+ @Author: mooon
+ @Date: 2026/11/25 18:00:00
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      https://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
 #include "stdafx.h"
 #include "NoticeController.h"
 #include "service/notice/NoticeService.h"
@@ -95,7 +113,7 @@ NoticePageJsonVO::Wrapper NoticeController::execQueryAllNotices(const NoticeQuer
     return result;
 }
 
-NoticeDetailJsonVO::Wrapper NoticeController::execQueryOneNotice(const String& noticeId,
+NoticeDetailJsonVO::Wrapper NoticeController::execQueryOneNotice(const UInt64& noticeId,
     const std::shared_ptr<oatpp::web::protocol::http::incoming::Request>& request,
     const std::shared_ptr<CustomerAuthorizeObject>& authObject)
 {
@@ -106,11 +124,8 @@ NoticeDetailJsonVO::Wrapper NoticeController::execQueryOneNotice(const String& n
         return result;
     }
 
-    const auto id = noticeId.getValue("");
-    std::uint64_t numericId = 0;
-    const auto* end = id.data() + id.size();
-    const auto parsed = std::from_chars(id.data(), end, numericId);
-    if (parsed.ec != std::errc{} || parsed.ptr != end || numericId == 0) {
+    const std::uint64_t numericId = noticeId.getValue(0);
+    if (numericId == 0) {
         result->init(nullptr, RS_PARAMS_INVALID);
         return result;
     }
@@ -123,7 +138,7 @@ NoticeDetailJsonVO::Wrapper NoticeController::execQueryOneNotice(const String& n
     }
 
     try {
-        auto detail = NoticeService().getNoticeDetail(noticeId, payload,
+        auto detail = NoticeService().getNoticeDetail(numericId, payload,
             resolveClientIp(request), resolveUserAgent(request));
         if (!detail) {
             result->init(nullptr, RS_FAIL);

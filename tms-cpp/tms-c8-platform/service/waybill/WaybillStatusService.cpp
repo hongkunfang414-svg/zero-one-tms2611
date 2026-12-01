@@ -26,9 +26,11 @@
 #include "dao/oil_card_recharge/OilCardRechargeApplyDAO.h"
 #include "domain/do/oil_card_recharge/OilCardRechargeApplyDO.h"
 #include "id/SnowFlake.h"
+#include <cstdint>
 #include <stdexcept>
+#include <string>
 
-CompleteWaybillVO::Wrapper WaybillStatusService::completeWaybill(const std::string& waybillId,
+CompleteWaybillVO::Wrapper WaybillStatusService::completeWaybill(uint64_t waybillId,
 	const std::string& completeTime)
 {
 	WaybillStatusDAO dao;
@@ -49,7 +51,7 @@ CompleteWaybillVO::Wrapper WaybillStatusService::completeWaybill(const std::stri
 	update.setCompleteTime(completeTime);
 
 	// The status is checked again in the where clause, so two requests can not both succeed
-	std::string where = "waybill_id = " + waybillId +
+	std::string where = "waybill_id = " + std::to_string(waybillId) +
 		" AND waybill_status = " + std::to_string(STATUS_TRANSPORTING);
 	if (dao.update(update, where) != 1)
 		throw std::runtime_error("waybill status has been changed, please refresh.");
@@ -63,7 +65,7 @@ CompleteWaybillVO::Wrapper WaybillStatusService::completeWaybill(const std::stri
 	return vo;
 }
 
-CancelWaybillVO::Wrapper WaybillStatusService::cancelWaybill(const std::string& waybillId)
+CancelWaybillVO::Wrapper WaybillStatusService::cancelWaybill(uint64_t waybillId)
 {
 	WaybillStatusDAO dao;
 
@@ -82,7 +84,7 @@ CancelWaybillVO::Wrapper WaybillStatusService::cancelWaybill(const std::string& 
 	update.setWaybillStatus(STATUS_CANCELLED);
 
 	// The status is checked again in the where clause, so two requests can not both succeed
-	std::string where = "waybill_id = " + waybillId +
+	std::string where = "waybill_id = " + std::to_string(waybillId) +
 		" AND waybill_status <> " + std::to_string(STATUS_CANCELLED);
 	if (dao.update(update, where) != 1)
 		throw std::runtime_error("waybill status has been changed, please refresh.");
@@ -95,7 +97,7 @@ CancelWaybillVO::Wrapper WaybillStatusService::cancelWaybill(const std::string& 
 	return vo;
 }
 
-PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(const std::string& waybillId,
+PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(uint64_t waybillId,
 	const std::string& bankName, const std::string& accountName, const std::string& bankAccount,
 	const std::string& remark, const std::string& operatorId, const std::string& operatorName)
 {
@@ -118,12 +120,12 @@ PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(const std::
 		throw std::runtime_error("the waybill has no payable cash amount to settle.");
 
 	// Generate the pay order number, rule TFK[yyyy][mm][dd][nnnn]
-	std::string payOrderNumber = SerialNumberDAO().nextNumber("7");
+	std::string payOrderNumber = SerialNumberDAO().nextNumber(7);
 	if (payOrderNumber.empty())
 		throw std::runtime_error("pay order number can not be generated.");
 
-	std::string payOrderId = std::to_string(SnowFlake::getInstance()->nextId());
-	std::string uid = operatorId.empty() ? std::string("0") : operatorId;
+	const uint64_t payOrderId = SnowFlake::getInstance()->nextId();
+	const uint64_t operatorUserId = operatorId.empty() ? 0 : std::stoull(operatorId);
 
 	PayOrderDO payOrder;
 	payOrder.setPayOrderId(payOrderId);
@@ -139,11 +141,11 @@ PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(const std::
 	payOrder.setPayOrderStatus(1);
 	payOrder.setVerificationFlag(0);
 	payOrder.setRemark(remark);
-	payOrder.setCreateUserId(uid);
+	payOrder.setCreateUserId(operatorUserId);
 	payOrder.setCreateUserName(operatorName);
 
 	PayOrderReceiveDO receive;
-	receive.setPayOrderReceiveId(std::to_string(SnowFlake::getInstance()->nextId()));
+	receive.setPayOrderReceiveId(SnowFlake::getInstance()->nextId());
 	receive.setPayOrderId(payOrderId);
 	receive.setReceiveBankName(bankName);
 	receive.setReceiveAccountName(accountName);
@@ -169,7 +171,7 @@ PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(const std::
 		WaybillDO update;
 		update.setWaybillId(waybillId);
 		update.setCashPayStatus(PAY_STATUS_PAID);
-		std::string where = "waybill_id = " + waybillId +
+		std::string where = "waybill_id = " + std::to_string(waybillId) +
 			" AND cash_pay_status <> " + std::to_string(PAY_STATUS_PAID);
 		if (waybillDAO.update(update, where) != 1)
 			throw std::runtime_error("the payable settlement has already been submitted.");
@@ -195,8 +197,8 @@ PayableSettlementVO::Wrapper WaybillStatusService::payableSettlement(const std::
 	return vo;
 }
 
-OilCardRechargeVO::Wrapper WaybillStatusService::oilCardRecharge(const std::string& waybillId,
-	const std::string& oilCardId, const std::string& remark,
+OilCardRechargeVO::Wrapper WaybillStatusService::oilCardRecharge(uint64_t waybillId,
+	uint64_t oilCardId, const std::string& remark,
 	const std::string& operatorId, const std::string& operatorName)
 {
 	WaybillStatusDAO waybillDAO;
@@ -229,25 +231,25 @@ OilCardRechargeVO::Wrapper WaybillStatusService::oilCardRecharge(const std::stri
 	if (oilCard->getDisabledFlag() == 1)
 		throw std::runtime_error("the oil card is disabled.");
 	// The card must belong to the enterprise of the waybill when the card has an owner
-	if (!oilCard->getEnterpriseId().empty() && !waybill->getEnterpriseId().empty()
+	if (oilCard->getEnterpriseId() > 0 && waybill->getEnterpriseId() > 0
 		&& oilCard->getEnterpriseId() != waybill->getEnterpriseId())
 		throw std::runtime_error("the oil card does not belong to this enterprise.");
 
 	// Generate the recharge application number, rule TYKCZ[yyyy][mm][dd][nnnn]
-	std::string applyNo = SerialNumberDAO().nextNumber("29");
+	std::string applyNo = SerialNumberDAO().nextNumber(29);
 	if (applyNo.empty())
 		throw std::runtime_error("recharge application number can not be generated.");
 
-	std::string applyId = std::to_string(SnowFlake::getInstance()->nextId());
-	std::string uid = operatorId.empty() ? std::string("0") : operatorId;
+	const uint64_t applyId = SnowFlake::getInstance()->nextId();
+	const uint64_t operatorUserId = operatorId.empty() ? 0 : std::stoull(operatorId);
 
 	OilCardRechargeApplyDO apply;
 	apply.setRechargeApplyId(applyId);
 	apply.setRechargeApplyNo(applyNo);
 	apply.setOrderType(1);
 	apply.setEnterpriseId(waybill->getEnterpriseId());
-	apply.setNftEnterpriseId("0");
-	apply.setMasterOilCardEnterpriseId(oilCard->getEnterpriseId().empty() ? std::string("0") : oilCard->getEnterpriseId());
+	apply.setNftEnterpriseId(0);
+	apply.setMasterOilCardEnterpriseId(oilCard->getEnterpriseId());
 	apply.setMasterOilCardId(oilCard->getMasterOilCardId());
 	apply.setOilCardId(oilCardId);
 	apply.setOilCardNo(oilCard->getOilCardNo());
@@ -264,7 +266,7 @@ OilCardRechargeVO::Wrapper WaybillStatusService::oilCardRecharge(const std::stri
 	apply.setDisabledFlag(0);
 	apply.setOilCardNftFlag(0);
 	apply.setRemark(remark);
-	apply.setCreateUserId(uid);
+	apply.setCreateUserId(operatorUserId);
 	apply.setCreateUserName(operatorName);
 
 	// The oil card keeps the planned recharge amount up to date

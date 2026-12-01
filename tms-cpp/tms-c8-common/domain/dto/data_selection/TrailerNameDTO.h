@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -28,7 +28,7 @@
 class TrailerNameDTO : public oatpp::DTO {
     DTO_INIT(TrailerNameDTO, DTO);
     // Unique trailer ID.
-    DTO_FIELD(String, bracketId);
+    DTO_FIELD(UInt64, bracketId);
     DTO_FIELD_INFO(bracketId) {
         info->description = ZH_WORDS_GETTER("data-selection.field.bracketId");
         info->required = true;

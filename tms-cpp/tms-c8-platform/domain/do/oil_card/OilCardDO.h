@@ -28,10 +28,10 @@
  */
 class OilCardDO : public BaseDO
 {
-	MYSQL_SYNTHESIZE(string, oilCardId, OilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, oilCardId, OilCardId);
 	MYSQL_SYNTHESIZE(string, oilCardNo, OilCardNo);
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
-	MYSQL_SYNTHESIZE(string, masterOilCardId, MasterOilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, masterOilCardId, MasterOilCardId);
 	MYSQL_SYNTHESIZE(double, balance, Balance);
 	MYSQL_SYNTHESIZE(double, preRechargeAmount, PreRechargeAmount);
 	MYSQL_SYNTHESIZE(int, disabledFlag, DisabledFlag);
@@ -39,10 +39,10 @@ class OilCardDO : public BaseDO
 public:
 	OilCardDO() : BaseDO("t_oil_card")
 	{
-		MYSQL_ADD_FIELD_PK("oil_card_id", "s", oilCardId);
+		MYSQL_ADD_FIELD_PK("oil_card_id", "ull", oilCardId);
 		MYSQL_ADD_FIELD("oil_card_no", "s", oilCardNo);
-		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "s", enterpriseId, true);
-		MYSQL_ADD_FIELD("master_oil_card_id", "s", masterOilCardId);
+		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "ull", enterpriseId, true);
+		MYSQL_ADD_FIELD("master_oil_card_id", "ull", masterOilCardId);
 		MYSQL_ADD_FIELD("balance", "d", balance);
 		MYSQL_ADD_FIELD("pre_recharge_amount", "d", preRechargeAmount);
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);

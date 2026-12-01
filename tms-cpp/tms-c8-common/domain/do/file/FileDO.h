@@ -28,7 +28,7 @@
 class FileDO : public BaseDO
 {
 	// File ID
-	MYSQL_SYNTHESIZE(string, fileId, FileId);
+	MYSQL_SYNTHESIZE(uint64_t, fileId, FileId);
 	// Folder type
 	MYSQL_SYNTHESIZE(int, folderType, FolderType);
 	// File name
@@ -40,7 +40,7 @@ class FileDO : public BaseDO
 	// File type
 	MYSQL_SYNTHESIZE(string, fileType, FileType);
 	// Creator ID
-	MYSQL_SYNTHESIZE(string, creatorId, CreatorId);
+	MYSQL_SYNTHESIZE(uint64_t, creatorId, CreatorId);
 	// Creator name
 	MYSQL_SYNTHESIZE(string, creatorName, CreatorName);
 	// Update time
@@ -50,13 +50,13 @@ class FileDO : public BaseDO
 public:
 	FileDO() : BaseDO("t_file")
 	{
-		MYSQL_ADD_FIELD_PK("file_id", "s", fileId);
+		MYSQL_ADD_FIELD_PK("file_id", "ull", fileId);
 		MYSQL_ADD_FIELD("folder_type", "i", folderType);
 		MYSQL_ADD_FIELD("file_name", "s", fileName);
 		MYSQL_ADD_FIELD("file_size", "s", fileSize);
 		MYSQL_ADD_FIELD("file_key", "s", fileKey);
 		MYSQL_ADD_FIELD_NULLABLE("file_type", "s", fileType, true);
-		MYSQL_ADD_FIELD("creator_id", "s", creatorId);
+		MYSQL_ADD_FIELD("creator_id", "ull", creatorId);
 		MYSQL_ADD_FIELD("creator_name", "s", creatorName);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);

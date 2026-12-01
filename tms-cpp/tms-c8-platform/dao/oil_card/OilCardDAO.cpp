@@ -20,10 +20,10 @@
 #include "OilCardDAO.h"
 #include "OilCardMapper.h"
 
-PtrOilCardDO OilCardDAO::selectById(const std::string& oilCardId)
+PtrOilCardDO OilCardDAO::selectById(uint64_t oilCardId)
 {
 	string sql = "SELECT oil_card_id, oil_card_no, enterprise_id, master_oil_card_id, balance, "
 		"pre_recharge_amount, disabled_flag, deleted_flag "
 		"FROM t_oil_card WHERE oil_card_id = ? AND deleted_flag = 0";
-	return sqlSession->executeQueryOne<PtrOilCardDO>(sql, OilCardMapper(), "%s", oilCardId);
+	return sqlSession->executeQueryOne<PtrOilCardDO>(sql, OilCardMapper(), "%ull", oilCardId);
 }

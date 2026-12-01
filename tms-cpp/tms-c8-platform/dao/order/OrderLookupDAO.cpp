@@ -1,6 +1,9 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
+ @Author: KLK-code
+ @Date: 2026/11/20
+
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
@@ -171,7 +174,7 @@ std::list<BusinessTypeDO> OrderLookupDAO::listBusinessTypes(std::int64_t enterpr
 	const OrderLookupMapper<BusinessTypeDO> mapper([](sql::ResultSet& row)
 	{
 		BusinessTypeDO item;
-		item.setBusinessTypeId(row.getString(1).asStdString());
+		item.setBusinessTypeId(row.getUInt64(1));
 		item.setBusinessTypeName(row.getString(2).asStdString());
 		return item;
 	});
@@ -189,7 +192,7 @@ std::list<CabinetTypeDO> OrderLookupDAO::listCabinetTypes(std::int64_t enterpris
 	const OrderLookupMapper<CabinetTypeDO> mapper([](sql::ResultSet& row)
 	{
 		CabinetTypeDO item;
-		item.setCabinetId(row.getString(1).asStdString());
+		item.setCabinetId(row.getUInt64(1));
 		item.setCabinetName(row.getString(2).asStdString());
 		return item;
 	});
@@ -211,7 +214,7 @@ OrderLookupPage<GoodsDO> OrderLookupDAO::listGoods(std::int64_t enterpriseId,
 	const OrderLookupMapper<GoodsDO> mapper([](sql::ResultSet& row)
 	{
 		GoodsDO item;
-		item.setGoodsId(row.getString(1).asStdString());
+		item.setGoodsId(row.getUInt64(1));
 		item.setGoodsName(row.getString(2).asStdString());
 		item.setGoodsType(row.getString(3).asStdString());
 		return item;
@@ -249,7 +252,7 @@ OrderLookupPage<OrderListRow> OrderLookupDAO::listOrders(std::int64_t enterprise
 	const OrderLookupMapper<OrderListRow> mapper([](sql::ResultSet& row)
 	{
 		OrderListRow item;
-		item.order.setOrderId(row.getString(1).asStdString());
+		item.order.setOrderId(row.getUInt64(1));
 		item.order.setOrderNo(row.getString(2).asStdString());
 		item.order.setStatus(row.getInt(3));
 		if (!row.isNull(4))

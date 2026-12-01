@@ -50,7 +50,7 @@ WaybillPageJsonVO::Wrapper WaybillController::execQueryWaybills(
 }
 
 WaybillCostSummaryJsonVO::Wrapper WaybillController::execQueryWaybillCosts(
-    const Int64& waybillId, const PayloadDTO& payload)
+    const UInt64& waybillId, const PayloadDTO& payload)
 {
     const auto enterpriseId = payload.getEnterpriseId();
     OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");

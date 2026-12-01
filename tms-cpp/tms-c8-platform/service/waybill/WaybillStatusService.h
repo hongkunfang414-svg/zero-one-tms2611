@@ -46,19 +46,19 @@ public:
 	 * @param waybillId waybill id
 	 * @param completeTime complete time, format yyyy-MM-dd HH:mm:ss
 	 */
-	CompleteWaybillVO::Wrapper completeWaybill(const std::string& waybillId, const std::string& completeTime);
+	CompleteWaybillVO::Wrapper completeWaybill(uint64_t waybillId, const std::string& completeTime);
 
 	/**
 	 * Cancel one waybill. Every waybill except the cancelled one can be cancelled.
 	 * @param waybillId waybill id
 	 */
-	CancelWaybillVO::Wrapper cancelWaybill(const std::string& waybillId);
+	CancelWaybillVO::Wrapper cancelWaybill(uint64_t waybillId);
 
 	/**
 	 * Submit the payable settlement of one waybill.
 	 * A pay order and its receiving bank are created, and the waybill is marked as paid.
 	 */
-	PayableSettlementVO::Wrapper payableSettlement(const std::string& waybillId,
+	PayableSettlementVO::Wrapper payableSettlement(uint64_t waybillId,
 		const std::string& bankName, const std::string& accountName, const std::string& bankAccount,
 		const std::string& remark, const std::string& operatorId, const std::string& operatorName);
 
@@ -67,7 +67,7 @@ public:
 	 * The oil card cost is split from the payable settlement, so the settlement
 	 * must not have been submitted yet.
 	 */
-	OilCardRechargeVO::Wrapper oilCardRecharge(const std::string& waybillId, const std::string& oilCardId,
+	OilCardRechargeVO::Wrapper oilCardRecharge(uint64_t waybillId, uint64_t oilCardId,
 		const std::string& remark, const std::string& operatorId, const std::string& operatorName);
 };
 

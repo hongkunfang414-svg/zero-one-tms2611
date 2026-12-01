@@ -28,13 +28,13 @@
 class OilCardDO : public BaseDO
 {
 	// Oil card ID
-	MYSQL_SYNTHESIZE(string, oilCardId, OilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, oilCardId, OilCardId);
 	// Master oil card ID
-	MYSQL_SYNTHESIZE(string, masterOilCardId, MasterOilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, masterOilCardId, MasterOilCardId);
 	// Oil card number
 	MYSQL_SYNTHESIZE(string, oilCardNo, OilCardNo);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Card type
 	MYSQL_SYNTHESIZE(string, type, Type);
 	// Fuel type
@@ -44,11 +44,11 @@ class OilCardDO : public BaseDO
 	// Card purpose
 	MYSQL_SYNTHESIZE(string, purpose, Purpose);
 	// Receive user ID
-	MYSQL_SYNTHESIZE(string, receiveUserId, ReceiveUserId);
+	MYSQL_SYNTHESIZE(uint64_t, receiveUserId, ReceiveUserId);
 	// Driver ID who uses the card
-	MYSQL_SYNTHESIZE(string, useDriverId, UseDriverId);
+	MYSQL_SYNTHESIZE(uint64_t, useDriverId, UseDriverId);
 	// Vehicle ID which uses the card
-	MYSQL_SYNTHESIZE(string, useVehicleId, UseVehicleId);
+	MYSQL_SYNTHESIZE(uint64_t, useVehicleId, UseVehicleId);
 	// Card use time
 	MYSQL_SYNTHESIZE(string, useTime, UseTime);
 	// Begin balance
@@ -70,7 +70,7 @@ class OilCardDO : public BaseDO
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Update time
@@ -80,17 +80,17 @@ class OilCardDO : public BaseDO
 public:
 	OilCardDO() : BaseDO("t_oil_card")
 	{
-		MYSQL_ADD_FIELD_PK("oil_card_id", "s", oilCardId);
-		MYSQL_ADD_FIELD_NULLABLE("master_oil_card_id", "s", masterOilCardId, true);
+		MYSQL_ADD_FIELD_PK("oil_card_id", "ull", oilCardId);
+		MYSQL_ADD_FIELD_NULLABLE("master_oil_card_id", "ull", masterOilCardId, true);
 		MYSQL_ADD_FIELD("oil_card_no", "s", oilCardNo);
-		MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
 		MYSQL_ADD_FIELD_NULLABLE("type", "s", type, true);
 		MYSQL_ADD_FIELD_NULLABLE("fuel_type", "s", fuelType, true);
 		MYSQL_ADD_FIELD_NULLABLE("brand", "s", brand, true);
 		MYSQL_ADD_FIELD_NULLABLE("purpose", "s", purpose, true);
-		MYSQL_ADD_FIELD_NULLABLE("receive_user_id", "s", receiveUserId, true);
-		MYSQL_ADD_FIELD_NULLABLE("use_driver_id", "s", useDriverId, true);
-		MYSQL_ADD_FIELD_NULLABLE("use_vehicle_id", "s", useVehicleId, true);
+		MYSQL_ADD_FIELD_NULLABLE("receive_user_id", "ull", receiveUserId, true);
+		MYSQL_ADD_FIELD_NULLABLE("use_driver_id", "ull", useDriverId, true);
+		MYSQL_ADD_FIELD_NULLABLE("use_vehicle_id", "ull", useVehicleId, true);
 		MYSQL_ADD_FIELD_NULLABLE("use_time", "s", useTime, true);
 		MYSQL_ADD_FIELD_NULLABLE("begin_balance", "s", beginBalance, true);
 		MYSQL_ADD_FIELD_NULLABLE("balance", "s", balance, true);
@@ -101,7 +101,7 @@ public:
 		MYSQL_ADD_FIELD("fixed_point_flag", "i", fixedPointFlag);
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD_NULLABLE("create_user_id", "s", createUserId, true);
+		MYSQL_ADD_FIELD_NULLABLE("create_user_id", "ull", createUserId, true);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_name", "s", createUserName, true);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);

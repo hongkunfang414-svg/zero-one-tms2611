@@ -29,9 +29,9 @@
 class DictValueDO : public BaseDO
 {
 	// Dictionary value ID
-	MYSQL_SYNTHESIZE(string, dictValueId, DictValueId);
+	MYSQL_SYNTHESIZE(uint64_t, dictValueId, DictValueId);
 	// Dictionary key ID
-	MYSQL_SYNTHESIZE(string, dictKeyId, DictKeyId);
+	MYSQL_SYNTHESIZE(uint64_t, dictKeyId, DictKeyId);
 	// Dictionary value code
 	MYSQL_SYNTHESIZE(string, valueCode, ValueCode);
 	// Dictionary value name
@@ -50,8 +50,8 @@ class DictValueDO : public BaseDO
 public:
 	DictValueDO() : BaseDO("t_dict_value")
 	{
-		MYSQL_ADD_FIELD_PK("dict_value_id", "s", dictValueId);
-		MYSQL_ADD_FIELD("dict_key_id", "s", dictKeyId);
+		MYSQL_ADD_FIELD_PK("dict_value_id", "ull", dictValueId);
+		MYSQL_ADD_FIELD("dict_key_id", "ull", dictKeyId);
 		MYSQL_ADD_FIELD("value_code", "s", valueCode);
 		MYSQL_ADD_FIELD("value_name", "s", valueName);
 		MYSQL_ADD_FIELD_NULLABLE("remark", "s", remark, true);

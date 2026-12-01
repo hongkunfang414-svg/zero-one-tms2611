@@ -32,29 +32,29 @@ public:
 	PtrWaybillListDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<WaybillListDO>();
-		data->setWaybillId(resultSet->getInt64("waybill_id"));
+		data->setWaybillId(resultSet->getUInt64("waybill_id"));
 		data->setWaybillNumber(std::string(resultSet->getString("waybill_number")));
 		data->setWaybillStatus(resultSet->getInt("waybill_status"));
 		data->setAuditStatus(resultSet->getInt("audit_status"));
-		data->setOrderId(resultSet->isNull("order_id") ? 0 : resultSet->getInt64("order_id"));
-		data->setShipperId(resultSet->isNull("shipper_id") ? 0 : resultSet->getInt64("shipper_id"));
+		data->setOrderId(resultSet->isNull("order_id") ? 0 : resultSet->getUInt64("order_id"));
+		data->setShipperId(resultSet->isNull("shipper_id") ? 0 : resultSet->getUInt64("shipper_id"));
 		data->setShipperName(resultSet->isNull("shipper_name")
 			? std::string()
 			: std::string(resultSet->getString("shipper_name")));
-		data->setEnterpriseId(resultSet->getInt64("enterprise_id"));
+		data->setEnterpriseId(resultSet->getUInt64("enterprise_id"));
 		data->setOrderType(resultSet->getInt("order_type"));
-		data->setDriverId(resultSet->isNull("driver_id") ? 0 : resultSet->getInt64("driver_id"));
+		data->setDriverId(resultSet->isNull("driver_id") ? 0 : resultSet->getUInt64("driver_id"));
 		data->setDriverName(resultSet->isNull("driver_name")
 			? std::string()
 			: std::string(resultSet->getString("driver_name")));
 		data->setDriverTelephone(resultSet->isNull("driver_telephone")
 			? std::string()
 			: std::string(resultSet->getString("driver_telephone")));
-		data->setVehicleId(resultSet->isNull("vehicle_id") ? 0 : resultSet->getInt64("vehicle_id"));
+		data->setVehicleId(resultSet->isNull("vehicle_id") ? 0 : resultSet->getUInt64("vehicle_id"));
 		data->setVehicleNumber(resultSet->isNull("vehicle_number")
 			? std::string()
 			: std::string(resultSet->getString("vehicle_number")));
-		data->setFleetId(resultSet->isNull("fleet_id") ? 0 : resultSet->getInt64("fleet_id"));
+		data->setFleetId(resultSet->isNull("fleet_id") ? 0 : resultSet->getUInt64("fleet_id"));
 		data->setFleetName(resultSet->isNull("fleet_name")
 			? std::string()
 			: std::string(resultSet->getString("fleet_name")));

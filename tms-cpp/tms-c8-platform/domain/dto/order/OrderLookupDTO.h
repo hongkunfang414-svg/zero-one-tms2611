@@ -34,7 +34,7 @@ class BusinessTypeOptionDTO : public oatpp::DTO
 	DTO_INIT(BusinessTypeOptionDTO, DTO);
 
 	// Business type ID, filled into t_order.container_business_type_id
-	API_DTO_FIELD_REQUIRE(String, businessTypeId, ZH_WORDS_GETTER("order.list-field.businessTypeId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, businessTypeId, ZH_WORDS_GETTER("order.list-field.businessTypeId"), true);
 	// Business type name shown in the option list
 	API_DTO_FIELD_REQUIRE(String, businessTypeName, ZH_WORDS_GETTER("order.list-field.businessTypeName"), true);
 };
@@ -48,7 +48,7 @@ class CabinetTypeOptionDTO : public oatpp::DTO
 	DTO_INIT(CabinetTypeOptionDTO, DTO);
 
 	// Cabinet type ID
-	API_DTO_FIELD_REQUIRE(String, cabinetId, ZH_WORDS_GETTER("order.list-field.cabinetId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, cabinetId, ZH_WORDS_GETTER("order.list-field.cabinetId"), true);
 	// Cabinet type name, for example 20GP or 40HQ
 	API_DTO_FIELD_REQUIRE(String, cabinetName, ZH_WORDS_GETTER("order.list-field.cabinetName"), true);
 };
@@ -62,7 +62,7 @@ class GoodsOptionDTO : public oatpp::DTO
 	DTO_INIT(GoodsOptionDTO, DTO);
 
 	// Goods ID
-	API_DTO_FIELD_REQUIRE(String, goodsId, ZH_WORDS_GETTER("order.list-field.goodsId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, goodsId, ZH_WORDS_GETTER("order.list-field.goodsId"), true);
 	// Goods name, filled into the order form
 	API_DTO_FIELD_REQUIRE(String, goodsName, ZH_WORDS_GETTER("order.list-field.goodsName"), true);
 	// Goods type text, filled back into the order form together with the name
@@ -78,7 +78,7 @@ class OrderSummaryDTO : public oatpp::DTO
 	DTO_INIT(OrderSummaryDTO, DTO);
 
 	// Order ID
-	API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order.list-field.orderId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, orderId, ZH_WORDS_GETTER("order.list-field.orderId"), true);
 	// Order number
 	API_DTO_FIELD_REQUIRE(String, orderNo, ZH_WORDS_GETTER("order.list-field.orderNo"), true);
 	// Shipper short name

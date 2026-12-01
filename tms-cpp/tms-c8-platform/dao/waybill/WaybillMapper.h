@@ -28,12 +28,12 @@ public:
 	PtrWaybillDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<WaybillDO>();
-		data->setWaybillId(resultSet->getString("waybill_id"));
+		data->setWaybillId(resultSet->getUInt64("waybill_id"));
 		data->setWaybillNumber(resultSet->getString("waybill_number"));
-		data->setEnterpriseId(resultSet->getString("enterprise_id"));
-		data->setShipperId(resultSet->getString("shipper_id"));
-		data->setDriverId(resultSet->getString("driver_id"));
-		data->setVehicleId(resultSet->getString("vehicle_id"));
+		data->setEnterpriseId(resultSet->getUInt64("enterprise_id"));
+		data->setShipperId(resultSet->getUInt64("shipper_id"));
+		data->setDriverId(resultSet->getUInt64("driver_id"));
+		data->setVehicleId(resultSet->getUInt64("vehicle_id"));
 		data->setWaybillStatus(resultSet->getInt("waybill_status"));
 		if (!resultSet->isNull("complete_time"))
 			data->setCompleteTime(resultSet->getString("complete_time"));

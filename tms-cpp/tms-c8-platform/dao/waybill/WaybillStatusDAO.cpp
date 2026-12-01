@@ -20,11 +20,11 @@
 #include "WaybillStatusDAO.h"
 #include "WaybillMapper.h"
 
-PtrWaybillDO WaybillStatusDAO::selectById(const std::string& waybillId)
+PtrWaybillDO WaybillStatusDAO::selectById(uint64_t waybillId)
 {
 	// Only the columns used by the status operations are selected
 	string sql = "SELECT waybill_id, waybill_number, enterprise_id, shipper_id, driver_id, vehicle_id, "
 		"waybill_status, complete_time, settle_type, cash_pay_status, payable_cash_amount, payable_oil_card_amount "
 		"FROM t_waybill WHERE waybill_id = ?";
-	return sqlSession->executeQueryOne<PtrWaybillDO>(sql, WaybillMapper(), "%s", waybillId);
+	return sqlSession->executeQueryOne<PtrWaybillDO>(sql, WaybillMapper(), "%ull", waybillId);
 }

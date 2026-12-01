@@ -28,13 +28,13 @@
 class NoticeDO : public BaseDO
 {
 	// Notice ID
-    MYSQL_SYNTHESIZE(string, noticeId, NoticeId);
+    MYSQL_SYNTHESIZE(uint64_t, noticeId, NoticeId);
     // Notice type ID
-    MYSQL_SYNTHESIZE(string, noticeTypeId, NoticeTypeId);
+    MYSQL_SYNTHESIZE(uint64_t, noticeTypeId, NoticeTypeId);
     // Push target: 1 for platform users, 2 for drivers
     MYSQL_SYNTHESIZE(int, noticePushType, NoticePushType);
     // Enterprise ID
-    MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+    MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
     // Notice title
     MYSQL_SYNTHESIZE(string, title, Title);
     // Whether the notice is visible to everyone in its target audience
@@ -62,7 +62,7 @@ class NoticeDO : public BaseDO
     // Whether the notice is soft-deleted
     MYSQL_SYNTHESIZE(bool, deletedFlag, DeletedFlag);
     // Creator ID
-    MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+    MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
     // Last update time
     MYSQL_SYNTHESIZE(string, updateTime, UpdateTime);
     // Creation time
@@ -70,10 +70,10 @@ class NoticeDO : public BaseDO
 public:
     NoticeDO() : BaseDO("t_notice")
     {
-        MYSQL_ADD_FIELD_PK("notice_id", "s", noticeId);
-        MYSQL_ADD_FIELD_NULLABLE("notice_type_id", "s", noticeTypeId, false);
+        MYSQL_ADD_FIELD_PK("notice_id", "ull", noticeId);
+        MYSQL_ADD_FIELD_NULLABLE("notice_type_id", "ull", noticeTypeId, false);
         MYSQL_ADD_FIELD_NULLABLE("notice_push_type", "i", noticePushType, false);
-        MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "s", enterpriseId, false);
+        MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "ull", enterpriseId, false);
         MYSQL_ADD_FIELD_NULLABLE("title", "s", title, false);
         MYSQL_ADD_FIELD_NULLABLE("all_visible_flag", "b", allVisibleFlag, false);
         MYSQL_ADD_FIELD_NULLABLE("scheduled_publish_flag", "b", scheduledPublishFlag, false);
@@ -87,7 +87,7 @@ public:
         MYSQL_ADD_FIELD_NULLABLE("author", "s", author, true);
         MYSQL_ADD_FIELD_NULLABLE("document_number", "s", documentNumber, true);
         MYSQL_ADD_FIELD_NULLABLE("deleted_flag", "b", deletedFlag, false);
-        MYSQL_ADD_FIELD_NULLABLE("create_user_id", "s", createUserId, true);
+        MYSQL_ADD_FIELD_NULLABLE("create_user_id", "ull", createUserId, true);
         MYSQL_ADD_FIELD_NULLABLE("update_time", "dt", updateTime, false);
         MYSQL_ADD_FIELD_NULLABLE("create_time", "dt", createTime, false);
     }

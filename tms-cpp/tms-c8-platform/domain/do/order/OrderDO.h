@@ -28,23 +28,23 @@
 class OrderDO : public BaseDO
 {
 	// Order ID
-	MYSQL_SYNTHESIZE(string, orderId, OrderId);
+	MYSQL_SYNTHESIZE(uint64_t, orderId, OrderId);
 	// Order number, displayed on the order card
 	MYSQL_SYNTHESIZE(string, orderNo, OrderNo);
 	// Shipper ID
-	MYSQL_SYNTHESIZE(string, shipperId, ShipperId);
+	MYSQL_SYNTHESIZE(uint64_t, shipperId, ShipperId);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Order type
 	MYSQL_SYNTHESIZE(int, orderType, OrderType);
 	// Dispatcher employee ID, source of the dispatcher name
-	MYSQL_SYNTHESIZE(string, scheduleId, ScheduleId);
+	MYSQL_SYNTHESIZE(uint64_t, scheduleId, ScheduleId);
 	// Transport type code, filtered by the transportTypes query field
 	MYSQL_SYNTHESIZE(int, businessTypeCode, BusinessTypeCode);
 	// Business type ID, references t_material_business_type
-	MYSQL_SYNTHESIZE(string, containerBusinessTypeId, ContainerBusinessTypeId);
+	MYSQL_SYNTHESIZE(uint64_t, containerBusinessTypeId, ContainerBusinessTypeId);
 	// Cabinet type ID, references t_material_cabinet
-	MYSQL_SYNTHESIZE(string, cabinetId, CabinetId);
+	MYSQL_SYNTHESIZE(uint64_t, cabinetId, CabinetId);
 	// Transport distance
 	MYSQL_SYNTHESIZE(string, distance, Distance);
 	// Order status code, filtered by the statuses query field
@@ -66,11 +66,11 @@ class OrderDO : public BaseDO
 	// Remark
 	MYSQL_SYNTHESIZE(string, remark, Remark);
 	// Manager employee ID
-	MYSQL_SYNTHESIZE(string, managerId, ManagerId);
+	MYSQL_SYNTHESIZE(uint64_t, managerId, ManagerId);
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Update time
@@ -83,23 +83,23 @@ class OrderDO : public BaseDO
 	MYSQL_SYNTHESIZE(string, singleTripFreightAmount, SingleTripFreightAmount);
 	MYSQL_SYNTHESIZE(int, scheduleFlag, ScheduleFlag);
 	MYSQL_SYNTHESIZE(int, splitTransportFlag, SplitTransportFlag);
-	MYSQL_SYNTHESIZE(string, nftEnterpriseId, NftEnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, nftEnterpriseId, NftEnterpriseId);
 	MYSQL_SYNTHESIZE(string, shipperContact, ShipperContact);
 	MYSQL_SYNTHESIZE(string, shipperOrderNumber, ShipperOrderNumber);
-	MYSQL_SYNTHESIZE(string, updateUserId, UpdateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, updateUserId, UpdateUserId);
 
 public:
 	OrderDO() : BaseDO("t_order")
 	{
-		MYSQL_ADD_FIELD_PK("order_id", "s", orderId);
+		MYSQL_ADD_FIELD_PK("order_id", "ull", orderId);
 		MYSQL_ADD_FIELD("order_no", "s", orderNo);
-		MYSQL_ADD_FIELD("shipper_id", "s", shipperId);
-		MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
+		MYSQL_ADD_FIELD("shipper_id", "ull", shipperId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
 		MYSQL_ADD_FIELD("order_type", "i", orderType);
-		MYSQL_ADD_FIELD("schedule_id", "s", scheduleId);
+		MYSQL_ADD_FIELD("schedule_id", "ull", scheduleId);
 		MYSQL_ADD_FIELD("business_type_code", "i", businessTypeCode);
-		MYSQL_ADD_FIELD_NULLABLE("container_business_type_id", "s", containerBusinessTypeId, true);
-		MYSQL_ADD_FIELD_NULLABLE("cabinet_id", "s", cabinetId, true);
+		MYSQL_ADD_FIELD_NULLABLE("container_business_type_id", "ull", containerBusinessTypeId, true);
+		MYSQL_ADD_FIELD_NULLABLE("cabinet_id", "ull", cabinetId, true);
 		MYSQL_ADD_FIELD_NULLABLE("distance", "s", distance, true);
 		MYSQL_ADD_FIELD("status", "i", status);
 		MYSQL_ADD_FIELD_NULLABLE("container_location", "s", containerLocation, true);
@@ -110,9 +110,9 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("unload_time", "s", unloadTime, true);
 		MYSQL_ADD_FIELD_NULLABLE("latest_packing_time", "s", latestPackingTime, true);
 		MYSQL_ADD_FIELD_NULLABLE("remark", "s", remark, true);
-		MYSQL_ADD_FIELD_NULLABLE("manager_id", "s", managerId, true);
+		MYSQL_ADD_FIELD_NULLABLE("manager_id", "ull", managerId, true);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_name", "s", createUserName, true);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);
@@ -122,10 +122,10 @@ public:
 		MYSQL_ADD_FIELD("single_trip_freight_amount", "s", singleTripFreightAmount);
 		MYSQL_ADD_FIELD("schedule_flag", "i", scheduleFlag);
 		MYSQL_ADD_FIELD("split_transport_flag", "i", splitTransportFlag);
-		MYSQL_ADD_FIELD_NULLABLE("nft_enterprise_id", "s", nftEnterpriseId, true);
+		MYSQL_ADD_FIELD_NULLABLE("nft_enterprise_id", "ull", nftEnterpriseId, true);
 		MYSQL_ADD_FIELD_NULLABLE("shipper_contact", "s", shipperContact, true);
 		MYSQL_ADD_FIELD_NULLABLE("shipper_order_number", "s", shipperOrderNumber, true);
-		MYSQL_ADD_FIELD_NULLABLE("update_user_id", "s", updateUserId, true);
+		MYSQL_ADD_FIELD_NULLABLE("update_user_id", "ull", updateUserId, true);
 	}
 };
 

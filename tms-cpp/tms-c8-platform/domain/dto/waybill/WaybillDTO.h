@@ -31,21 +31,21 @@ class WaybillDTO : public oatpp::DTO
 {
     DTO_INIT(WaybillDTO, DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, waybillId, ZH_WORDS_GETTER("waybill.field.waybillId"));
+    API_DTO_FIELD_DEFAULT(UInt64, waybillId, ZH_WORDS_GETTER("waybill.field.waybillId"));
     API_DTO_FIELD_DEFAULT(String, waybillNumber, ZH_WORDS_GETTER("waybill.field.waybillNumber"));
     API_DTO_FIELD_DEFAULT(Int32, waybillStatus, ZH_WORDS_GETTER("waybill.field.waybillStatus"));
     API_DTO_FIELD_DEFAULT(Int32, auditStatus, ZH_WORDS_GETTER("waybill.field.auditStatus"));
-    API_DTO_FIELD_DEFAULT(Int64, orderId, ZH_WORDS_GETTER("waybill.field.orderId"));
-    API_DTO_FIELD_DEFAULT(Int64, shipperId, ZH_WORDS_GETTER("waybill.field.shipperId"));
+    API_DTO_FIELD_DEFAULT(UInt64, orderId, ZH_WORDS_GETTER("waybill.field.orderId"));
+    API_DTO_FIELD_DEFAULT(UInt64, shipperId, ZH_WORDS_GETTER("waybill.field.shipperId"));
     API_DTO_FIELD_DEFAULT(String, shipperName, ZH_WORDS_GETTER("waybill.field.shipperName"));
-    API_DTO_FIELD_DEFAULT(Int64, enterpriseId, ZH_WORDS_GETTER("waybill.field.enterpriseId"));
+    API_DTO_FIELD_DEFAULT(UInt64, enterpriseId, ZH_WORDS_GETTER("waybill.field.enterpriseId"));
     API_DTO_FIELD_DEFAULT(Int32, orderType, ZH_WORDS_GETTER("waybill.field.orderType"));
-    API_DTO_FIELD_DEFAULT(Int64, driverId, ZH_WORDS_GETTER("waybill.field.driverId"));
+    API_DTO_FIELD_DEFAULT(UInt64, driverId, ZH_WORDS_GETTER("waybill.field.driverId"));
     API_DTO_FIELD_DEFAULT(String, driverName, ZH_WORDS_GETTER("waybill.field.driverName"));
     API_DTO_FIELD_DEFAULT(String, driverTelephone, ZH_WORDS_GETTER("waybill.field.driverTelephone"));
-    API_DTO_FIELD_DEFAULT(Int64, vehicleId, ZH_WORDS_GETTER("waybill.field.vehicleId"));
+    API_DTO_FIELD_DEFAULT(UInt64, vehicleId, ZH_WORDS_GETTER("waybill.field.vehicleId"));
     API_DTO_FIELD_DEFAULT(String, vehicleNumber, ZH_WORDS_GETTER("waybill.field.vehicleNumber"));
-    API_DTO_FIELD_DEFAULT(Int64, fleetId, ZH_WORDS_GETTER("waybill.field.fleetId"));
+    API_DTO_FIELD_DEFAULT(UInt64, fleetId, ZH_WORDS_GETTER("waybill.field.fleetId"));
     API_DTO_FIELD_DEFAULT(String, fleetName, ZH_WORDS_GETTER("waybill.field.fleetName"));
     API_DTO_FIELD_DEFAULT(Float64, receiveAmount, ZH_WORDS_GETTER("waybill.field.receiveAmount"));
     API_DTO_FIELD_DEFAULT(Float64, payableAmount, ZH_WORDS_GETTER("waybill.field.payableAmount"));

@@ -37,7 +37,7 @@ class EmployeeQuery : public oatpp::DTO
 		info->description = ZH_WORDS_GETTER("data-selection.field.actualName");
 	}
 	// Department ID, optional
-	DTO_FIELD(String, departmentId);
+	DTO_FIELD(UInt64, departmentId);
 	DTO_FIELD_INFO(departmentId) {
 		info->required = false;
 		info->description = ZH_WORDS_GETTER("data-selection.field.departmentId");

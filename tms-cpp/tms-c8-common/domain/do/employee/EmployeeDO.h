@@ -28,7 +28,7 @@
 class EmployeeDO : public BaseDO
 {
 	// Employee ID
-	MYSQL_SYNTHESIZE(string, employeeId, EmployeeId);
+	MYSQL_SYNTHESIZE(uint64_t, employeeId, EmployeeId);
 	// Login name
 	MYSQL_SYNTHESIZE(string, loginName, LoginName);
 	// Login password
@@ -40,9 +40,9 @@ class EmployeeDO : public BaseDO
 	// Phone number
 	MYSQL_SYNTHESIZE(string, phone, Phone);
 	// Department ID
-	MYSQL_SYNTHESIZE(string, departmentId, DepartmentId);
+	MYSQL_SYNTHESIZE(uint64_t, departmentId, DepartmentId);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Data scope level
 	MYSQL_SYNTHESIZE(string, dataScopeLevel, DataScopeLevel);
 	// Last edit password date
@@ -64,14 +64,14 @@ class EmployeeDO : public BaseDO
 public:
 	EmployeeDO() : BaseDO("t_employee")
 	{
-		MYSQL_ADD_FIELD_PK("employee_id", "s", employeeId);
+		MYSQL_ADD_FIELD_PK("employee_id", "ull", employeeId);
 		MYSQL_ADD_FIELD("login_name", "s", loginName);
 		MYSQL_ADD_FIELD("login_pwd", "s", loginPwd);
 		MYSQL_ADD_FIELD("actual_name", "s", actualName);
 		MYSQL_ADD_FIELD_NULLABLE("gender", "s", gender, true);
 		MYSQL_ADD_FIELD_NULLABLE("phone", "s", phone, true);
-		MYSQL_ADD_FIELD("department_id", "s", departmentId);
-		MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
+		MYSQL_ADD_FIELD("department_id", "ull", departmentId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
 		MYSQL_ADD_FIELD_NULLABLE("data_scope_level", "s", dataScopeLevel, true);
 		MYSQL_ADD_FIELD_NULLABLE("last_edit_pwd_date", "s", lastEditPwdDate, true);
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);

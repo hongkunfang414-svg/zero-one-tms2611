@@ -29,23 +29,23 @@
 class WaybillDO : public BaseDO
 {
 	// Waybill ID
-	MYSQL_SYNTHESIZE(string, waybillId, WaybillId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillId, WaybillId);
 	// Waybill number
 	MYSQL_SYNTHESIZE(string, waybillNumber, WaybillNumber);
 	// Split transport flag
 	MYSQL_SYNTHESIZE(int, splitTransportFlag, SplitTransportFlag);
 	// Order ID
-	MYSQL_SYNTHESIZE(string, orderId, OrderId);
+	MYSQL_SYNTHESIZE(uint64_t, orderId, OrderId);
 	// Shipper ID
-	MYSQL_SYNTHESIZE(string, shipperId, ShipperId);
+	MYSQL_SYNTHESIZE(uint64_t, shipperId, ShipperId);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Order type
 	MYSQL_SYNTHESIZE(int, orderType, OrderType);
 	// Tax point
 	MYSQL_SYNTHESIZE(string, taxPoint, TaxPoint);
 	// Network freight enterprise ID
-	MYSQL_SYNTHESIZE(string, nftEnterpriseId, NftEnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, nftEnterpriseId, NftEnterpriseId);
 	// Lead seal number
 	MYSQL_SYNTHESIZE(string, leadSealNumber, LeadSealNumber);
 	// Container number
@@ -59,11 +59,11 @@ class WaybillDO : public BaseDO
 	// Settle mode
 	MYSQL_SYNTHESIZE(int, settleMode, SettleMode);
 	// Driver ID
-	MYSQL_SYNTHESIZE(string, driverId, DriverId);
+	MYSQL_SYNTHESIZE(uint64_t, driverId, DriverId);
 	// Vehicle ID
-	MYSQL_SYNTHESIZE(string, vehicleId, VehicleId);
+	MYSQL_SYNTHESIZE(uint64_t, vehicleId, VehicleId);
 	// Fleet ID
-	MYSQL_SYNTHESIZE(string, fleetId, FleetId);
+	MYSQL_SYNTHESIZE(uint64_t, fleetId, FleetId);
 	// Submit receive flag
 	MYSQL_SYNTHESIZE(int, submitReceiveFlag, SubmitReceiveFlag);
 	// Receive amount
@@ -119,9 +119,9 @@ class WaybillDO : public BaseDO
 	// Transport mode
 	MYSQL_SYNTHESIZE(int, transportMode, TransportMode);
 	// Flow instance ID
-	MYSQL_SYNTHESIZE(string, flowInstanceId, FlowInstanceId);
+	MYSQL_SYNTHESIZE(uint64_t, flowInstanceId, FlowInstanceId);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Create time
@@ -132,24 +132,24 @@ class WaybillDO : public BaseDO
 public:
 	WaybillDO() : BaseDO("t_waybill")
 	{
-		MYSQL_ADD_FIELD_PK("waybill_id", "s", waybillId);
+		MYSQL_ADD_FIELD_PK("waybill_id", "ull", waybillId);
 		MYSQL_ADD_FIELD("waybill_number", "s", waybillNumber);
 		MYSQL_ADD_FIELD("split_transport_flag", "i", splitTransportFlag);
-		MYSQL_ADD_FIELD("order_id", "s", orderId);
-		MYSQL_ADD_FIELD("shipper_id", "s", shipperId);
-		MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
+		MYSQL_ADD_FIELD("order_id", "ull", orderId);
+		MYSQL_ADD_FIELD("shipper_id", "ull", shipperId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
 		MYSQL_ADD_FIELD("order_type", "i", orderType);
 		MYSQL_ADD_FIELD("tax_point", "s", taxPoint);
-		MYSQL_ADD_FIELD_NULLABLE("nft_enterprise_id", "s", nftEnterpriseId, true);
+		MYSQL_ADD_FIELD_NULLABLE("nft_enterprise_id", "ull", nftEnterpriseId, true);
 		MYSQL_ADD_FIELD_NULLABLE("lead_seal_number", "s", leadSealNumber, true);
 		MYSQL_ADD_FIELD_NULLABLE("container_number", "s", containerNumber, true);
 		MYSQL_ADD_FIELD("waybill_status", "i", waybillStatus);
 		MYSQL_ADD_FIELD("audit_status", "i", auditStatus);
 		MYSQL_ADD_FIELD("settle_type", "i", settleType);
 		MYSQL_ADD_FIELD("settle_mode", "i", settleMode);
-		MYSQL_ADD_FIELD("driver_id", "s", driverId);
-		MYSQL_ADD_FIELD("vehicle_id", "s", vehicleId);
-		MYSQL_ADD_FIELD("fleet_id", "s", fleetId);
+		MYSQL_ADD_FIELD("driver_id", "ull", driverId);
+		MYSQL_ADD_FIELD("vehicle_id", "ull", vehicleId);
+		MYSQL_ADD_FIELD("fleet_id", "ull", fleetId);
 		MYSQL_ADD_FIELD("submit_receive_flag", "i", submitReceiveFlag);
 		MYSQL_ADD_FIELD("receive_amount", "s", receiveAmount);
 		MYSQL_ADD_FIELD("payable_amount", "s", payableAmount);
@@ -177,8 +177,8 @@ public:
 		MYSQL_ADD_FIELD_NULLABLE("truck_order_attachment", "s", truckOrderAttachment, true);
 		MYSQL_ADD_FIELD_NULLABLE("business_date", "s", businessDate, true);
 		MYSQL_ADD_FIELD_NULLABLE("transport_mode", "i", transportMode, true);
-		MYSQL_ADD_FIELD_NULLABLE("flow_instance_id", "s", flowInstanceId, true);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD_NULLABLE("flow_instance_id", "ull", flowInstanceId, true);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);

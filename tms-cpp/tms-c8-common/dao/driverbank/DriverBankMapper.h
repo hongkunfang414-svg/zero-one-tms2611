@@ -30,7 +30,7 @@ public:
 	PtrDriverBankDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<DriverBankDO>();
-		data->setBankId(resultSet->getString("bank_id"));
+		data->setBankId(resultSet->getUInt64("bank_id"));
 		data->setBankName(resultSet->getString("bank_name"));
 		return data;
 	}

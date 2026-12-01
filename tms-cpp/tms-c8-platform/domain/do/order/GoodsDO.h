@@ -29,9 +29,9 @@
 class GoodsDO : public BaseDO
 {
 	// Goods ID
-	MYSQL_SYNTHESIZE(string, goodsId, GoodsId);
+	MYSQL_SYNTHESIZE(uint64_t, goodsId, GoodsId);
 	// Enterprise ID
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
 	// Goods name
 	MYSQL_SYNTHESIZE(string, goodsName, GoodsName);
 	// Goods type text, filled back into the order form
@@ -41,7 +41,7 @@ class GoodsDO : public BaseDO
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Update time
@@ -52,13 +52,13 @@ class GoodsDO : public BaseDO
 public:
 	GoodsDO() : BaseDO("t_material_goods")
 	{
-		MYSQL_ADD_FIELD_PK("goods_id", "s", goodsId);
-		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "s", enterpriseId, true);
+		MYSQL_ADD_FIELD_PK("goods_id", "ull", goodsId);
+		MYSQL_ADD_FIELD_NULLABLE("enterprise_id", "ull", enterpriseId, true);
 		MYSQL_ADD_FIELD("goods_name", "s", goodsName);
 		MYSQL_ADD_FIELD("goods_type", "s", goodsType);
 		MYSQL_ADD_FIELD("sort", "i", sort);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
 		MYSQL_ADD_FIELD("update_time", "s", updateTime);
 		MYSQL_ADD_FIELD("create_time", "s", createTime);

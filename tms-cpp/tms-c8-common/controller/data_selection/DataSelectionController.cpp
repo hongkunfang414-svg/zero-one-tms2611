@@ -149,7 +149,7 @@ TrailerNamePageJsonVO::Wrapper DataSelectionController::execTrailerNames(
     {
         const auto value = URIUtil::urlDecode(*rawVehicleId);
         const auto vehicleId = readPositiveNumber(value, UINT64_MAX, "invalid vehicleId");
-        query->vehicleId = std::to_string(vehicleId);
+        query->vehicleId = vehicleId;
     }
 
     const auto enterpriseId = payload.getEnterpriseId();

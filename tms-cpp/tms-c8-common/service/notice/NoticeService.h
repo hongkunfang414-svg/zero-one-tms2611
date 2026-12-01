@@ -37,7 +37,7 @@ public:
 
     // Get a notice visible to the current user and record the view
     NoticeDetailDTO::Wrapper getNoticeDetail(
-        const oatpp::String& noticeId,
+        uint64_t noticeId,
         const PayloadDTO& payload,
         const std::string& ip,
         const std::string& userAgent);

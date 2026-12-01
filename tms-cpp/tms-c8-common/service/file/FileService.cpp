@@ -80,7 +80,7 @@ namespace
 			if (parsed.ec != std::errc{} || parsed.ptr != end || id == 0) {
 				throw std::invalid_argument("Invalid upload creator ID");
 			}
-			record.setCreatorId(creatorId);
+			record.setCreatorId(id);
 		}
 		const auto creatorName = payload.getUsername();
 		if (!creatorName.empty()) {
@@ -88,13 +88,13 @@ namespace
 		}
 	}
 
-	std::string nextFileId()
+	uint64_t nextFileId()
 	{
 		const auto id = SnowFlake::getInstance()->nextId();
 		if (id == 0) {
 			throw std::runtime_error("Unable to generate a file ID");
 		}
-		return std::to_string(id);
+		return id;
 	}
 
 	oatpp::String saveFileAndMetadata(FileDO& record, const oatpp::String& file,

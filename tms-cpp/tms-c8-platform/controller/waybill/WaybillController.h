@@ -150,17 +150,17 @@ public:
         WaybillCostSummaryJsonVO::Wrapper,
         API_TAG,
         API_DEF_ADD_QUERY_PARAMS(
-            Int64,
+            UInt64,
             "waybillId",
             ZH_WORDS_GETTER("waybill.field.waybillId"),
-            10001,
+            1900000000000000001,
             true);
     );
     API_HANDLER_ENDPOINT_AUTH(
         API_M_GET,
         "/app/platform/waybill/query-cost",
         queryWaybillCosts,
-        QUERY(Int64, waybillId),
+        QUERY(UInt64, waybillId),
         execQueryWaybillCosts(waybillId, authObject->getPayload()));
 
     API_DEF_ENDPOINT_INFO_AUTH(
@@ -178,7 +178,7 @@ public:
 private:
     WaybillPageJsonVO::Wrapper execQueryWaybills(const WaybillQuery::Wrapper& query,
         const PayloadDTO& payload);
-    WaybillCostSummaryJsonVO::Wrapper execQueryWaybillCosts(const Int64& waybillId,
+    WaybillCostSummaryJsonVO::Wrapper execQueryWaybillCosts(const UInt64& waybillId,
         const PayloadDTO& payload);
     WaybillCostResultJsonVO::Wrapper execModifyWaybillCosts(
         const WaybillCostUpdateDTO::Wrapper& dto, const PayloadDTO& payload);

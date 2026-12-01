@@ -19,9 +19,9 @@
 #include "stdafx.h"
 #include "OilCardRechargeApplyDAO.h"
 
-uint64_t OilCardRechargeApplyDAO::countByWaybillId(const std::string& waybillId)
+uint64_t OilCardRechargeApplyDAO::countByWaybillId(uint64_t waybillId)
 {
 	string sql = "SELECT COUNT(*) FROM t_waybill_oil_card_recharge_apply "
 		"WHERE waybill_id = ? AND disabled_flag = 0";
-	return sqlSession->executeQueryNumerical(sql, "%s", waybillId);
+	return sqlSession->executeQueryNumerical(sql, "%ull", waybillId);
 }

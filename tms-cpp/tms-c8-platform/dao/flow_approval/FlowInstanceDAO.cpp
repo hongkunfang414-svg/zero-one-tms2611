@@ -225,16 +225,16 @@ PtrFlowInstanceDO FlowInstanceDAO::lockInstance(uint64_t instanceId, int64_t ent
     }
 
     auto instance = std::make_shared<FlowInstanceDO>();
-    instance->setInstanceId(result->getString("instance_id"));
-    instance->setFlowId(result->getString("flow_id"));
+    instance->setInstanceId(result->getUInt64("instance_id"));
+    instance->setFlowId(result->getUInt64("flow_id"));
     instance->setFlowType(result->getInt("flow_type"));
     instance->setAuditStatus(result->getInt("audit_status"));
-    instance->setInitiatorId(result->getString("initiator_id"));
-    instance->setCurrentTaskId(result->getString("current_task_id"));
+    instance->setInitiatorId(result->getUInt64("initiator_id"));
+    instance->setCurrentTaskId(result->getUInt64("current_task_id"));
     instance->setCurrentHandlers(result->getString("current_handlers"));
     if (!result->isNull("business_id"))
     {
-        instance->setBusinessId(result->getString("business_id"));
+        instance->setBusinessId(result->getUInt64("business_id"));
     }
     if (!result->isNull("finish_time"))
     {
@@ -299,7 +299,7 @@ void FlowInstanceDAO::insertAuditRecord(const FlowInstanceTaskRecordDO& record)
     SqlParams params;
     SQLPARAMS_PUSH(params, "ull", uint64_t, record.getInstanceId());
     SQLPARAMS_PUSH(params, "ull", uint64_t, record.getFlowId());
-    SQLPARAMS_PUSH(params, "ll", int64_t, record.getEnterpriseId());
+    SQLPARAMS_PUSH(params, "ull", uint64_t, record.getEnterpriseId());
     SQLPARAMS_PUSH(params, "ull", uint64_t, record.getTaskId());
     SQLPARAMS_PUSH(params, "ull", uint64_t, record.getHandler());
     SQLPARAMS_PUSH(params, "i", int32_t, record.getAuditStatus());

@@ -57,14 +57,14 @@ public:
         saved->data->persisted = true;
         info->responses[Status::CODE_200].addExample("default", saved);
         auto example = ApprovalAuditDTO::createShared();
-        example->instanceId = "3001";
-        example->currentTaskId = "401";
+        example->instanceId = 3001;
+        example->currentTaskId = 401;
         example->auditStatus = 3;
         example->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.exampleRemark");
         info->body.addExample("approve", example);
         auto rejected = ApprovalAuditDTO::createShared();
-        rejected->instanceId = "3001";
-        rejected->currentTaskId = "401";
+        rejected->instanceId = 3001;
+        rejected->currentTaskId = 401;
         rejected->auditStatus = 4;
         rejected->auditRemark = ZH_WORDS_GETTER("flow-approval.audit.rejectRemark");
         info->body.addExample("reject", rejected);

@@ -60,17 +60,17 @@ std::string SerialNumberDAO::buildNumber(const std::string& format, long long nu
 	return result;
 }
 
-std::string SerialNumberDAO::nextNumber(const std::string& serialNumberId)
+std::string SerialNumberDAO::nextNumber(uint64_t serialNumberId)
 {
 	// Increase the counter atomically, LAST_INSERT_ID(expr) keeps the value in the session
 	string sql = "UPDATE t_serial_number SET last_number = LAST_INSERT_ID(IFNULL(last_number, 0) + 1), "
 		"last_time = NOW() WHERE serial_number_id = ?";
-	if (sqlSession->executeUpdate(sql, "%s", serialNumberId) != 1)
+	if (sqlSession->executeUpdate(sql, "%ull", serialNumberId) != 1)
 		return "";
 	uint64_t number = sqlSession->executeQueryNumerical("SELECT LAST_INSERT_ID()");
 	// Read the format of this generator
 	string query = "SELECT format FROM t_serial_number WHERE serial_number_id = ?";
-	std::list<std::string> formats = sqlSession->executeQuery<std::string>(query, FormatMapper(), "%s", serialNumberId);
+	std::list<std::string> formats = sqlSession->executeQuery<std::string>(query, FormatMapper(), "%ull", serialNumberId);
 	if (formats.empty())
 		return "";
 	return buildNumber(formats.front(), static_cast<long long>(number));

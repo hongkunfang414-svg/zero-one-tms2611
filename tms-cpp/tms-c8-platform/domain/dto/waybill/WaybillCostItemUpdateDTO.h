@@ -31,7 +31,7 @@ class WaybillCostItemUpdateDTO : public oatpp::DTO
 {
     DTO_INIT(WaybillCostItemUpdateDTO, DTO);
 
-    API_DTO_FIELD_REQUIRE(Int64, waybillCostId, ZH_WORDS_GETTER("waybill.field.waybillCostId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, waybillCostId, ZH_WORDS_GETTER("waybill.field.waybillCostId"), true);
     API_DTO_FIELD_REQUIRE(Float64, costAmount, ZH_WORDS_GETTER("waybill.field.costAmount"), true);
     API_DTO_FIELD_DEFAULT(String, remark, ZH_WORDS_GETTER("waybill.field.remark"));
 

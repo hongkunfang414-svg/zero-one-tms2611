@@ -27,6 +27,12 @@ class FeedbackService
 {
 public:
     std::string submit(const FeedbackSubmitDTO::Wrapper& dto, const PayloadDTO& payload);
+    // Submit one plain message of the current user without attachment
+    std::string submitMessage(const std::string& content, const PayloadDTO& payload);
+
+private:
+    std::string insertFeedback(const std::string& content, const std::string& attachment,
+        const PayloadDTO& payload);
 };
 
 #endif // !_FEEDBACK_SERVICE_H_

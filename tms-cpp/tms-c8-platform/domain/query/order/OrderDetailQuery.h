@@ -26,7 +26,7 @@ class OrderDetailQuery : public oatpp::DTO
 {
     DTO_INIT(OrderDetailQuery, DTO);
 
-    API_DTO_FIELD_REQUIRE(String, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
+    API_DTO_FIELD_REQUIRE(UInt64, orderId, ZH_WORDS_GETTER("order.field.orderId"), true);
 };
 
 #include OATPP_CODEGEN_END(DTO)

@@ -35,6 +35,6 @@ public:
 	 * @param waybillId waybill id
 	 * @return the waybill, nullptr when it does not exist
 	 */
-	PtrWaybillDO selectById(const std::string& waybillId);
+	PtrWaybillDO selectById(uint64_t waybillId);
 };
 #endif // !_WAYBILL_STATUS_DAO_

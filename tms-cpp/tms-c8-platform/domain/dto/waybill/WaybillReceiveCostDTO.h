@@ -31,9 +31,9 @@ class WaybillReceiveCostDTO : public oatpp::DTO
 {
     DTO_INIT(WaybillReceiveCostDTO, DTO);
 
-    API_DTO_FIELD_DEFAULT(Int64, waybillReceiveCostId, ZH_WORDS_GETTER("waybill.field.waybillReceiveCostId"));
-    API_DTO_FIELD_DEFAULT(Int64, waybillId, ZH_WORDS_GETTER("waybill.field.waybillId"));
-    API_DTO_FIELD_DEFAULT(Int64, costItemId, ZH_WORDS_GETTER("waybill.field.costItemId"));
+    API_DTO_FIELD_DEFAULT(UInt64, waybillReceiveCostId, ZH_WORDS_GETTER("waybill.field.waybillReceiveCostId"));
+    API_DTO_FIELD_DEFAULT(UInt64, waybillId, ZH_WORDS_GETTER("waybill.field.waybillId"));
+    API_DTO_FIELD_DEFAULT(UInt64, costItemId, ZH_WORDS_GETTER("waybill.field.costItemId"));
     API_DTO_FIELD_DEFAULT(Int32, costItemType, ZH_WORDS_GETTER("waybill.field.costItemType"));
     API_DTO_FIELD_DEFAULT(Int32, costItemCategory, ZH_WORDS_GETTER("waybill.field.costItemCategory"));
     API_DTO_FIELD_DEFAULT(String, costItemName, ZH_WORDS_GETTER("waybill.field.costItemName"));

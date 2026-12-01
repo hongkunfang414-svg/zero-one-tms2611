@@ -30,7 +30,7 @@ public:
 	PtrOilCardDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<OilCardDO>();
-		data->setOilCardId(resultSet->getString("oil_card_id"));
+		data->setOilCardId(resultSet->getUInt64("oil_card_id"));
 		data->setOilCardNo(resultSet->getString("oil_card_no"));
 		return data;
 	}

@@ -24,8 +24,9 @@ class ContactCustomerService
 {
 public:
     /**
-     * Submit one contact customer request.
-     * @param dto submit form
+     * Submit one contact customer message.
+     * The message is stored as a feedback record of the current login user.
+     * @param dto message form
      * @param payload current login user
      * @return generated record id
      */

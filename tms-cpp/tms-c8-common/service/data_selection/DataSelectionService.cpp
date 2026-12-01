@@ -29,26 +29,6 @@
 #include <stdexcept>
 #include <string>
 
-namespace
-{
-    // Parse the numeric string stored in a DO, an empty value becomes 0
-    uint64_t parseId(const std::string& value)
-    {
-        if (value.empty())
-        {
-            return 0;
-        }
-        try
-        {
-            return std::stoull(value);
-        }
-        catch (const std::exception&)
-        {
-            return 0;
-        }
-    }
-}
-
 TrailerNamePageDTO::Wrapper DataSelectionService::listTrailerNames(
     const TrailerNameQuery::Wrapper& query,
     int64_t enterpriseId)
@@ -148,10 +128,9 @@ oatpp::List<DictValueDTO::Wrapper> DataSelectionService::listDictNames(
     for (const auto& row : rows)
     {
         auto dto = DictValueDTO::createShared();
-        dto->dictValueId = static_cast<v_int64>(parseId(row->getDictValueId()));
-        dto->valueCode = row->getValueCode();
-        dto->valueName = row->getValueName();
-        dto->sort = static_cast<v_int32>(row->getSort());
+        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row,
+            dictValueId, DictValueId, valueCode, ValueCode,
+            valueName, ValueName, sort, Sort);
         result->push_back(dto);
     }
     return result;
@@ -186,11 +165,9 @@ oatpp::List<CarCostCategoryDTO::Wrapper> DataSelectionService::listCarCostCatego
     for (const auto& row : rows)
     {
         auto dto = CarCostCategoryDTO::createShared();
-        dto->categoryId = static_cast<v_int64>(row->getCategoryId());
-        dto->costType = static_cast<v_int32>(row->getCostType());
-        dto->categoryName = row->getCategoryName();
-        dto->payMode = static_cast<v_int32>(row->getPayMode());
-        dto->sort = static_cast<v_int32>(row->getSort());
+        ZO_STAR_DOMAIN_DO_TO_DTO_1(dto, row,
+            categoryId, CategoryId, costType, CostType, categoryName, CategoryName,
+            payMode, PayMode, sort, Sort);
         result->push_back(dto);
     }
     return result;

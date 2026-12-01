@@ -32,7 +32,7 @@ public:
 	PtrCarCostCategoryDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<CarCostCategoryDO>();
-		data->setCategoryId(resultSet->getInt64("category_id"));
+		data->setCategoryId(resultSet->getUInt64("category_id"));
 		data->setCostType(resultSet->getInt("cost_type"));
 		data->setCategoryName(std::string(resultSet->getString("category_name")));
 		data->setPayMode(resultSet->getInt("pay_mode"));

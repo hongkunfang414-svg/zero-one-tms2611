@@ -30,11 +30,11 @@ public:
 	{
 		auto data = std::make_shared<WaybillVoucherDO>();
 		data->setWaybillVoucherId(
-			std::to_string(resultSet->getUInt64("waybill_voucher_id")));
+			resultSet->getUInt64("waybill_voucher_id"));
 		// Every field is filled so that the getter never touches a null
 		data->setWaybillId(resultSet->isNull("waybill_id")
-			? std::string()
-			: std::to_string(resultSet->getUInt64("waybill_id")));
+			? 0
+			: resultSet->getUInt64("waybill_id"));
 		data->setType(resultSet->isNull("type") ? 0 : resultSet->getInt("type"));
 		data->setAttachment(resultSet->isNull("attachment")
 			? std::string()

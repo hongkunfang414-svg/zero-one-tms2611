@@ -31,7 +31,7 @@ class DriverBankQuery : public oatpp::DTO
 {
 	DTO_INIT(DriverBankQuery, DTO);
 	// Driver ID, required
-	DTO_FIELD(String, driverId);
+	DTO_FIELD(UInt64, driverId);
 	DTO_FIELD_INFO(driverId) {
 		info->required = true;
 		info->description = ZH_WORDS_GETTER("data-selection.field.driverId");

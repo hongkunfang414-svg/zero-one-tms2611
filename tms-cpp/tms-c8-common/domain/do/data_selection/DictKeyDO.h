@@ -28,7 +28,7 @@
 class DictKeyDO : public BaseDO
 {
 	// Dictionary key ID
-	MYSQL_SYNTHESIZE(string, dictKeyId, DictKeyId);
+	MYSQL_SYNTHESIZE(uint64_t, dictKeyId, DictKeyId);
 	// Dictionary key code, for example waybill_status
 	MYSQL_SYNTHESIZE(string, keyCode, KeyCode);
 	// Dictionary key name
@@ -45,7 +45,7 @@ class DictKeyDO : public BaseDO
 public:
 	DictKeyDO() : BaseDO("t_dict_key")
 	{
-		MYSQL_ADD_FIELD_PK("dict_key_id", "s", dictKeyId);
+		MYSQL_ADD_FIELD_PK("dict_key_id", "ull", dictKeyId);
 		MYSQL_ADD_FIELD("key_code", "s", keyCode);
 		MYSQL_ADD_FIELD("key_name", "s", keyName);
 		MYSQL_ADD_FIELD_NULLABLE("remark", "s", remark, true);

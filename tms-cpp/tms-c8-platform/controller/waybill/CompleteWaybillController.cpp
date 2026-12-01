@@ -47,7 +47,7 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 
 	try 
 	{
-        auto vo = WaybillStatusService().completeWaybill(std::string(dto->waybillId->c_str()),
+        auto vo = WaybillStatusService().completeWaybill(dto->waybillId.getValue(0),
                                                             std::string(dto->completeTime->c_str()));
         jvo->success(vo);
     }

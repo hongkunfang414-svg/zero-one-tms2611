@@ -28,7 +28,7 @@
 class CarCostCategoryDO : public BaseDO
 {
 	// Cost category ID
-	MYSQL_SYNTHESIZE(int64_t, categoryId, CategoryId);
+	MYSQL_SYNTHESIZE(uint64_t, categoryId, CategoryId);
 	// Cost type
 	MYSQL_SYNTHESIZE(int, costType, CostType);
 	// Cost category name
@@ -47,7 +47,7 @@ class CarCostCategoryDO : public BaseDO
 public:
 	CarCostCategoryDO() : BaseDO("t_car_cost_category")
 	{
-		MYSQL_ADD_FIELD_PK("category_id", "ll", categoryId);
+		MYSQL_ADD_FIELD_PK("category_id", "ull", categoryId);
 		MYSQL_ADD_FIELD("cost_type", "i", costType);
 		MYSQL_ADD_FIELD("category_name", "s", categoryName);
 		MYSQL_ADD_FIELD("pay_mode", "i", payMode);

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -29,7 +29,7 @@ class FleetNameDTO : public oatpp::DTO {
     DTO_INIT(FleetNameDTO, DTO);
 
     // Unique fleet ID returned by the picker.
-    DTO_FIELD(String, fleetId);
+    DTO_FIELD(UInt64, fleetId);
     DTO_FIELD_INFO(fleetId) {
         info->description = ZH_WORDS_GETTER("data-selection.field.fleetId");
         info->required = true;

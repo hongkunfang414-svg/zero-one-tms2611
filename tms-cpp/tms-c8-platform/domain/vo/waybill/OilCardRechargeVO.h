@@ -36,7 +36,7 @@ class OilCardRechargeVO : public oatpp::DTO
 	DTO_INIT(OilCardRechargeVO, DTO);
 
 	// Recharge application id, primary key of table t_waybill_oil_card_recharge_apply
-	DTO_FIELD(String, rechargeApplyId) = "1900000000000000301";
+	DTO_FIELD(UInt64, rechargeApplyId) = 1900000000000000301;
 	DTO_FIELD_INFO(rechargeApplyId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.rechargeApplyId");
 	}
@@ -48,7 +48,7 @@ class OilCardRechargeVO : public oatpp::DTO
 	}
 
 	// Waybill id
-	DTO_FIELD(String, waybillId) = "1900000000000000001";
+	DTO_FIELD(UInt64, waybillId) = 1900000000000000001;
 	DTO_FIELD_INFO(waybillId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 	}

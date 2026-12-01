@@ -48,7 +48,7 @@ PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlem
 	try
 	{
 		auto vo = WaybillStatusService().payableSettlement(
-			std::string(dto->waybillId->c_str()),
+			dto->waybillId.getValue(0),
 			std::string(dto->bankName->c_str()),
 			std::string(dto->accountName->c_str()),
 			std::string(dto->bankAccount->c_str()),

@@ -211,17 +211,17 @@ ApprovalAuditOutcome FlowApprovalService::audit(
         return ApprovalAuditOutcome::forbidden;
     }
 
-    const uint64_t currentTaskId = std::stoull(instance->getCurrentTaskId());
+    const uint64_t currentTaskId = instance->getCurrentTaskId();
     if (expectedTaskId != currentTaskId)
     {
         return ApprovalAuditOutcome::conflict;
     }
-    const uint64_t flowId = std::stoull(instance->getFlowId());
-    const uint64_t initiatorId = std::stoull(instance->getInitiatorId());
+    const uint64_t flowId = instance->getFlowId();
+    const uint64_t initiatorId = instance->getInitiatorId();
     const auto tasks = dao.lockTasks(instanceId, enterpriseId, flowId);
     const auto finish = [&](int32_t status) {
         const auto businessIdValue = instance->getBusinessIdPtr();
-        const auto businessId = businessIdValue ? std::stoull(*businessIdValue) : 0;
+        const auto businessId = businessIdValue ? *businessIdValue : 0;
         if (businessId == 0 || !dao.finalizeLinkedBusiness(instance->getFlowType(),
             businessId, instanceId, enterpriseId, status))
         {

@@ -122,6 +122,17 @@ std::string FeedbackService::submit(const FeedbackSubmitDTO::Wrapper& dto, const
         throw std::invalid_argument(error);
     }
 
+    return insertFeedback(dto->content.getValue(""), serializeImageUrls(dto->imageUrlList), payload);
+}
+
+std::string FeedbackService::submitMessage(const std::string& content, const PayloadDTO& payload)
+{
+    return insertFeedback(content, "", payload);
+}
+
+std::string FeedbackService::insertFeedback(const std::string& content, const std::string& attachment,
+    const PayloadDTO& payload)
+{
     const uint64_t userId = parseUserId(payload.getId());
     FeedbackDAO dao;
     const uint64_t departmentId =
@@ -132,11 +143,10 @@ std::string FeedbackService::submit(const FeedbackSubmitDTO::Wrapper& dto, const
     }
 
     FeedbackDO data;
-    data.setFeedbackContent(dto->content.getValue(""));
-    const std::string imageUrls = serializeImageUrls(dto->imageUrlList);
-    if (!imageUrls.empty())
+    data.setFeedbackContent(content);
+    if (!attachment.empty())
     {
-        data.setFeedbackAttachment(imageUrls);
+        data.setFeedbackAttachment(attachment);
     }
     data.setCreateUserId(userId);
     data.setCreateUserName(payload.getUsername());

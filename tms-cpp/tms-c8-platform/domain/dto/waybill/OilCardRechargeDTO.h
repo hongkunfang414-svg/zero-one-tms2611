@@ -35,14 +35,14 @@ class OilCardRechargeDTO : public oatpp::DTO
 	DTO_INIT(OilCardRechargeDTO, DTO);
 
 	// Waybill id, primary key of table t_waybill
-	DTO_FIELD(String, waybillId) = "1900000000000000001";
+	DTO_FIELD(UInt64, waybillId) = 1900000000000000001;
 	DTO_FIELD_INFO(waybillId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.waybillId");
 		info->required = true;
 	}
 
 	// Oil card id, primary key of table t_oil_card
-	DTO_FIELD(String, oilCardId) = "1900000000000000201";
+	DTO_FIELD(UInt64, oilCardId) = 1900000000000000201;
 	DTO_FIELD_INFO(oilCardId) {
 		info->description = ZH_WORDS_GETTER("waybill.field.oilCardId");
 		info->required = true;
@@ -60,13 +60,9 @@ public:
 	 */
 	std::string validate()
 	{
-		if (!waybillId || waybillId->empty())
+		if (!waybillId || waybillId.getValue(0) == 0)
 			return "waybillId invalidate.";
-		if (waybillId->find_first_not_of("0123456789") != std::string::npos)
-			return "waybillId invalidate.";
-		if (!oilCardId || oilCardId->empty())
-			return "oilCardId invalidate.";
-		if (oilCardId->find_first_not_of("0123456789") != std::string::npos)
+		if (!oilCardId || oilCardId.getValue(0) == 0)
 			return "oilCardId invalidate.";
 		if (remark && remark->size() > 140)
 			return "remark invalidate.";

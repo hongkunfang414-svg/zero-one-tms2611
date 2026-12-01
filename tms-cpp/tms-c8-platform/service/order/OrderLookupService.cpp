@@ -1,6 +1,9 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
+ @Author: KLK-code
+ @Date: 2026/11/20
+
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
@@ -126,7 +129,7 @@ oatpp::List<BusinessTypeOptionDTO::Wrapper> OrderLookupService::listBusinessType
 #ifdef _RELEASE_DOC_
 	(void)enterpriseId;
 	auto dto = BusinessTypeOptionDTO::createShared();
-	dto->businessTypeId = "10001";
+	dto->businessTypeId = 10001;
 	dto->businessTypeName = ZH_WORDS_GETTER("order.list-example.businessTypeName");
 	result->push_back(dto);
 #else
@@ -135,7 +138,8 @@ oatpp::List<BusinessTypeOptionDTO::Wrapper> OrderLookupService::listBusinessType
 	for (const auto& row : rows)
 	{
 		auto dto = BusinessTypeOptionDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, businessTypeId, BusinessTypeId, businessTypeName, BusinessTypeName);
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, businessTypeId, BusinessTypeId,
+			businessTypeName, BusinessTypeName);
 		result->push_back(dto);
 	}
 #endif
@@ -149,7 +153,7 @@ oatpp::List<CabinetTypeOptionDTO::Wrapper> OrderLookupService::listCabinetTypes(
 #ifdef _RELEASE_DOC_
 	(void)enterpriseId;
 	auto dto = CabinetTypeOptionDTO::createShared();
-	dto->cabinetId = "20001";
+	dto->cabinetId = 20001;
 	dto->cabinetName = "20GP";
 	result->push_back(dto);
 #else
@@ -174,7 +178,7 @@ GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::int64_t enterpriseId,
 	if (query->pageIndex == 1)
 	{
 		auto dto = GoodsOptionDTO::createShared();
-		dto->goodsId = "30001";
+		dto->goodsId = 30001;
 		dto->goodsName = ZH_WORDS_GETTER("order.list-example.goodsName");
 		dto->goodsType = ZH_WORDS_GETTER("order.list-example.goodsType");
 		page->addData(dto);
@@ -187,7 +191,8 @@ GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::int64_t enterpriseId,
 	for (const auto& row : result.rows)
 	{
 		auto dto = GoodsOptionDTO::createShared();
-		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, goodsId, GoodsId, goodsName, GoodsName, goodsType, GoodsType);
+		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, goodsId, GoodsId, goodsName, GoodsName,
+			goodsType, GoodsType);
 		page->addData(dto);
 	}
 #endif
@@ -214,7 +219,7 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::int64_t enterpriseId,
 	if (query->pageIndex == 1)
 	{
 		auto dto = OrderSummaryDTO::createShared();
-		dto->orderId = "40001";
+		dto->orderId = 40001;
 		dto->orderNo = "TDD202610220009";
 		dto->shipperShortName = ZH_WORDS_GETTER("order.list-example.shipperName");
 		dto->dispatcherName = ZH_WORDS_GETTER("order.list-example.dispatcherName");
@@ -235,7 +240,8 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::int64_t enterpriseId,
 		for (const auto& row : result.rows)
 		{
 			auto dto = OrderSummaryDTO::createShared();
-			ZO_STAR_DOMAIN_DO_TO_DTO(dto, row.order, orderId, OrderId, orderNo, OrderNo, status, Status);
+			ZO_STAR_DOMAIN_DO_TO_DTO(dto, row.order, orderId, OrderId, orderNo, OrderNo,
+				status, Status);
 			dto->shipperShortName = row.shipperShortName;
 			dto->dispatcherName = row.dispatcherName;
 			dto->statusName = statusName(row.order.getStatus(), names);

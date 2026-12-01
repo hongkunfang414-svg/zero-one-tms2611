@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -44,7 +44,7 @@ class ApprovalSummaryFieldDTO : public oatpp::DTO {
 class PendingApprovalDTO : public oatpp::DTO {
     DTO_INIT(PendingApprovalDTO, DTO);
 
-    DTO_FIELD(String, instanceId);
+    DTO_FIELD(UInt64, instanceId);
     DTO_FIELD_INFO(instanceId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.instanceId");
         info->required = true;
@@ -68,7 +68,7 @@ class PendingApprovalDTO : public oatpp::DTO {
         info->required = true;
     }
 
-    DTO_FIELD(String, currentTaskId);
+    DTO_FIELD(UInt64, currentTaskId);
     DTO_FIELD_INFO(currentTaskId) {
         info->description = ZH_WORDS_GETTER("flow-approval.field.currentTaskId");
         info->required = true;

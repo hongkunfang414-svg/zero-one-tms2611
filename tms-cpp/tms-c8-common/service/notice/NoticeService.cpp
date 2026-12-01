@@ -182,11 +182,10 @@ NoticePageDTO::Wrapper NoticeService::listNotices(
 }
 
 NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
-    const oatpp::String& noticeId, const PayloadDTO& payload,
+    uint64_t noticeId, const PayloadDTO& payload,
     const std::string& ip, const std::string& userAgent)
 {
     checkReader(payload);
-    const auto id = parseId(noticeId.getValue(""));
     const auto readerId = parseId(payload.getId());
     NoticeDAO dao;
     auto* connection = dao.getSqlSession()->getConnection();
@@ -197,11 +196,11 @@ NoticeDetailDTO::Wrapper NoticeService::getNoticeDetail(
     connection->setAutoCommit(false);
     try {
         // Lock the notice before checking for a first view and updating its totals.
-        auto detail = makeDetail(dao.selectById(id, payload, readerId, true));
+        auto detail = makeDetail(dao.selectById(noticeId, payload, readerId, true));
         if (detail) {
             // The notice's fixed push type determines which reader ID the employee_id column holds.
-            const bool alreadyViewed = dao.hasEmployeeView(id, readerId);
-            recordNoticeView(*connection, id, readerId, alreadyViewed, ip, userAgent);
+            const bool alreadyViewed = dao.hasEmployeeView(noticeId, readerId);
+            recordNoticeView(*connection, noticeId, readerId, alreadyViewed, ip, userAgent);
         }
         connection->commit();
         connection->setAutoCommit(true);

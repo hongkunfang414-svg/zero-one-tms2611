@@ -59,18 +59,19 @@ namespace
 }
 
 WaybillCostSummaryDTO::Wrapper WaybillCostService::queryCost(
-	int64_t waybillId, int64_t enterpriseId)
+	uint64_t waybillId, int64_t enterpriseId)
 {
-	if (waybillId <= 0)
-	{
-		throw std::invalid_argument("waybillId is required and must be a positive integer");
-	}
 	if (enterpriseId <= 0)
 	{
 		throw std::invalid_argument("enterprise is required");
 	}
 
-	const uint64_t id = static_cast<uint64_t>(waybillId);
+	if (waybillId == 0)
+	{
+		throw std::invalid_argument("waybillId is required and must be a positive integer");
+	}
+
+	const uint64_t id = waybillId;
 
 	WaybillCostDAO dao;
 	if (!dao.existsWaybill(id, enterpriseId))
@@ -82,40 +83,31 @@ WaybillCostSummaryDTO::Wrapper WaybillCostService::queryCost(
 	const std::list<PtrWaybillReceiveCostDO> receiveCosts = dao.selectReceiveCosts(id);
 
 	auto data = WaybillCostSummaryDTO::createShared();
-	data->waybillId = static_cast<v_int64>(id);
+	data->waybillId = static_cast<v_uint64>(id);
 	data->costList = oatpp::List<WaybillCostDTO::Wrapper>::createShared();
 	data->receiveCostList = oatpp::List<WaybillReceiveCostDTO::Wrapper>::createShared();
 
 	for (const auto& row : costs)
 	{
 		auto item = WaybillCostDTO::createShared();
-		item->waybillCostId = static_cast<v_int64>(row->getWaybillCostId());
-		item->waybillId = static_cast<v_int64>(row->getWaybillId());
-		item->costItemId = static_cast<v_int64>(row->getCostItemId());
-		item->costItemType = static_cast<v_int32>(row->getCostItemType());
-		item->costItemCategory = static_cast<v_int32>(row->getCostItemCategory());
-		item->costItemName = row->getCostItemName();
-		item->costAmount = row->getCostAmount();
-		item->paidCostAmount = row->getPaidCostAmount();
-		item->remark = row->getRemark();
-		item->createTime = row->getCreateTime();
-		item->updateTime = row->getUpdateTime();
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(item, row,
+			waybillCostId, WaybillCostId, waybillId, WaybillId, costItemId, CostItemId,
+			costItemType, CostItemType, costItemCategory, CostItemCategory,
+			costItemName, CostItemName, costAmount, CostAmount,
+			paidCostAmount, PaidCostAmount, remark, Remark,
+			createTime, CreateTime, updateTime, UpdateTime);
 		data->costList->push_back(item);
 	}
 
 	for (const auto& row : receiveCosts)
 	{
 		auto item = WaybillReceiveCostDTO::createShared();
-		item->waybillReceiveCostId = static_cast<v_int64>(row->getWaybillReceiveCostId());
-		item->waybillId = static_cast<v_int64>(row->getWaybillId());
-		item->costItemId = static_cast<v_int64>(row->getCostItemId());
-		item->costItemType = static_cast<v_int32>(row->getCostItemType());
-		item->costItemCategory = static_cast<v_int32>(row->getCostItemCategory());
-		item->costItemName = row->getCostItemName();
-		item->costAmount = row->getCostAmount();
-		item->remark = row->getRemark();
-		item->createTime = row->getCreateTime();
-		item->updateTime = row->getUpdateTime();
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(item, row,
+			waybillReceiveCostId, WaybillReceiveCostId, waybillId, WaybillId,
+			costItemId, CostItemId, costItemType, CostItemType,
+			costItemCategory, CostItemCategory, costItemName, CostItemName,
+			costAmount, CostAmount, remark, Remark,
+			createTime, CreateTime, updateTime, UpdateTime);
 		data->receiveCostList->push_back(item);
 	}
 
@@ -138,7 +130,7 @@ WaybillCostResultDTO::Wrapper WaybillCostService::modifyCosts(
 	{
 		throw std::invalid_argument("request body is required");
 	}
-	if (!dto->waybillId || dto->waybillId.getValue(0) <= 0)
+	if (!dto->waybillId || dto->waybillId.getValue(0) == 0)
 	{
 		throw std::invalid_argument("waybillId is required and must be a positive integer");
 	}
@@ -154,7 +146,7 @@ WaybillCostResultDTO::Wrapper WaybillCostService::modifyCosts(
 		throw std::invalid_argument("costItemList and receiveCostItemList are both empty");
 	}
 
-	const uint64_t id = static_cast<uint64_t>(dto->waybillId.getValue(0));
+	const uint64_t id = dto->waybillId.getValue(0);
 
 	WaybillCostDAO dao;
 	if (!dao.existsWaybill(id, enterpriseId))
@@ -173,15 +165,16 @@ WaybillCostResultDTO::Wrapper WaybillCostService::modifyCosts(
 		{
 			for (const auto& item : *dto->costItemList)
 			{
-				if (!item || !item->waybillCostId || item->waybillCostId.getValue(0) <= 0)
+				if (!item || !item->waybillCostId || item->waybillCostId.getValue(0) == 0)
 				{
 					throw std::invalid_argument("waybillCostId is required");
 				}
 				const double amount = item->costAmount.getValue(0);
 				validateAmount(amount, "costAmount");
 
+				const uint64_t costId = item->waybillCostId.getValue(0);
 				const int affected = dao.updateCostItem(id,
-					static_cast<uint64_t>(item->waybillCostId.getValue(0)), amount,
+					costId, amount,
 					item->remark.getValue(""), now);
 				if (affected == 0)
 				{
@@ -195,15 +188,16 @@ WaybillCostResultDTO::Wrapper WaybillCostService::modifyCosts(
 			for (const auto& item : *dto->receiveCostItemList)
 			{
 				if (!item || !item->waybillReceiveCostId ||
-					item->waybillReceiveCostId.getValue(0) <= 0)
+					item->waybillReceiveCostId.getValue(0) == 0)
 				{
 					throw std::invalid_argument("waybillReceiveCostId is required");
 				}
 				const double amount = item->costAmount.getValue(0);
 				validateAmount(amount, "costAmount");
 
+				const uint64_t receiveCostId = item->waybillReceiveCostId.getValue(0);
 				const int affected = dao.updateReceiveCostItem(id,
-					static_cast<uint64_t>(item->waybillReceiveCostId.getValue(0)), amount,
+					receiveCostId, amount,
 					item->remark.getValue(""), now);
 				if (affected == 0)
 				{
@@ -229,7 +223,7 @@ WaybillCostResultDTO::Wrapper WaybillCostService::modifyCosts(
 		session->commitTransaction();
 
 		auto result = WaybillCostResultDTO::createShared();
-		result->waybillId = static_cast<v_int64>(id);
+		result->waybillId = static_cast<v_uint64>(id);
 		result->payableAmount = payableAmount;
 		result->receiveAmount = receiveAmount;
 		result->profitAmount = profitAmount;

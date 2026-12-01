@@ -27,7 +27,7 @@ class OilCardDAO : public BaseDAO
 {
 public:
 	// Query the valid oil card name list held by the given driver
-	std::list<PtrOilCardDO> selectNameList(const std::string& driverId, const std::string& enterpriseId);
+	std::list<PtrOilCardDO> selectNameList(uint64_t driverId, uint64_t enterpriseId);
 };
 
 #endif // !_OIL_CARD_DAO_H_

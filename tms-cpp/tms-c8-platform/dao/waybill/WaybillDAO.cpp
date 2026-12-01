@@ -68,39 +68,39 @@ std::string WaybillDAO::buildQuery(const WaybillQuery::Wrapper& query,
 		SQLPARAMS_PUSH(params, "s", std::string, "%" + escapeLike(waybillNumber) + "%");
 	}
 
-	const int64_t orderId = query->orderId.getValue(0);
+	const uint64_t orderId = query->orderId.getValue(0);
 	if (orderId > 0)
 	{
 		sql += "AND w.order_id = ? ";
-		SQLPARAMS_PUSH(params, "ll", int64_t, orderId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, orderId);
 	}
 
-	const int64_t shipperId = query->shipperId.getValue(0);
+	const uint64_t shipperId = query->shipperId.getValue(0);
 	if (shipperId > 0)
 	{
 		sql += "AND w.shipper_id = ? ";
-		SQLPARAMS_PUSH(params, "ll", int64_t, shipperId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, shipperId);
 	}
 
-	const int64_t driverId = query->driverId.getValue(0);
+	const uint64_t driverId = query->driverId.getValue(0);
 	if (driverId > 0)
 	{
 		sql += "AND w.driver_id = ? ";
-		SQLPARAMS_PUSH(params, "ll", int64_t, driverId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, driverId);
 	}
 
-	const int64_t vehicleId = query->vehicleId.getValue(0);
+	const uint64_t vehicleId = query->vehicleId.getValue(0);
 	if (vehicleId > 0)
 	{
 		sql += "AND w.vehicle_id = ? ";
-		SQLPARAMS_PUSH(params, "ll", int64_t, vehicleId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, vehicleId);
 	}
 
-	const int64_t fleetId = query->fleetId.getValue(0);
+	const uint64_t fleetId = query->fleetId.getValue(0);
 	if (fleetId > 0)
 	{
 		sql += "AND w.fleet_id = ? ";
-		SQLPARAMS_PUSH(params, "ll", int64_t, fleetId);
+		SQLPARAMS_PUSH(params, "ull", uint64_t, fleetId);
 	}
 
 	const int32_t waybillStatus = query->waybillStatus.getValue(0);

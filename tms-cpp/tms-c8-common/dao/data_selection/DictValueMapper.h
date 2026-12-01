@@ -33,8 +33,8 @@ public:
 	PtrDictValueDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<DictValueDO>();
-		data->setDictValueId(std::to_string(resultSet->getUInt64("dict_value_id")));
-		data->setDictKeyId(std::to_string(resultSet->getUInt64("dict_key_id")));
+		data->setDictValueId(resultSet->getUInt64("dict_value_id"));
+		data->setDictKeyId(resultSet->getUInt64("dict_key_id"));
 		data->setValueCode(std::string(resultSet->getString("value_code")));
 		data->setValueName(std::string(resultSet->getString("value_name")));
 		data->setSort(resultSet->getInt("sort"));

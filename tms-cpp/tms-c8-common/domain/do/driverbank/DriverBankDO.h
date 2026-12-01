@@ -28,9 +28,9 @@
 class DriverBankDO : public BaseDO
 {
 	// Bank card ID
-	MYSQL_SYNTHESIZE(string, bankId, BankId);
+	MYSQL_SYNTHESIZE(uint64_t, bankId, BankId);
 	// Driver ID
-	MYSQL_SYNTHESIZE(string, driverId, DriverId);
+	MYSQL_SYNTHESIZE(uint64_t, driverId, DriverId);
 	// Bank type
 	MYSQL_SYNTHESIZE(string, bankType, BankType);
 	// Bank name
@@ -50,7 +50,7 @@ class DriverBankDO : public BaseDO
 	// Deleted flag
 	MYSQL_SYNTHESIZE(int, deletedFlag, DeletedFlag);
 	// Creator user ID
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	// Creator user name
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 	// Creator user type
@@ -64,8 +64,8 @@ class DriverBankDO : public BaseDO
 public:
 	DriverBankDO() : BaseDO("t_driver_bank")
 	{
-		MYSQL_ADD_FIELD_PK("bank_id", "s", bankId);
-		MYSQL_ADD_FIELD("driver_id", "s", driverId);
+		MYSQL_ADD_FIELD_PK("bank_id", "ull", bankId);
+		MYSQL_ADD_FIELD("driver_id", "ull", driverId);
 		MYSQL_ADD_FIELD_NULLABLE("bank_type", "s", bankType, true);
 		MYSQL_ADD_FIELD("bank_name", "s", bankName);
 		MYSQL_ADD_FIELD_NULLABLE("bank_branch_name", "s", bankBranchName, true);
@@ -75,7 +75,7 @@ public:
 		MYSQL_ADD_FIELD("default_flag", "i", defaultFlag);
 		MYSQL_ADD_FIELD("taxpayer_flag", "i", taxpayerFlag);
 		MYSQL_ADD_FIELD("deleted_flag", "i", deletedFlag);
-		MYSQL_ADD_FIELD_NULLABLE("create_user_id", "s", createUserId, true);
+		MYSQL_ADD_FIELD_NULLABLE("create_user_id", "ull", createUserId, true);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_name", "s", createUserName, true);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_type", "s", createUserType, true);
 		MYSQL_ADD_FIELD_NULLABLE("create_user_type_desc", "s", createUserTypeDesc, true);

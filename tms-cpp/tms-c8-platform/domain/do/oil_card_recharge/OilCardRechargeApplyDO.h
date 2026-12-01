@@ -28,18 +28,18 @@
  */
 class OilCardRechargeApplyDO : public BaseDO
 {
-	MYSQL_SYNTHESIZE(string, rechargeApplyId, RechargeApplyId);
+	MYSQL_SYNTHESIZE(uint64_t, rechargeApplyId, RechargeApplyId);
 	MYSQL_SYNTHESIZE(string, rechargeApplyNo, RechargeApplyNo);
 	MYSQL_SYNTHESIZE(int, orderType, OrderType);
-	MYSQL_SYNTHESIZE(string, enterpriseId, EnterpriseId);
-	MYSQL_SYNTHESIZE(string, nftEnterpriseId, NftEnterpriseId);
-	MYSQL_SYNTHESIZE(string, masterOilCardEnterpriseId, MasterOilCardEnterpriseId);
-	MYSQL_SYNTHESIZE(string, masterOilCardId, MasterOilCardId);
-	MYSQL_SYNTHESIZE(string, oilCardId, OilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, nftEnterpriseId, NftEnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, masterOilCardEnterpriseId, MasterOilCardEnterpriseId);
+	MYSQL_SYNTHESIZE(uint64_t, masterOilCardId, MasterOilCardId);
+	MYSQL_SYNTHESIZE(uint64_t, oilCardId, OilCardId);
 	MYSQL_SYNTHESIZE(string, oilCardNo, OilCardNo);
-	MYSQL_SYNTHESIZE(string, waybillId, WaybillId);
-	MYSQL_SYNTHESIZE(string, driverId, DriverId);
-	MYSQL_SYNTHESIZE(string, vehicleId, VehicleId);
+	MYSQL_SYNTHESIZE(uint64_t, waybillId, WaybillId);
+	MYSQL_SYNTHESIZE(uint64_t, driverId, DriverId);
+	MYSQL_SYNTHESIZE(uint64_t, vehicleId, VehicleId);
 	MYSQL_SYNTHESIZE(double, amount, Amount);
 	MYSQL_SYNTHESIZE(double, nftAmount, NftAmount);
 	MYSQL_SYNTHESIZE(int, verificationFlag, VerificationFlag);
@@ -50,23 +50,23 @@ class OilCardRechargeApplyDO : public BaseDO
 	MYSQL_SYNTHESIZE(int, disabledFlag, DisabledFlag);
 	MYSQL_SYNTHESIZE(int, oilCardNftFlag, OilCardNftFlag);
 	MYSQL_SYNTHESIZE(string, remark, Remark);
-	MYSQL_SYNTHESIZE(string, createUserId, CreateUserId);
+	MYSQL_SYNTHESIZE(uint64_t, createUserId, CreateUserId);
 	MYSQL_SYNTHESIZE(string, createUserName, CreateUserName);
 public:
 	OilCardRechargeApplyDO() : BaseDO("t_waybill_oil_card_recharge_apply")
 	{
-		MYSQL_ADD_FIELD_PK("recharge_apply_id", "s", rechargeApplyId);
+		MYSQL_ADD_FIELD_PK("recharge_apply_id", "ull", rechargeApplyId);
 		MYSQL_ADD_FIELD("recharge_apply_no", "s", rechargeApplyNo);
 		MYSQL_ADD_FIELD("order_type", "i", orderType);
-		MYSQL_ADD_FIELD("enterprise_id", "s", enterpriseId);
-		MYSQL_ADD_FIELD("nft_enterprise_id", "s", nftEnterpriseId);
-		MYSQL_ADD_FIELD("master_oil_card_enterprise_id", "s", masterOilCardEnterpriseId);
-		MYSQL_ADD_FIELD_NULLABLE("master_oil_card_id", "s", masterOilCardId, true);
-		MYSQL_ADD_FIELD("oil_card_id", "s", oilCardId);
+		MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
+		MYSQL_ADD_FIELD("nft_enterprise_id", "ull", nftEnterpriseId);
+		MYSQL_ADD_FIELD("master_oil_card_enterprise_id", "ull", masterOilCardEnterpriseId);
+		MYSQL_ADD_FIELD_NULLABLE("master_oil_card_id", "ull", masterOilCardId, true);
+		MYSQL_ADD_FIELD("oil_card_id", "ull", oilCardId);
 		MYSQL_ADD_FIELD("oil_card_no", "s", oilCardNo);
-		MYSQL_ADD_FIELD("waybill_id", "s", waybillId);
-		MYSQL_ADD_FIELD("driver_id", "s", driverId);
-		MYSQL_ADD_FIELD("vehicle_id", "s", vehicleId);
+		MYSQL_ADD_FIELD("waybill_id", "ull", waybillId);
+		MYSQL_ADD_FIELD("driver_id", "ull", driverId);
+		MYSQL_ADD_FIELD("vehicle_id", "ull", vehicleId);
 		MYSQL_ADD_FIELD("amount", "d", amount);
 		MYSQL_ADD_FIELD("nft_amount", "d", nftAmount);
 		MYSQL_ADD_FIELD("verification_flag", "i", verificationFlag);
@@ -77,7 +77,7 @@ public:
 		MYSQL_ADD_FIELD("disabled_flag", "i", disabledFlag);
 		MYSQL_ADD_FIELD("oil_card_nft_flag", "i", oilCardNftFlag);
 		MYSQL_ADD_FIELD_NULLABLE("remark", "s", remark, true);
-		MYSQL_ADD_FIELD("create_user_id", "s", createUserId);
+		MYSQL_ADD_FIELD("create_user_id", "ull", createUserId);
 		MYSQL_ADD_FIELD("create_user_name", "s", createUserName);
 	}
 };

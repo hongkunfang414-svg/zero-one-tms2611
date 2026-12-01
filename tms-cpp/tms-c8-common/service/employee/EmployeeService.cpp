@@ -28,27 +28,8 @@ EmployeeNameVOListVO::Wrapper EmployeeService::queryNameList(const EmployeeQuery
 		throw std::invalid_argument("query parameters are required");
 	}
 	const std::string actualName = query->actualName.getValue("");
-	const std::string departmentId = query->departmentId.getValue("");
-	if (!departmentId.empty())
-	{
-		try
-		{
-			std::size_t parsed = 0;
-			const unsigned long long id = std::stoull(departmentId, &parsed);
-			if (parsed != departmentId.size() || id == 0)
-			{
-				throw std::invalid_argument("departmentId must be a positive number");
-			}
-		}
-		catch (const std::out_of_range&)
-		{
-			throw std::invalid_argument("departmentId must be a positive number");
-		}
-		catch (const std::invalid_argument&)
-		{
-			throw std::invalid_argument("departmentId must be a positive number");
-		}
-	}
+	// The department filter is optional, 0 means no department filter
+	const uint64_t departmentId = query->departmentId.getValue(0);
 	EmployeeDAO dao;
 	const std::list<PtrEmployeeDO> employees = dao.selectNameList(actualName, departmentId);
 	// Convert the DO list into the response VO list
@@ -56,8 +37,8 @@ EmployeeNameVOListVO::Wrapper EmployeeService::queryNameList(const EmployeeQuery
 	for (const auto& employee : employees)
 	{
 		auto item = EmployeeNameVO::createShared();
-		item->employeeId = std::stoull(employee->getEmployeeId());
-		item->actualName = employee->getActualName();
+		ZO_STAR_DOMAIN_DO_TO_DTO_1(item, employee,
+			employeeId, EmployeeId, actualName, ActualName);
 		vo->data->push_back(item);
 	}
 	return vo;

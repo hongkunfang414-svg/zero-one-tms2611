@@ -28,7 +28,7 @@ class FlowInstanceTaskRecordDO : public BaseDO
     MYSQL_SYNTHESIZE(uint64_t, recordId, RecordId);
     MYSQL_SYNTHESIZE(uint64_t, instanceId, InstanceId);
     MYSQL_SYNTHESIZE(uint64_t, flowId, FlowId);
-    MYSQL_SYNTHESIZE(int64_t, enterpriseId, EnterpriseId);
+    MYSQL_SYNTHESIZE(uint64_t, enterpriseId, EnterpriseId);
     MYSQL_SYNTHESIZE(uint64_t, taskId, TaskId);
     MYSQL_SYNTHESIZE(uint64_t, handler, Handler);
     MYSQL_SYNTHESIZE(int32_t, auditStatus, AuditStatus);
@@ -40,7 +40,7 @@ public:
         MYSQL_ADD_FIELD_PK("record_id", "ull", recordId);
         MYSQL_ADD_FIELD("instance_id", "ull", instanceId);
         MYSQL_ADD_FIELD("flow_id", "ull", flowId);
-        MYSQL_ADD_FIELD("enterprise_id", "ll", enterpriseId);
+        MYSQL_ADD_FIELD("enterprise_id", "ull", enterpriseId);
         MYSQL_ADD_FIELD("task_id", "ull", taskId);
         MYSQL_ADD_FIELD("handler", "ull", handler);
         MYSQL_ADD_FIELD("audit_status", "i", auditStatus);

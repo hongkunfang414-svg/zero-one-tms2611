@@ -28,11 +28,11 @@ public:
 	PtrOilCardDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<OilCardDO>();
-		data->setOilCardId(resultSet->getString("oil_card_id"));
+		data->setOilCardId(resultSet->getUInt64("oil_card_id"));
 		data->setOilCardNo(resultSet->getString("oil_card_no"));
 		if (!resultSet->isNull("enterprise_id"))
-			data->setEnterpriseId(resultSet->getString("enterprise_id"));
-		data->setMasterOilCardId(resultSet->getString("master_oil_card_id"));
+			data->setEnterpriseId(resultSet->getUInt64("enterprise_id"));
+		data->setMasterOilCardId(resultSet->getUInt64("master_oil_card_id"));
 		data->setBalance(resultSet->getDouble("balance"));
 		data->setPreRechargeAmount(resultSet->getDouble("pre_recharge_amount"));
 		data->setDisabledFlag(resultSet->getInt("disabled_flag"));

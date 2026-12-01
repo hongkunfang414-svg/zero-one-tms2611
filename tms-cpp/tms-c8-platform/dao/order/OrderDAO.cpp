@@ -43,7 +43,6 @@ namespace
     {
         statement.setUInt64(index, value);
     }
-
     void bindValue(sql::PreparedStatement& statement, unsigned index, int32_t value)
     {
         statement.setInt(index, value);
@@ -129,35 +128,30 @@ namespace
         return std::stoll(value);
     }
 
-    uint64_t dbUnsigned(const std::string& value)
-    {
-        return std::stoull(value);
-    }
-
     std::optional<int64_t> nullableInteger(const std::string& value)
     {
         return value.empty() ? std::nullopt : std::optional<int64_t>(dbInteger(value));
     }
 
-    std::optional<uint64_t> nullableUnsigned(const std::string& value)
+    std::optional<uint64_t> nullableUnsigned(uint64_t value)
     {
-        return value.empty() ? std::nullopt : std::optional<uint64_t>(dbUnsigned(value));
+        return value == 0 ? std::nullopt : std::optional<uint64_t>(value);
     }
 
     OrderRecord mapOrder(sql::ResultSet& row)
     {
         auto order = std::make_shared<OrderDO>();
-        order->setOrderId(text(row, "order_id"));
-        order->setEnterpriseId(text(row, "enterprise_id"));
+        order->setOrderId(row.getUInt64("order_id"));
+        order->setEnterpriseId(row.getUInt64("enterprise_id"));
         order->setOrderNo(text(row, "order_no"));
-        order->setShipperId(text(row, "shipper_id"));
-        order->setScheduleId(text(row, "schedule_id"));
+        order->setShipperId(row.getUInt64("shipper_id"));
+        order->setScheduleId(row.isNull("schedule_id") ? 0 : row.getUInt64("schedule_id"));
         order->setOrderType(row.getInt("order_type"));
         order->setSplitTransportFlag(row.getInt("split_transport_flag"));
-        order->setNftEnterpriseId(text(row, "nft_enterprise_id"));
+        order->setNftEnterpriseId(row.isNull("nft_enterprise_id") ? 0 : row.getUInt64("nft_enterprise_id"));
         order->setBusinessTypeCode(row.getInt("business_type_code"));
-        order->setContainerBusinessTypeId(text(row, "container_business_type_id"));
-        order->setCabinetId(text(row, "cabinet_id"));
+        order->setContainerBusinessTypeId(row.isNull("container_business_type_id") ? 0 : row.getUInt64("container_business_type_id"));
+        order->setCabinetId(row.isNull("cabinet_id") ? 0 : row.getUInt64("cabinet_id"));
         order->setAreaId(text(row, "area_id"));
         order->setDistance(text(row, "distance"));
         order->setStatus(row.getInt("status"));
@@ -206,8 +200,8 @@ namespace
     void writeOrder(sql::Connection& connection, const std::string& sql, const OrderDO& order,
         const Args&... args)
     {
-        const auto affected = write(connection, sql, dbUnsigned(order.getShipperId()),
-            dbUnsigned(order.getScheduleId()), order.getBusinessTypeCode(),
+        const auto affected = write(connection, sql, order.getShipperId(),
+            order.getScheduleId(), order.getBusinessTypeCode(),
             nullableUnsigned(order.getContainerBusinessTypeId()), nullableUnsigned(order.getCabinetId()),
             nullable(order.getAreaId()), nullableInteger(order.getDistance()),
             nullable(order.getLoadTime()), nullable(order.getUnloadTime()),
@@ -426,8 +420,8 @@ void OrderDAO::insertOrder(const OrderDO& order)
         "order_id,enterprise_id,order_no,order_type,status,create_user_id,create_user_name) "
         "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,LEFT(?,100),LEFT(?,100),LEFT(?,100),LEFT(?,100),"
         "?,?,?,?,?,?,?)",
-        order, dbUnsigned(order.getOrderId()), dbUnsigned(order.getEnterpriseId()), order.getOrderNo(),
-        order.getOrderType(), order.getStatus(), dbUnsigned(order.getCreateUserId()),
+        order, order.getOrderId(), order.getEnterpriseId(), order.getOrderNo(),
+        order.getOrderType(), order.getStatus(), order.getCreateUserId(),
         order.getCreateUserName());
 }
 
@@ -441,8 +435,8 @@ void OrderDAO::updateOrder(const OrderDO& order)
         "unloading_location=LEFT(?,100),return_container_location=LEFT(?,100),"
         "update_user_id=?,update_time=GREATEST(CURRENT_TIMESTAMP,update_time + INTERVAL 1 SECOND) "
         "WHERE order_id=? AND enterprise_id=? AND deleted_flag=0",
-        order, dbUnsigned(order.getUpdateUserId()), dbUnsigned(order.getOrderId()),
-        dbUnsigned(order.getEnterpriseId()));
+        order, order.getUpdateUserId(), order.getOrderId(),
+        order.getEnterpriseId());
 }
 
 void OrderDAO::insertGoods(const OrderGoodsDO& goods)
@@ -484,9 +478,9 @@ void OrderDAO::insertWaybill(const OrderDO& order, uint64_t orderId, const Order
         "tax_point,nft_enterprise_id,settle_type,driver_id,vehicle_id,receive_amount,payable_amount,payable_cash_amount,"
         "load_time,unload_time,distance,create_user_id,create_user_name) "
         "VALUES (?,?,?,?,?,?,?,?,10,?,?,?,?,?,?,?,COALESCE(?,0),?,?)",
-        waybill.waybillId, waybill.waybillNumber, orderId, dbUnsigned(order.getShipperId()),
-        dbUnsigned(order.getEnterpriseId()), order.getOrderType(), order.getTaxPoint(),
-        nullableInteger(order.getNftEnterpriseId()), waybill.driverId, waybill.vehicleId,
+        waybill.waybillId, waybill.waybillNumber, orderId, order.getShipperId(),
+        order.getEnterpriseId(), order.getOrderType(), order.getTaxPoint(),
+        order.getNftEnterpriseId(), waybill.driverId, waybill.vehicleId,
         order.getSingleTripReceiveAmount(), order.getSingleTripFreightAmount(),
         order.getSingleTripFreightAmount(), order.getLoadTime(), nullable(order.getUnloadTime()),
         nullableInteger(order.getDistance()),

@@ -30,7 +30,7 @@ public:
 	PtrEmployeeDO mapper(ResultSet* resultSet) const override
 	{
 		auto data = std::make_shared<EmployeeDO>();
-		data->setEmployeeId(resultSet->getString("employee_id"));
+		data->setEmployeeId(resultSet->getUInt64("employee_id"));
 		data->setActualName(resultSet->getString("actual_name"));
 		return data;
 	}

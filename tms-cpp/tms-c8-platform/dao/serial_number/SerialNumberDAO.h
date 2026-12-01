@@ -35,6 +35,6 @@ public:
 	 * @param serialNumberId primary key of t_serial_number
 	 * @return the generated number, empty string when the generator does not exist
 	 */
-	std::string nextNumber(const std::string& serialNumberId);
+	std::string nextNumber(uint64_t serialNumberId);
 };
 #endif // !_SERIAL_NUMBER_DAO_

@@ -2,6 +2,9 @@
 /*
  Copyright Zero One Star. All rights reserved.
 
+ @Author: mooon
+ @Date: 2026/11/25 18:00:00
+
  Licensed under the Apache License, Version 2.0 (the "License");
  you may not use this file except in compliance with the License.
  You may obtain a copy of the License at
@@ -47,11 +50,11 @@ public:
     {
         API_DEF_ADD_COMMON_AUTH(ZH_WORDS_GETTER("notice.query-one.summary"),
             NoticeDetailJsonVO::Wrapper, API_TAG);
-        API_DEF_ADD_QUERY_PARAMS(String, "noticeId", ZH_WORDS_GETTER("notice.field.noticeId"),
-            "10086", true);
+        API_DEF_ADD_QUERY_PARAMS(UInt64, "noticeId", ZH_WORDS_GETTER("notice.field.noticeId"),
+            10086, true);
     }
     ENDPOINT(API_M_GET, "/app/common/notice/query-one", queryOneNotice,
-        QUERY(String, noticeId),
+        QUERY(UInt64, noticeId),
         REQUEST(std::shared_ptr<IncomingRequest>, request),
         API_HANDLER_AUTH_PARAME)
     {
@@ -61,7 +64,7 @@ public:
 private:
     NoticePageJsonVO::Wrapper execQueryAllNotices(const NoticeQuery::Wrapper& query,
         const std::shared_ptr<CustomerAuthorizeObject>& authObject);
-    NoticeDetailJsonVO::Wrapper execQueryOneNotice(const String& noticeId,
+    NoticeDetailJsonVO::Wrapper execQueryOneNotice(const UInt64& noticeId,
         const std::shared_ptr<IncomingRequest>& request,
         const std::shared_ptr<CustomerAuthorizeObject>& authObject);
 };

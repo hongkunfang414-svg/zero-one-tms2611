@@ -130,10 +130,10 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     const auto employeeId = currentEmployee(payload);
     OATPP_ASSERT_HTTP(dto && dto->instanceId && dto->currentTaskId && dto->auditStatus,
         Status::CODE_400, "instanceId, currentTaskId and auditStatus are required");
-    const auto instanceId = positiveId(dto->instanceId.getValue(""),
-        "instanceId must be a positive decimal bigint", Status::CODE_400);
-    const auto taskId = positiveId(dto->currentTaskId.getValue(""),
-        "currentTaskId must be a positive decimal bigint", Status::CODE_400);
+    const uint64_t instanceId = dto->instanceId.getValue(0);
+    OATPP_ASSERT_HTTP(instanceId > 0, Status::CODE_400, "instanceId must be a positive bigint");
+    const uint64_t taskId = dto->currentTaskId.getValue(0);
+    OATPP_ASSERT_HTTP(taskId > 0, Status::CODE_400, "currentTaskId must be a positive bigint");
     const auto status = dto->auditStatus.getValue(0);
     OATPP_ASSERT_HTTP(status == 3 || status == 4, Status::CODE_400, "auditStatus must be 3 or 4");
     const auto remark = dto->auditRemark.getValue("");

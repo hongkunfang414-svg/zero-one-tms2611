@@ -8,45 +8,20 @@
 #include OATPP_CODEGEN_BEGIN(DTO)
 
 /**
- * Contact Customer Submit DTO
+ * Contact Customer Message DTO
+ * The login user is identified by the token, only the message content is submitted.
  */
 class ContactCustomerSubmitDTO : public oatpp::DTO {
     DTO_INIT(ContactCustomerSubmitDTO, DTO)
-    DTO_FIELD(oatpp::String, name);
-    DTO_FIELD(oatpp::String, phone);
     DTO_FIELD(oatpp::String, content);
+    DTO_FIELD_INFO(content) {
+        info->description = u8"\u7559\u8a00\u5185\u5bb9";
+        info->required = true;
+    }
 
 public:
     std::string validate() const
     {
-        const std::string nameText = name ? name.getValue("") : "";
-        if (nameText.empty() || std::all_of(nameText.begin(), nameText.end(), [](unsigned char ch) {
-            return std::isspace(ch) != 0;
-        }))
-        {
-            return "contact name is required";
-        }
-        if (nameText.size() > 64)
-        {
-            return "contact name exceeds 64 characters";
-        }
-
-        const std::string phoneText = phone ? phone.getValue("") : "";
-        if (phoneText.empty())
-        {
-            return "contact phone is required";
-        }
-        if (phoneText.size() > 32)
-        {
-            return "contact phone exceeds 32 characters";
-        }
-        if (!std::all_of(phoneText.begin(), phoneText.end(), [](unsigned char ch) {
-            return std::isdigit(ch) != 0;
-        }))
-        {
-            return "contact phone must be digits";
-        }
-
         const std::string contentText = content ? content.getValue("") : "";
         if (contentText.empty() || std::all_of(contentText.begin(), contentText.end(), [](unsigned char ch) {
             return std::isspace(ch) != 0;

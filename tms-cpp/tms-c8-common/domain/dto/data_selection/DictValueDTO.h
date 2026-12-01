@@ -32,7 +32,7 @@ class DictValueDTO : public oatpp::DTO
 	DTO_INIT(DictValueDTO, DTO);
 
 	// Dictionary value ID
-	API_DTO_FIELD_REQUIRE(Int64, dictValueId, ZH_WORDS_GETTER("data-selection.field.dictValueId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, dictValueId, ZH_WORDS_GETTER("data-selection.field.dictValueId"), true);
 	// Dictionary value code
 	API_DTO_FIELD_REQUIRE(String, valueCode, ZH_WORDS_GETTER("data-selection.field.valueCode"), true);
 	// Dictionary value name

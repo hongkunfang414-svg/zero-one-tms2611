@@ -33,7 +33,7 @@ class VehicleVO : public oatpp::DTO
 	DTO_INIT(VehicleVO, DTO);
 
 	// Vehicle ID
-	API_DTO_FIELD_REQUIRE(Int64, vehicleId, ZH_WORDS_GETTER("data-selection.field.vehicleId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, vehicleId, ZH_WORDS_GETTER("data-selection.field.vehicleId"), true);
 	// Vehicle number
 	API_DTO_FIELD_REQUIRE(String, vehicleNumber, ZH_WORDS_GETTER("data-selection.field.vehicleNumber"), true);
 
