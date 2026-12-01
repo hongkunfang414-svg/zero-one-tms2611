@@ -29,7 +29,7 @@ WaybillDetailDTO::Wrapper WaybillDetailService::queryDetail(
 	{
 		throw std::invalid_argument("query is required");
 	}
-	if (!query->waybillId || query->waybillId.getValue(0) <= 0)
+	if (!query->waybillId || query->waybillId.getValue(0) == 0)
 	{
 		throw std::invalid_argument("waybillId is required and must be a positive integer");
 	}
@@ -45,7 +45,7 @@ WaybillDetailDTO::Wrapper WaybillDetailService::queryDetail(
 	}
 
 	auto data = WaybillDetailDTO::createShared();
-	data->waybillId = static_cast<v_int64>(record->getWaybillId());
+	data->waybillId = static_cast<v_uint64>(record->getWaybillId());
 	data->waybillNumber = record->getWaybillNumber();
 	data->waybillStatus = static_cast<v_int32>(record->getWaybillStatus());
 	data->routeName = record->getRouteName();

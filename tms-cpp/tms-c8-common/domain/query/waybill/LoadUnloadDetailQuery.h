@@ -18,7 +18,7 @@ class LoadUnloadDetailQuery : public oatpp::DTO
 {
     DTO_INIT(LoadUnloadDetailQuery, DTO);
 
-    DTO_FIELD(Int64, voucherId);
+    DTO_FIELD(UInt64, voucherId);
     DTO_FIELD_INFO(voucherId)
     {
         info->description = ZH_WORDS_GETTER("waybill.field.voucherId");

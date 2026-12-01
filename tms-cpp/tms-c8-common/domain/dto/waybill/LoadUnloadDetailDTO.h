@@ -18,9 +18,9 @@ class LoadUnloadDetailDTO : public oatpp::DTO
 {
     DTO_INIT(LoadUnloadDetailDTO, DTO);
 
-    DTO_FIELD(Int64, voucherId);
+    DTO_FIELD(UInt64, voucherId);
     DTO_FIELD_INFO(voucherId) { info->description = ZH_WORDS_GETTER("waybill.field.voucherId"); }
-    DTO_FIELD(Int64, waybillId);
+    DTO_FIELD(UInt64, waybillId);
     DTO_FIELD_INFO(waybillId) { info->description = ZH_WORDS_GETTER("waybill.field.waybillId"); }
     DTO_FIELD(Int32, type);
     DTO_FIELD_INFO(type) { info->description = ZH_WORDS_GETTER("waybill.field.loadUnloadType"); }

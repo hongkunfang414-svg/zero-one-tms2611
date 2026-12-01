@@ -32,7 +32,7 @@ class CarouselListItemDTO : public oatpp::DTO
 	DTO_INIT(CarouselListItemDTO, DTO);
 
 	// Picture ID
-	API_DTO_FIELD_REQUIRE(Int64, picId, ZH_WORDS_GETTER("home.field.picId"), true);
+	API_DTO_FIELD_REQUIRE(UInt64, picId, ZH_WORDS_GETTER("home.field.picId"), true);
 	// Picture title
 	API_DTO_FIELD_REQUIRE(String, title, ZH_WORDS_GETTER("home.field.title"), true);
 	// Picture URL
