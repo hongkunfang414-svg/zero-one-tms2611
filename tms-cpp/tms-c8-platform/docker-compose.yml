@@ -1,4 +1,4 @@
-﻿services:
+services:
   tms-c8-platform:
     build:
       context: .
@@ -13,9 +13,11 @@
     # 环境变量（覆盖默认值）
     environment:
       - NA=${NACOS_ADDR:-127.0.0.1:8848}
-      - NU=nacos
+      - NU=tms_nacos
       - NP=${NACOS_PASSWORD:-}
-      - NS=tms-dev
+      - NS=tms-test
+      - IP=${SERVICE_IP:-127.0.0.1}
+      - SN=tms-c8-platform
     # 端口映射
     ports:
       - "8090:8090"
