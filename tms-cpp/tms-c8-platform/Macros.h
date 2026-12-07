@@ -269,14 +269,13 @@ YamlHelper().getString(&(ServerInfo::getInstance().getZhDictNode()), _KEY_)
 #ifdef LINUX
 // 定义FastDFS客户端对象
 #define ZO_CREATE_DFS_CLIENT(_VAR_) \
-/** 定义一个Nacos客户端对象，用于获取配置 */ \
+/* Build the FastDFS client config from the tracker address of third-services.yaml */ \
 NacosClient _ns(ServerInfo::getInstance().getNacosAddr(), ServerInfo::getInstance().getNacosNs(), ServerInfo::getInstance().getNacosUser(), ServerInfo::getInstance().getNacosPwd()); \
-/** 读取配置数据节点 */ \
 auto _thirdServerConfig = _ns.getConfig("third-services.yaml"); \
-/** 从Nacos配置中心获取FastDFS客户端配置数据 */ \
-std::string _config = _ns.getConfigText("client.conf"); \
-/** 定义客户端对象 */ \
-FastDfsClient _VAR_(_config, false);
+std::string _tracker = YamlHelper().getString(&_thirdServerConfig, "fastdfs.tracker-servers"); \
+if (_tracker.empty()) { _tracker = "127.0.0.1:22122"; } \
+std::string _dfsConfig = std::string("connect_timeout = 5\nnetwork_timeout = 60\ntracker_server = ") + _tracker + "\n"; \
+FastDfsClient _VAR_(_dfsConfig, false);
 #else
 // 定义FastDFS客户端对象
 #define ZO_CREATE_DFS_CLIENT(_VAR_) \
