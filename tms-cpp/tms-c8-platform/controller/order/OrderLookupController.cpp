@@ -73,10 +73,13 @@ void OrderLookupController::describePagination(oatpp::web::server::api::Endpoint
 
 void OrderLookupController::describeErrors(oatpp::web::server::api::Endpoint::Info& info)
 {
-	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json");
-	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_401, "application/json");
-	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_403, "application/json");
-	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json");
+	info.responses.at(Status::CODE_200).description = ZH_WORDS_GETTER("order.lookup-response.http-200");
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_400, "application/json",
+		ZH_WORDS_GETTER("order.lookup-response.http-400"));
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_403, "application/json",
+		ZH_WORDS_GETTER("order.lookup-response.http-403"));
+	info.addResponse<NoDataJsonVO::Wrapper>(Status::CODE_500, "application/json",
+		ZH_WORDS_GETTER("order.lookup-response.http-500"));
 }
 
 #ifdef _RELEASE_DOC_

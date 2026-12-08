@@ -107,15 +107,15 @@ oatpp::String statusName(std::int32_t status, const std::map<std::string, std::s
 	{
 		return name->second;
 	}
-	// The initial SQL does not populate this dictionary. Use the prototype's status labels.
+	// The initial SQL does not populate this dictionary. Use the shared order labels where defined.
 	switch (status)
 	{
-	case 10: return ZH_WORDS_GETTER("order.list-status.waiting");
+	case 10:
+	case 30:
+	case 50:
+	case 90: return ZH_WORDS_GETTER("order.status-values." + std::to_string(status));
 	case 20: return ZH_WORDS_GETTER("order.list-status.accepted");
-	case 30: return ZH_WORDS_GETTER("order.list-status.in-transit");
 	case 40: return ZH_WORDS_GETTER("order.list-status.delivered");
-	case 50: return ZH_WORDS_GETTER("order.list-status.completed");
-	case 90: return ZH_WORDS_GETTER("order.list-status.canceled");
 	default: return ZH_WORDS_GETTER("order.list-status.unknown");
 	}
 }

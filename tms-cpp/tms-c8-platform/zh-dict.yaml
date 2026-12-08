@@ -13,9 +13,14 @@ order:
   list:
     summary: 获取订单列表（条件与分页）
     description: 查询当前企业的订单。关键词匹配订单号或货主简称，同一多选参数中的编码匹配任一项，不同筛选条件需同时满足。创建日期取订单创建时间。订单按创建时间及订单 ID 倒序排列。文档模式返回示例数据。
+  lookup-response:
+    http-200: '成功时业务码为 10000，返回 code、message 和 data。未携带登录凭证时，公共鉴权返回 HTTP 200、业务码 401，例如 {"code":401,"message":"empty token"}；此错误响应没有 data 字段。'
+    http-400: 参数无效，业务码 9995。错误响应包含 code 和 message。
+    http-403: 身份信息缺少有效的企业范围，业务码 403。错误响应包含 code 和 message。
+    http-500: 服务器处理失败，业务码 9994。错误响应包含 code 和 message。
   query-one:
     summary: 获取订单详情
-    description: 查询当前企业的有效订单及货物、路线、费用和运单分配。实体 ID 采用十进制字符串。
+    description: 查询当前企业的有效订单及货物、路线、费用和运单分配。订单 ID 为无符号 64 位整数。
   add-order:
     summary: 新增订单
     description: 创建待运输、未派单的普通订单，同时保存货物与装卸地点。货物明细 ID 由服务端生成。
@@ -33,14 +38,14 @@ order:
     transportTypes: 运输类型编码，对应订单的 business_type_code。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限，示例仅演示传参格式。
     statuses: 订单状态编码。编码为非负整数，多个编码用英文逗号分隔，不加空格。空值表示不限。原型字典示例为 30 运输中、50 已完成、90 已取消。
     createdDate: 单个创建日期，格式为 yyyy-MM-dd，年份范围为 1000 至 9999。按订单创建时间 create_time 查询，空值表示不限。
-    businessTypeId: 业务类型 ID，十进制字符串，用于填写订单的 containerBusinessTypeId。
+    businessTypeId: 业务类型 ID，无符号 64 位整数，用于填写订单的 containerBusinessTypeId。
     businessTypeName: 业务类型名称，用于显示选项。
-    cabinetId: 柜型 ID，十进制字符串。
+    cabinetId: 柜型 ID，无符号 64 位整数。
     cabinetName: 柜型名称，用于显示选项。
-    goodsId: 货物 ID，十进制字符串。
+    goodsId: 货物 ID，无符号 64 位整数。
     goodsName: 货物名称，用于回填订单表单。
     goodsType: 货物类型文本，选中货物后回填订单表单。
-    orderId: 订单 ID，十进制字符串，用于关联订单的后续操作。
+    orderId: 订单 ID，无符号 64 位整数，用于关联订单的后续操作。JavaScript 客户端解析大整数时应保留原始精度。
     orderNo: 订单编号，用于订单卡片展示与搜索。
     shipperShortName: 货主简称。
     dispatcherName: 调度员姓名。
@@ -120,12 +125,8 @@ order:
     dispatcherName: 文档示例调度员
     statusName: 运输中
   list-status:
-    waiting: 待接单
     accepted: 已接单
-    in-transit: 运输中
     delivered: 已送达
-    completed: 已完成
-    canceled: 已取消
     unknown: 未知状态
   mock-description: 联调示例接口，返回模拟数据。
   status-values:
