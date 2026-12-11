@@ -21,6 +21,7 @@
 
 #include "service/waybill/WaybillCostService.h"
 #include "service/waybill/WaybillService.h"
+#include "service/systemlog/SystemLogService.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -82,25 +83,38 @@ WaybillCostResultJsonVO::Wrapper WaybillController::execModifyWaybillCosts(
     OATPP_ASSERT_HTTP(enterpriseId > 0, Status::CODE_403, "enterprise is required");
 
     auto result = WaybillCostResultJsonVO::createShared();
+    std::string failReason;
+    bool succeeded = false;
     try
     {
         result->success(WaybillCostService().modifyCosts(dto, enterpriseId));
+        succeeded = true;
     }
     catch (const std::invalid_argument& e)
     {
+        failReason = e.what();
         throw oatpp::web::protocol::http::HttpError(Status::CODE_400, e.what());
     }
     catch (const std::runtime_error& e)
     {
+        failReason = e.what();
         std::cerr << "Waybill cost update failed: " << e.what() << '\n';
         throw oatpp::web::protocol::http::HttpError(
             Status::CODE_500, "waybill cost update failed");
     }
     catch (const std::exception& e)
     {
+        failReason = e.what();
         std::cerr << "Waybill cost update failed: " << e.what() << '\n';
         throw oatpp::web::protocol::http::HttpError(
             Status::CODE_500, "waybill cost update failed");
+    }
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(payload, "运单", "修改运单费用",
+        "/app/platform/waybill/modify-cost", "POST", std::string(), succeeded, failReason);
+    if (succeeded)
+    {
+        SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "修改运单费用");
     }
     return result;
 }

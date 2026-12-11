@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "OilCardRechargeController.h"
+#include "service/systemlog/SystemLogService.h"
 #include "../../service/waybill/WaybillStatusService.h"
 #include <exception>
 
@@ -25,6 +26,8 @@ OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 	const OilCardRechargeDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto jvo = OilCardRechargeJsonVO::createShared();
+	std::string failReason;
+	bool succeeded = false;
 	// The token payload is not used yet, it will be used by the service layer
 	// to write the operator name into the recharge application.
 	(void)payload;
@@ -53,12 +56,20 @@ OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 			dto->remark ? std::string(dto->remark->c_str()) : std::string(),
 			payload.getId(), payload.getUsername());
 		jvo->success(vo);
+	succeeded = true;
 	}
 	catch (const std::exception& e)
 	{
 		// The business rule is not satisfied, return the reason to the client
 		jvo->init(nullptr, RS_FAIL);
 		jvo->message = e.what();
+		failReason = e.what();
+	}
+	// Report the operation to the system log service
+	SystemLogService().addOperateLog(payload, "油卡", "油卡充值申请", "/app/platform/waybill/oil-card-recharge", "POST", std::string(), succeeded, failReason);
+	if (succeeded)
+	{
+		SystemLogService().addDataTracerLog(payload, 10, dto->waybillId.getValue(0), 1, "油卡充值申请");
 	}
 	return jvo;
 }

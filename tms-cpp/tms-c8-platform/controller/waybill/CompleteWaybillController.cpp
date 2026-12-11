@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "CompleteWaybillController.h"
+#include "service/systemlog/SystemLogService.h"
 #include "../../service/waybill/WaybillStatusService.h"
 #include <exception>
 
@@ -25,6 +26,8 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 	const CompleteWaybillDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto jvo = CompleteWaybillJsonVO::createShared();
+	std::string failReason;
+	bool succeeded = false;
 	// The token payload is not used yet, it will be used by the service layer
 	// to write the operator name into the waybill record.
 	(void)payload;
@@ -50,12 +53,20 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
         auto vo = WaybillStatusService().completeWaybill(dto->waybillId.getValue(0),
                                                             std::string(dto->completeTime->c_str()));
         jvo->success(vo);
+	succeeded = true;
     }
 	catch (const std::exception& e)
 	{
 		// The business rule is not satisfied, return the reason to the client
 		jvo->init(nullptr, RS_FAIL);
 		jvo->message = e.what();
+		failReason = e.what();
+	}
+	// Report the operation to the system log service
+	SystemLogService().addOperateLog(payload, "运单", "完成运单", "/app/platform/waybill/complete", "POST", std::string(), succeeded, failReason);
+	if (succeeded)
+	{
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "完成运单");
 	}
 	return jvo;
 }

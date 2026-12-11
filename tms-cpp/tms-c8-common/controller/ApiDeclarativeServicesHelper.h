@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 /*
  Copyright Zero One Star. All rights reserved.
 
@@ -30,8 +30,7 @@
 #include "oatpp/web/client/HttpRequestExecutor.hpp"
 //////////////////////////////////////////////////////////////////////////
 // #TIP: Import project ApiClient headers here
-
-
+#include "service/systemlog/declarative/SystemLogApiClient.h"
 
 //////////////////////////////////////////////////////////////////////////
 

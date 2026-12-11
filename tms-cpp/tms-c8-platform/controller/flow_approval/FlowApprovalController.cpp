@@ -20,6 +20,7 @@
 #include "FlowApprovalController.h"
 #include "ContractValidation.h"
 #include "service/flow_approval/FlowApprovalService.h"
+#include "service/systemlog/SystemLogService.h"
 
 #include <algorithm>
 #include <charconv>
@@ -163,6 +164,9 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     catch (const std::exception& error)
     {
         std::cerr << "Approval write failed: " << error.what() << '\n';
+        // Report the failed operation to the system log service
+        SystemLogService().addOperateLog(payload, "审批", "审批单据",
+            "/app/platform/flow-approval/audit", "POST", std::string(), false, error.what());
         throw oatpp::web::protocol::http::HttpError(Status::CODE_500, "approval write failed");
     }
 
@@ -179,6 +183,9 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     data->instanceId = dto->instanceId;
     data->submittedAuditStatus = dto->auditStatus;
     data->persisted = true;
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(payload, "审批", "审批单据",
+        "/app/platform/flow-approval/audit", "POST", std::string(), true, std::string());
     auto result = ApprovalAuditJsonVO::createShared();
     result->init(data, ResultStatus("success"));
     return result;

@@ -5,6 +5,7 @@
 #include "URIUtil.h"
 #include "oatpp/web/protocol/http/outgoing/BufferBody.hpp"
 #include "service/file/FileService.h"
+#include "service/systemlog/SystemLogService.h"
 
 #include <cctype>
 #include <stdexcept>
@@ -101,16 +102,24 @@ FileUploadJsonVO::Wrapper FileController::execUploadFile(
         return result;
     }
 
+    std::string failReason;
+    bool succeeded = false;
     try {
         result->success(FileService().uploadFile(file, filename, folderType, authObject->getPayload()));
+        succeeded = true;
     }
-    catch (const std::invalid_argument&) {
+    catch (const std::invalid_argument& error) {
         result->init(nullptr, RS_PARAMS_INVALID);
+        failReason = error.what();
     }
     catch (const std::exception& error) {
         OATPP_LOGE("FileController", "File upload failed: %s", error.what());
         result->init(nullptr, RS_SERVER_ERROR);
+        failReason = error.what();
     }
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(authObject->getPayload(), "文件管理", "上传文件",
+        "/app/common/file/upload", "POST", std::string(), succeeded, failReason);
     return result;
 }
 

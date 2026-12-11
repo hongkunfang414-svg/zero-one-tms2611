@@ -20,12 +20,15 @@
 #include "ModifyLoadUnloadController.h"
 
 #include "service/waybill/LoadUnloadService.h"
+#include "service/systemlog/SystemLogService.h"
 #include <stdexcept>
 
 LoadUnloadEditJsonVO::Wrapper ModifyLoadUnloadController::execModifyLoadUnload(
 	const ModifyLoadUnloadDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto result = LoadUnloadEditJsonVO::createShared();
+	std::string failReason;
+	bool succeeded = false;
 	if (!dto)
 	{
 		result->init(nullptr, RS_PARAMS_INVALID);
@@ -36,21 +39,32 @@ LoadUnloadEditJsonVO::Wrapper ModifyLoadUnloadController::execModifyLoadUnload(
 	{
 		LoadUnloadService service;
 		result->success(service.modifyRecord(dto, payload));
+		succeeded = true;
 	}
 	catch (const std::invalid_argument& e)
 	{
 		result->init(nullptr, RS_PARAMS_INVALID);
 		result->message = e.what();
+		failReason = e.what();
 	}
 	catch (const std::runtime_error& e)
 	{
 		result->init(nullptr, RS_FAIL);
 		result->message = e.what();
+		failReason = e.what();
 	}
 	catch (const std::exception& e)
 	{
 		result->init(nullptr, RS_SERVER_ERROR);
 		result->message = e.what();
+		failReason = e.what();
+	}
+	// Report the operation to the system log service
+	SystemLogService().addOperateLog(payload, "运单", "修改装/卸货记录",
+		"/app/common/waybill/modify-load-unload", "POST", std::string(), succeeded, failReason);
+	if (succeeded)
+	{
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "修改装/卸货记录");
 	}
 	return result;
 }

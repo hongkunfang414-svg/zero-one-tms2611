@@ -19,15 +19,15 @@
 #include "stdafx.h"
 #include "CancelWaybillController.h"
 #include "../../service/waybill/WaybillStatusService.h"
+#include "service/systemlog/SystemLogService.h"
 #include <exception>
 
 CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 	const CancelWaybillDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto jvo = CancelWaybillJsonVO::createShared();
-	// The token payload is not used yet, it will be used by the service layer
-	// to write the operator name into the waybill record.
-	(void)payload;
+	std::string failReason;
+	bool succeeded = false;
 
 	// Parameter validation
 	if (!dto)
@@ -49,12 +49,21 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 	{
 		auto vo = WaybillStatusService().cancelWaybill(dto->waybillId.getValue(0));
 		jvo->success(vo);
+		succeeded = true;
 	}
 	catch (const std::exception& e)
 	{
 		// The business rule is not satisfied, return the reason to the client
 		jvo->init(nullptr, RS_FAIL);
 		jvo->message = e.what();
+		failReason = e.what();
+	}
+	// Report the operation to the system log service
+	SystemLogService().addOperateLog(payload, "运单", "取消运单",
+		"/app/platform/waybill/cancel", "POST", std::string(), succeeded, failReason);
+	if (succeeded)
+	{
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "取消运单");
 	}
 	return jvo;
 }

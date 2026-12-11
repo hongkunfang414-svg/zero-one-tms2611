@@ -18,6 +18,7 @@
 */
 #include "stdafx.h"
 #include "PayableSettlementController.h"
+#include "service/systemlog/SystemLogService.h"
 #include "../../service/waybill/WaybillStatusService.h"
 #include <exception>
 
@@ -25,6 +26,8 @@ PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlem
 	const PayableSettlementDTO::Wrapper& dto, const PayloadDTO& payload)
 {
 	auto jvo = PayableSettlementJsonVO::createShared();
+	std::string failReason;
+	bool succeeded = false;
 	// The token payload is not used yet, it will be used by the service layer
 	// to write the operator name into the record.
 	(void)payload;
@@ -55,12 +58,20 @@ PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlem
 			dto->remark ? std::string(dto->remark->c_str()) : std::string(),
 			payload.getId(), payload.getUsername());
 		jvo->success(vo);
+	succeeded = true;
 	}
 	catch (const std::exception& e)
 	{
 		// The business rule is not satisfied, return the reason to the client
 		jvo->init(nullptr, RS_FAIL);
 		jvo->message = e.what();
+		failReason = e.what();
+	}
+	// Report the operation to the system log service
+	SystemLogService().addOperateLog(payload, "付款单", "应付结算", "/app/platform/waybill/payable-settlement", "POST", std::string(), succeeded, failReason);
+	if (succeeded)
+	{
+		SystemLogService().addDataTracerLog(payload, 8, dto->waybillId.getValue(0), 1, "应付结算");
 	}
 	return jvo;
 }

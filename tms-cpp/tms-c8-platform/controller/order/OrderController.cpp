@@ -20,6 +20,7 @@
 #include "OrderController.h"
 #include "mysql/jdbc.h"
 #include "service/order/OrderService.h"
+#include "service/systemlog/SystemLogService.h"
 
 namespace
 {
@@ -100,23 +101,27 @@ namespace
     }
 
     template<class Response, class Operation>
-    typename Response::Wrapper runOrderOperation(Operation operation)
+    typename Response::Wrapper runOrderOperation(Operation operation, std::string* failReason = nullptr)
     {
         auto response = Response::createShared();
 #ifdef _RELEASE_DOC_
         (void)operation;
         response->init(nullptr, RS_API_UN_IMPL);
+        if (failReason) { *failReason = "api is not implemented"; }
 #else
         try {
             response->success(operation());
         } catch (const ResultStatus& status) {
             response->init(nullptr, status);
+            if (failReason) { *failReason = "business rule is not satisfied"; }
         } catch (const sql::SQLException& error) {
             OATPP_LOGE("OrderController", "Database error %d (%s)", error.getErrorCode(), error.getSQLStateCStr());
             response->init(nullptr, RS_SERVER_ERROR);
-        } catch (const std::exception&) {
+            if (failReason) { *failReason = error.what(); }
+        } catch (const std::exception& error) {
             OATPP_LOGE("OrderController", "Order operation failed");
             response->init(nullptr, RS_SERVER_ERROR);
+            if (failReason) { *failReason = error.what(); }
         }
 #endif
         return response;
@@ -227,23 +232,59 @@ OrderDetailJsonVO::Wrapper OrderController::execQueryOneOrder(const OrderDetailQ
 OrderIdentityJsonVO::Wrapper OrderController::execAddOrder(const OrderAddDTO::Wrapper& dto,
     const PayloadDTO& payload)
 {
-    return runOrderOperation<OrderIdentityJsonVO>([&] {
-        return OrderService().addOrder(dto, payload);
-    });
+    std::string failReason;
+    bool succeeded = false;
+    auto response = runOrderOperation<OrderIdentityJsonVO>([&] {
+        auto vo = OrderService().addOrder(dto, payload);
+        succeeded = true;
+        return vo;
+    }, &failReason);
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(payload, "订单", "新增订单",
+        "/app/platform/order/add-order", "POST", std::string(), succeeded, failReason);
+    if (succeeded && response->data)
+    {
+        SystemLogService().addDataTracerLog(payload, 7, response->data->orderId.getValue(0), 1, "新增订单");
+    }
+    return response;
 }
 
 OrderIdentityJsonVO::Wrapper OrderController::execModifyOrder(const OrderModifyDTO::Wrapper& dto,
     const PayloadDTO& payload)
 {
-    return runOrderOperation<OrderIdentityJsonVO>([&] {
-        return OrderService().modifyOrder(dto, payload);
-    });
+    std::string failReason;
+    bool succeeded = false;
+    auto response = runOrderOperation<OrderIdentityJsonVO>([&] {
+        auto vo = OrderService().modifyOrder(dto, payload);
+        succeeded = true;
+        return vo;
+    }, &failReason);
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(payload, "订单", "修改订单",
+        "/app/platform/order/modify-order", "POST", std::string(), succeeded, failReason);
+    if (succeeded && dto && dto->orderId)
+    {
+        SystemLogService().addDataTracerLog(payload, 7, dto->orderId.getValue(0), 2, "修改订单");
+    }
+    return response;
 }
 
 OrderAssignDriverJsonVO::Wrapper OrderController::execAssignDriver(const OrderAssignDriverDTO::Wrapper& dto,
     const PayloadDTO& payload)
 {
-    return runOrderOperation<OrderAssignDriverJsonVO>([&] {
-        return OrderService().assignDriver(dto, payload);
-    });
+    std::string failReason;
+    bool succeeded = false;
+    auto response = runOrderOperation<OrderAssignDriverJsonVO>([&] {
+        auto vo = OrderService().assignDriver(dto, payload);
+        succeeded = true;
+        return vo;
+    }, &failReason);
+    // Report the operation to the system log service
+    SystemLogService().addOperateLog(payload, "运单", "派车指派司机",
+        "/app/platform/order/assign-driver", "POST", std::string(), succeeded, failReason);
+    if (succeeded && response->data)
+    {
+        SystemLogService().addDataTracerLog(payload, 6, response->data->waybillId.getValue(0), 1, "派车指派司机");
+    }
+    return response;
 }
