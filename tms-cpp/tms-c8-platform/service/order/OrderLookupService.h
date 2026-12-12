@@ -16,6 +16,7 @@
 */
 
 #include <cstdint>
+#include "domain/dto/PayloadDTO.h"
 
 #include "domain/dto/order/OrderLookupDTO.h"
 #include "domain/query/order/GoodsLookupQuery.h"
@@ -24,8 +25,11 @@
 class OrderLookupService
 {
 public:
-	oatpp::List<BusinessTypeOptionDTO::Wrapper> listBusinessTypes(std::int64_t enterpriseId) const;
-	oatpp::List<CabinetTypeOptionDTO::Wrapper> listCabinetTypes(std::int64_t enterpriseId) const;
-	GoodsPageDTO::Wrapper listGoods(std::int64_t enterpriseId, const GoodsLookupQuery::Wrapper& query) const;
-	OrderPageDTO::Wrapper listOrders(std::int64_t enterpriseId, const OrderListQuery::Wrapper& query) const;
+	enum class Scope { OrderList, FormOptions };
+	static bool canQuery(const PayloadDTO& payload, Scope scope);
+
+	oatpp::List<BusinessTypeOptionDTO::Wrapper> listBusinessTypes(std::uint64_t enterpriseId) const;
+	oatpp::List<CabinetTypeOptionDTO::Wrapper> listCabinetTypes(std::uint64_t enterpriseId) const;
+	GoodsPageDTO::Wrapper listGoods(std::uint64_t enterpriseId, const GoodsLookupQuery::Wrapper& query) const;
+	OrderPageDTO::Wrapper listOrders(std::uint64_t enterpriseId, const OrderListQuery::Wrapper& query) const;
 };

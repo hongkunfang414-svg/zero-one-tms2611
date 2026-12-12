@@ -54,11 +54,11 @@ class OrderLookupDAO : public BaseDAO
 public:
 	OrderLookupDAO();
 
-	std::list<BusinessTypeDO> listBusinessTypes(std::int64_t enterpriseId);
-	std::list<CabinetTypeDO> listCabinetTypes(std::int64_t enterpriseId);
-	OrderLookupPage<GoodsDO> listGoods(std::int64_t enterpriseId, const std::string& keyword,
+	std::list<BusinessTypeDO> listBusinessTypes(std::uint64_t enterpriseId);
+	std::list<CabinetTypeDO> listCabinetTypes(std::uint64_t enterpriseId);
+	OrderLookupPage<GoodsDO> listGoods(std::uint64_t enterpriseId, const std::string& keyword,
 		std::uint64_t pageIndex, std::uint64_t pageSize);
-	OrderLookupPage<OrderListRow> listOrders(std::int64_t enterpriseId, const OrderListFilter& filter,
+	OrderLookupPage<OrderListRow> listOrders(std::uint64_t enterpriseId, const OrderListFilter& filter,
 		std::uint64_t pageIndex, std::uint64_t pageSize);
 	std::map<std::string, std::string> listOrderStatusNames();
 

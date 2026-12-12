@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: lsh
@@ -165,7 +165,7 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     {
         std::cerr << "Approval write failed: " << error.what() << '\n';
         // Report the failed operation to the system log service
-        SystemLogService().addOperateLog(payload, "审批", "审批单据",
+        SystemLogService().addOperateLog(payload, u8"审批", u8"审批单据",
             "/app/platform/flow-approval/audit", "POST", std::string(), false, error.what());
         throw oatpp::web::protocol::http::HttpError(Status::CODE_500, "approval write failed");
     }
@@ -184,7 +184,7 @@ ApprovalAuditJsonVO::Wrapper FlowApprovalController::execAudit(
     data->submittedAuditStatus = dto->auditStatus;
     data->persisted = true;
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(payload, "审批", "审批单据",
+    SystemLogService().addOperateLog(payload, u8"审批", u8"审批单据",
         "/app/platform/flow-approval/audit", "POST", std::string(), true, std::string());
     auto result = ApprovalAuditJsonVO::createShared();
     result->init(data, ResultStatus("success"));

@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: erstwhile
@@ -60,11 +60,11 @@ ModifyLeadSealJsonVO::Wrapper ModifyLeadSealController::execModifyLeadSeal(
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "运单", "修改铅封号",
+	SystemLogService().addOperateLog(payload, u8"运单", u8"修改铅封号",
 		"/app/common/waybill/modify-lead-seal", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "修改铅封号");
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, u8"修改铅封号");
 	}
 	return result;
 }

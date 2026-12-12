@@ -21,6 +21,7 @@
 #define _PAYLOADDTO_H_
 #include "jwt-cpp/jwt.h"
 #include <list>
+#include <cstdint>
 
 /**
  * 负载信息获取状态编码
@@ -76,7 +77,7 @@ private:
 	std::list<std::string> authorities;
 	// TIP：新增属性字段在后面添加即可
 	// 企业ID
-	int64_t enterpriseId;
+	uint64_t enterpriseId;
 	// 用户类型 1 员工 2 司机 3 货主
 	int32_t userType;
 	// 用户类型描述
@@ -123,8 +124,10 @@ public:
 	const std::list<std::string>& getAuthorities() const { return authorities; }
 	void setAuthorities(std::list<std::string> val) { authorities = val; }
 	// 注意：新增属性字段后需要补充getter/setter
-	int64_t getEnterpriseId() const { return enterpriseId; }
-	void setEnterpriseId(int64_t val) { enterpriseId = val; }
+	// Legacy signed consumers must never receive a wrapped tenant ID.
+	int64_t getEnterpriseId() const { return enterpriseId <= INT64_MAX ? static_cast<int64_t>(enterpriseId) : 0; }
+	uint64_t getEnterpriseIdUInt64() const { return enterpriseId; }
+	void setEnterpriseId(int64_t val) { enterpriseId = val > 0 ? static_cast<uint64_t>(val) : 0; }
 	int32_t getUserType() const { return userType; }
 	void setUserType(int32_t val) { userType = val; }
 	std::string getUserTypeDesc() const { return userTypeDesc; }

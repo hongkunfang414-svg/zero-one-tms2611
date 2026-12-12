@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: erstwhile
@@ -110,11 +110,11 @@ WaybillCostResultJsonVO::Wrapper WaybillController::execModifyWaybillCosts(
             Status::CODE_500, "waybill cost update failed");
     }
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(payload, "运单", "修改运单费用",
+    SystemLogService().addOperateLog(payload, u8"运单", u8"修改运单费用",
         "/app/platform/waybill/modify-cost", "POST", std::string(), succeeded, failReason);
     if (succeeded)
     {
-        SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "修改运单费用");
+        SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, u8"修改运单费用");
     }
     return result;
 }

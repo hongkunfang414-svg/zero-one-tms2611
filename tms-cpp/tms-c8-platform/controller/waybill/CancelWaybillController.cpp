@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
@@ -59,11 +59,11 @@ CancelWaybillJsonVO::Wrapper CancelWaybillController::execCancelWaybill(
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "运单", "取消运单",
+	SystemLogService().addOperateLog(payload, u8"运单", u8"取消运单",
 		"/app/platform/waybill/cancel", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "取消运单");
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, u8"取消运单");
 	}
 	return jvo;
 }

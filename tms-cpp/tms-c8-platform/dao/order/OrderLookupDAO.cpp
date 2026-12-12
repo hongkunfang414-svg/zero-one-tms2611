@@ -163,14 +163,14 @@ sql::Connection& OrderLookupDAO::connection()
 	return *conn;
 }
 
-std::list<BusinessTypeDO> OrderLookupDAO::listBusinessTypes(std::int64_t enterpriseId)
+std::list<BusinessTypeDO> OrderLookupDAO::listBusinessTypes(std::uint64_t enterpriseId)
 {
 	const char* query =
 		"SELECT business_type_id, business_type_name FROM t_material_business_type "
 		"WHERE enterprise_id = ? AND disabled_flag = 0 AND deleted_flag = 0 "
 		"ORDER BY default_flag DESC, business_type_name, business_type_id";
 	SqlParams params;
-	SQLPARAMS_PUSH(params, "ll", std::int64_t, enterpriseId);
+	SQLPARAMS_PUSH(params, "ull", std::uint64_t, enterpriseId);
 	const OrderLookupMapper<BusinessTypeDO> mapper([](sql::ResultSet& row)
 	{
 		BusinessTypeDO item;
@@ -181,14 +181,14 @@ std::list<BusinessTypeDO> OrderLookupDAO::listBusinessTypes(std::int64_t enterpr
 	return selectRows(connection(), query, params, mapper);
 }
 
-std::list<CabinetTypeDO> OrderLookupDAO::listCabinetTypes(std::int64_t enterpriseId)
+std::list<CabinetTypeDO> OrderLookupDAO::listCabinetTypes(std::uint64_t enterpriseId)
 {
 	const char* query =
 		"SELECT cabinet_id, cabinet_name FROM t_material_cabinet "
 		"WHERE enterprise_id = ? AND disabled_flag = 0 AND deleted_flag = 0 "
 		"ORDER BY default_flag DESC, cabinet_name, cabinet_id";
 	SqlParams params;
-	SQLPARAMS_PUSH(params, "ll", std::int64_t, enterpriseId);
+	SQLPARAMS_PUSH(params, "ull", std::uint64_t, enterpriseId);
 	const OrderLookupMapper<CabinetTypeDO> mapper([](sql::ResultSet& row)
 	{
 		CabinetTypeDO item;
@@ -199,12 +199,12 @@ std::list<CabinetTypeDO> OrderLookupDAO::listCabinetTypes(std::int64_t enterpris
 	return selectRows(connection(), query, params, mapper);
 }
 
-OrderLookupPage<GoodsDO> OrderLookupDAO::listGoods(std::int64_t enterpriseId,
+OrderLookupPage<GoodsDO> OrderLookupDAO::listGoods(std::uint64_t enterpriseId,
 	const std::string& keyword, std::uint64_t pageIndex, std::uint64_t pageSize)
 {
 	std::string conditions = " FROM t_material_goods WHERE enterprise_id = ? AND deleted_flag = 0";
 	SqlParams params;
-	SQLPARAMS_PUSH(params, "ll", std::int64_t, enterpriseId);
+	SQLPARAMS_PUSH(params, "ull", std::uint64_t, enterpriseId);
 	if (!keyword.empty())
 	{
 		conditions += " AND goods_name LIKE ? ESCAPE '!'";
@@ -224,7 +224,7 @@ OrderLookupPage<GoodsDO> OrderLookupDAO::listGoods(std::int64_t enterpriseId,
 		params, pageIndex, pageSize, mapper);
 }
 
-OrderLookupPage<OrderListRow> OrderLookupDAO::listOrders(std::int64_t enterpriseId,
+OrderLookupPage<OrderListRow> OrderLookupDAO::listOrders(std::uint64_t enterpriseId,
 	const OrderListFilter& filter, std::uint64_t pageIndex, std::uint64_t pageSize)
 {
 	const std::string from =
@@ -232,7 +232,7 @@ OrderLookupPage<OrderListRow> OrderLookupDAO::listOrders(std::int64_t enterprise
 		"ON s.shipper_id = o.shipper_id AND s.enterprise_id = o.enterprise_id";
 	std::string conditions = " WHERE o.enterprise_id = ? AND o.deleted_flag = 0";
 	SqlParams params;
-	SQLPARAMS_PUSH(params, "ll", std::int64_t, enterpriseId);
+	SQLPARAMS_PUSH(params, "ull", std::uint64_t, enterpriseId);
 	if (!filter.keyword.empty())
 	{
 		conditions += " AND (o.order_no LIKE ? ESCAPE '!' OR s.short_name LIKE ? ESCAPE '!')";

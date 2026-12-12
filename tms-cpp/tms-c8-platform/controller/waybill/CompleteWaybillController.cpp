@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
@@ -63,10 +63,10 @@ CompleteWaybillJsonVO::Wrapper CompleteWaybillController::execCompleteWaybill(
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "运单", "完成运单", "/app/platform/waybill/complete", "POST", std::string(), succeeded, failReason);
+	SystemLogService().addOperateLog(payload, u8"运单", u8"完成运单", "/app/platform/waybill/complete", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, "完成运单");
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 2, u8"完成运单");
 	}
 	return jvo;
 }

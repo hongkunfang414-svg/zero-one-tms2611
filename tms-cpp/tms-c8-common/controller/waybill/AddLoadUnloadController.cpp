@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: erstwhile
@@ -60,11 +60,11 @@ LoadUnloadEditJsonVO::Wrapper AddLoadUnloadController::execAddLoadUnload(
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "运单", "新增装/卸货记录",
+	SystemLogService().addOperateLog(payload, u8"运单", u8"新增装/卸货记录",
 		"/app/common/waybill/add-load-unload", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 1, "新增装/卸货记录");
+		SystemLogService().addDataTracerLog(payload, 6, dto->waybillId.getValue(0), 1, u8"新增装/卸货记录");
 	}
 	return result;
 }

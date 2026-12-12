@@ -1,4 +1,4 @@
-
+﻿
 #include "stdafx.h"
 #include <iostream>
 #include "FileController.h"
@@ -118,7 +118,7 @@ FileUploadJsonVO::Wrapper FileController::execUploadFile(
         failReason = error.what();
     }
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(authObject->getPayload(), "文件管理", "上传文件",
+    SystemLogService().addOperateLog(authObject->getPayload(), u8"文件管理", u8"上传文件",
         "/app/common/file/upload", "POST", std::string(), succeeded, failReason);
     return result;
 }

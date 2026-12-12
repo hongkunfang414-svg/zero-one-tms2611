@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -48,12 +48,12 @@ namespace
 	{
 		switch (businessType)
 		{
-		case 6: return "运单";
-		case 7: return "订单";
-		case 8: return "付款单";
-		case 9: return "收款单";
-		case 10: return "油卡";
-		default: return "其他";
+		case 6: return u8"运单";
+		case 7: return u8"订单";
+		case 8: return u8"付款单";
+		case 9: return u8"收款单";
+		case 10: return u8"油卡";
+		default: return u8"其他";
 		}
 	}
 
@@ -62,11 +62,11 @@ namespace
 	{
 		switch (operateType)
 		{
-		case 1: return "保存";
-		case 2: return "更新";
-		case 3: return "删除";
-		case 4: return "审核";
-		default: return "其他";
+		case 1: return u8"保存";
+		case 2: return u8"更新";
+		case 3: return u8"删除";
+		case 4: return u8"审核";
+		default: return u8"其他";
 		}
 	}
 
@@ -75,11 +75,11 @@ namespace
 	{
 		switch (operatorType)
 		{
-		case 1: return "员工";
-		case 2: return "司机";
-		case 3: return "货主";
-		case 4: return "系统";
-		default: return "其他";
+		case 1: return u8"员工";
+		case 2: return u8"司机";
+		case 3: return u8"货主";
+		case 4: return u8"系统";
+		default: return u8"其他";
 		}
 	}
 }

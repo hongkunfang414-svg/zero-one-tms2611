@@ -27,9 +27,7 @@
 #include "domain/query/order/OrderListQuery.h"
 #include "domain/dto/order/OrderLookupDTO.h"
 #include "domain/vo/order/OrderLookupVO.h"
-#ifdef _RELEASE_DOC_
 #include "service/order/OrderLookupService.h"
-#endif
 
 using namespace oatpp;
 
@@ -59,7 +57,7 @@ public:
 	}
 	// 1.2 Bind the business type option interface
 	ENDPOINT(API_M_GET, "/app/platform/order/query-business-types", queryBusinessTypes, API_HANDLER_AUTH_PARAME) {
-		return execQueryBusinessTypes(authObject->getPayload().getEnterpriseId());
+		return execQueryBusinessTypes(authObject->getPayload());
 	}
 
 	// 2.1 Describe the cabinet type option interface
@@ -75,7 +73,7 @@ public:
 	}
 	// 2.2 Bind the cabinet type option interface
 	ENDPOINT(API_M_GET, "/app/platform/order/query-cabinet-types", queryCabinetTypes, API_HANDLER_AUTH_PARAME) {
-		return execQueryCabinetTypes(authObject->getPayload().getEnterpriseId());
+		return execQueryCabinetTypes(authObject->getPayload());
 	}
 
 	// 3.1 Describe the goods name option interface
@@ -95,7 +93,7 @@ public:
 	}
 	// 3.2 Bind the goods name option interface
 	ENDPOINT(API_M_GET, "/app/platform/order/query-goods", queryGoods, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		return execQueryGoods(authObject->getPayload().getEnterpriseId(), queryParams);
+		return execQueryGoods(authObject->getPayload(), queryParams);
 	}
 
 	// 4.1 Describe the order list interface
@@ -117,7 +115,7 @@ public:
 	}
 	// 4.2 Bind the order list interface
 	ENDPOINT(API_M_GET, "/app/platform/order/query-all", queryOrders, QUERIES(QueryParams, queryParams), API_HANDLER_AUTH_PARAME) {
-		return execQueryOrders(authObject->getPayload().getEnterpriseId(), queryParams);
+		return execQueryOrders(authObject->getPayload(), queryParams);
 	}
 
 private:
@@ -137,12 +135,13 @@ private:
 #endif
 
 	template<class VO, class Read>
-	std::shared_ptr<OutgoingResponse> respondToLookup(std::int64_t enterpriseId, Read read);
+	std::shared_ptr<OutgoingResponse> respondToLookup(const PayloadDTO& payload,
+		OrderLookupService::Scope scope, Read read);
 
-	std::shared_ptr<OutgoingResponse> execQueryBusinessTypes(std::int64_t enterpriseId);
-	std::shared_ptr<OutgoingResponse> execQueryCabinetTypes(std::int64_t enterpriseId);
-	std::shared_ptr<OutgoingResponse> execQueryGoods(std::int64_t enterpriseId, const QueryParams& params);
-	std::shared_ptr<OutgoingResponse> execQueryOrders(std::int64_t enterpriseId, const QueryParams& params);
+	std::shared_ptr<OutgoingResponse> execQueryBusinessTypes(const PayloadDTO& payload);
+	std::shared_ptr<OutgoingResponse> execQueryCabinetTypes(const PayloadDTO& payload);
+	std::shared_ptr<OutgoingResponse> execQueryGoods(const PayloadDTO& payload, const QueryParams& params);
+	std::shared_ptr<OutgoingResponse> execQueryOrders(const PayloadDTO& payload, const QueryParams& params);
 };
 
 #undef API_TAG

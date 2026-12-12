@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
@@ -66,10 +66,10 @@ OilCardRechargeJsonVO::Wrapper OilCardRechargeController::execOilCardRecharge(
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "油卡", "油卡充值申请", "/app/platform/waybill/oil-card-recharge", "POST", std::string(), succeeded, failReason);
+	SystemLogService().addOperateLog(payload, u8"油卡", u8"油卡充值申请", "/app/platform/waybill/oil-card-recharge", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 10, dto->waybillId.getValue(0), 1, "油卡充值申请");
+		SystemLogService().addDataTracerLog(payload, 10, dto->waybillId.getValue(0), 1, u8"油卡充值申请");
 	}
 	return jvo;
 }

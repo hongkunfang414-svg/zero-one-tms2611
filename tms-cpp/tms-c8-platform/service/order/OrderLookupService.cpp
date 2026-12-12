@@ -20,6 +20,7 @@
 #include "stdafx.h"
 #include "OrderLookupService.h"
 #include "dao/order/OrderLookupDAO.h"
+#include "dao/order/OrderDAO.h"
 
 #include <charconv>
 #include <stdexcept>
@@ -122,14 +123,35 @@ oatpp::String statusName(std::int32_t status, const std::map<std::string, std::s
 #endif
 }
 
+bool OrderLookupService::canQuery(const PayloadDTO& payload, Scope scope)
+{
+	const auto enterpriseId = payload.getEnterpriseIdUInt64();
+	std::uint64_t employeeId = 0;
+	if (!enterpriseId || payload.getUserType() != 1 || !parseNumber(payload.getId(), employeeId) || !employeeId)
+	{
+		return false;
+	}
+
+	// Release the authorization connection before the lookup takes one from the pool.
+	OrderDAO dao;
+	if (dao.queryAuthorizedEmployee(employeeId, enterpriseId, "order:query"))
+	{
+		return true;
+	}
+	return scope == Scope::FormOptions &&
+		(dao.queryAuthorizedEmployee(employeeId, enterpriseId, "order:add") ||
+			dao.queryAuthorizedEmployee(employeeId, enterpriseId, "order:edit"));
+}
+
 oatpp::List<BusinessTypeOptionDTO::Wrapper> OrderLookupService::listBusinessTypes(
-	std::int64_t enterpriseId) const
+	std::uint64_t enterpriseId) const
 {
 	auto result = oatpp::List<BusinessTypeOptionDTO::Wrapper>::createShared();
 #ifdef _RELEASE_DOC_
 	(void)enterpriseId;
 	auto dto = BusinessTypeOptionDTO::createShared();
 	dto->businessTypeId = 10001;
+	dto->businessTypeIdText = std::to_string(dto->businessTypeId.getValue(0));
 	dto->businessTypeName = ZH_WORDS_GETTER("order.list-example.businessTypeName");
 	result->push_back(dto);
 #else
@@ -140,6 +162,7 @@ oatpp::List<BusinessTypeOptionDTO::Wrapper> OrderLookupService::listBusinessType
 		auto dto = BusinessTypeOptionDTO::createShared();
 		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, businessTypeId, BusinessTypeId,
 			businessTypeName, BusinessTypeName);
+		dto->businessTypeIdText = std::to_string(dto->businessTypeId.getValue(0));
 		result->push_back(dto);
 	}
 #endif
@@ -147,13 +170,14 @@ oatpp::List<BusinessTypeOptionDTO::Wrapper> OrderLookupService::listBusinessType
 }
 
 oatpp::List<CabinetTypeOptionDTO::Wrapper> OrderLookupService::listCabinetTypes(
-	std::int64_t enterpriseId) const
+	std::uint64_t enterpriseId) const
 {
 	auto result = oatpp::List<CabinetTypeOptionDTO::Wrapper>::createShared();
 #ifdef _RELEASE_DOC_
 	(void)enterpriseId;
 	auto dto = CabinetTypeOptionDTO::createShared();
 	dto->cabinetId = 20001;
+	dto->cabinetIdText = std::to_string(dto->cabinetId.getValue(0));
 	dto->cabinetName = "20GP";
 	result->push_back(dto);
 #else
@@ -163,13 +187,14 @@ oatpp::List<CabinetTypeOptionDTO::Wrapper> OrderLookupService::listCabinetTypes(
 	{
 		auto dto = CabinetTypeOptionDTO::createShared();
 		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, cabinetId, CabinetId, cabinetName, CabinetName);
+		dto->cabinetIdText = std::to_string(dto->cabinetId.getValue(0));
 		result->push_back(dto);
 	}
 #endif
 	return result;
 }
 
-GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::int64_t enterpriseId,
+GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::uint64_t enterpriseId,
 	const GoodsLookupQuery::Wrapper& query) const
 {
 #ifdef _RELEASE_DOC_
@@ -179,6 +204,7 @@ GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::int64_t enterpriseId,
 	{
 		auto dto = GoodsOptionDTO::createShared();
 		dto->goodsId = 30001;
+		dto->goodsIdText = std::to_string(dto->goodsId.getValue(0));
 		dto->goodsName = ZH_WORDS_GETTER("order.list-example.goodsName");
 		dto->goodsType = ZH_WORDS_GETTER("order.list-example.goodsType");
 		page->addData(dto);
@@ -193,13 +219,14 @@ GoodsPageDTO::Wrapper OrderLookupService::listGoods(std::int64_t enterpriseId,
 		auto dto = GoodsOptionDTO::createShared();
 		ZO_STAR_DOMAIN_DO_TO_DTO(dto, row, goodsId, GoodsId, goodsName, GoodsName,
 			goodsType, GoodsType);
+		dto->goodsIdText = std::to_string(dto->goodsId.getValue(0));
 		page->addData(dto);
 	}
 #endif
 	return page;
 }
 
-OrderPageDTO::Wrapper OrderLookupService::listOrders(std::int64_t enterpriseId,
+OrderPageDTO::Wrapper OrderLookupService::listOrders(std::uint64_t enterpriseId,
 	const OrderListQuery::Wrapper& query) const
 {
 	OrderListFilter filter{
@@ -220,6 +247,7 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::int64_t enterpriseId,
 	{
 		auto dto = OrderSummaryDTO::createShared();
 		dto->orderId = 40001;
+		dto->orderIdText = std::to_string(dto->orderId.getValue(0));
 		dto->orderNo = "TDD202610220009";
 		dto->shipperShortName = ZH_WORDS_GETTER("order.list-example.shipperName");
 		dto->dispatcherName = ZH_WORDS_GETTER("order.list-example.dispatcherName");
@@ -242,6 +270,7 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::int64_t enterpriseId,
 			auto dto = OrderSummaryDTO::createShared();
 			ZO_STAR_DOMAIN_DO_TO_DTO(dto, row.order, orderId, OrderId, orderNo, OrderNo,
 				status, Status);
+			dto->orderIdText = std::to_string(dto->orderId.getValue(0));
 			dto->shipperShortName = row.shipperShortName;
 			dto->dispatcherName = row.dispatcherName;
 			dto->statusName = statusName(row.order.getStatus(), names);

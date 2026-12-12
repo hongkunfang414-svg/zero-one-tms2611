@@ -19,6 +19,37 @@
 #include "pch.h"
 #include "../../../include/domain/dto/PayloadDTO.h"
 
+#include <charconv>
+
+namespace
+{
+// Accept only exact integers or complete decimal strings from the verified claims.
+// The JSON parser falls back to double for numbers beyond its signed integer range.
+uint64_t positiveClaim(const picojson::object& claims, const char* name)
+{
+	const auto it = claims.find(name);
+	if (it == claims.end())
+	{
+		return 0;
+	}
+	const auto& value = it->second;
+	if (value.is<int64_t>())
+	{
+		const auto number = value.get<int64_t>();
+		return number > 0 ? static_cast<uint64_t>(number) : 0;
+	}
+	if (!value.is<std::string>())
+	{
+		return 0;
+	}
+	const auto& text = value.get<std::string>();
+	uint64_t number = 0;
+	const auto end = text.data() + text.size();
+	const auto parsed = std::from_chars(text.data(), end, number);
+	return parsed.ec == std::errc{} && parsed.ptr == end ? number : 0;
+}
+}
+
 std::string PayloadDTO::getCodeName(PayloadCode code)
 {
 	switch (code)
@@ -85,7 +116,10 @@ void PayloadDTO::propToJwt(jwt::builder<jwt::default_clock, jwt::traits::kazuho_
 	builder.set_payload_claim("id", jwt::basic_claim<jwt::traits::kazuho_picojson>(id));
 
 	// 提示：新增字段需要在后补充方法
-	builder.set_payload_claim("enterpriseId", jwt::basic_claim<jwt::traits::kazuho_picojson>(picojson::value(enterpriseId)));
+	const auto tenant = enterpriseId <= INT64_MAX
+		? picojson::value(static_cast<int64_t>(enterpriseId))
+		: picojson::value(std::to_string(enterpriseId));
+	builder.set_payload_claim("enterpriseId", jwt::basic_claim<jwt::traits::kazuho_picojson>(tenant));
 	builder.set_payload_claim("userType", picojson::value(static_cast<int64_t>(userType)));
 	builder.set_payload_claim("userTypeDesc", jwt::basic_claim<jwt::traits::kazuho_picojson>(userTypeDesc));
 }
@@ -131,37 +165,10 @@ void PayloadDTO::propToPayload(const jwt::decoded_jwt<jwt::traits::kazuho_picojs
 	}
 
 	// 提示：新增字段需要在后补充方法
-	if (claims.count("enterpriseId")) {
-		const auto& enterprise_value = claims.at("enterpriseId");
-		try {
-			// 尝试作为字符串
-			if (enterprise_value.is<std::string>()) {
-				setEnterpriseId(std::stoll(enterprise_value.get<std::string>()));
-			}
-			// 尝试作为整数
-			else if (enterprise_value.is<int64_t>()) {
-				setEnterpriseId(enterprise_value.get<int64_t>());
-			}
-		}
-		catch (const std::exception& e) {
-			std::cerr << "Error parsing enterpriseId: " << e.what() << std::endl;
-		}
-	}
-	if (claims.count("userType")) {
-		const auto& user_type_value = claims.at("userType");
-		try {
-			// 尝试作为字符串
-			if (user_type_value.is<std::string>()) {
-				setUserType(std::stoi(user_type_value.get<std::string>()));
-			}
-			// 尝试作为整数
-			else if (user_type_value.is<int64_t>()) {
-				setUserType(static_cast<int32_t>(user_type_value.get<int64_t>()));
-			}
-		} catch (const std::exception& e) {
-			std::cerr << "Error parsing userType: " << e.what() << std::endl;
-		}
-	}
+	enterpriseId = positiveClaim(claims, "enterpriseId");
+	// A missing or malformed user type must not inherit the employee constructor default.
+	const auto type = positiveClaim(claims, "userType");
+	setUserType(type <= INT32_MAX ? static_cast<int32_t>(type) : 0);
 	if (claims.count("userTypeDesc")) {
 		const auto& user_type_desc_value = claims.at("userTypeDesc");
 		try {

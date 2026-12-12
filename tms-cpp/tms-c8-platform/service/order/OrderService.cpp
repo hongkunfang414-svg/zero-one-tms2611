@@ -169,10 +169,10 @@ namespace
     OrderOperator authorize(OrderDAO& dao, const PayloadDTO& payload, const std::string& permission)
     {
         const uint64_t employeeId = parseId(payload.getId());
-        if (!employeeId || payload.getEnterpriseId() <= 0 || payload.getUserType() != EMPLOYEE_USER) {
+        const auto enterpriseId = payload.getEnterpriseIdUInt64();
+        if (!employeeId || !enterpriseId || payload.getUserType() != EMPLOYEE_USER) {
             reject("order.validation.forbidden", 403);
         }
-        const auto enterpriseId = static_cast<uint64_t>(payload.getEnterpriseId());
         auto name = dao.queryAuthorizedEmployee(employeeId, enterpriseId, permission);
         if (!name) {
             reject("order.validation.forbidden", 403);

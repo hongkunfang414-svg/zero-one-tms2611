@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: KLK-code
@@ -240,11 +240,11 @@ OrderIdentityJsonVO::Wrapper OrderController::execAddOrder(const OrderAddDTO::Wr
         return vo;
     }, &failReason);
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(payload, "订单", "新增订单",
+    SystemLogService().addOperateLog(payload, u8"订单", u8"新增订单",
         "/app/platform/order/add-order", "POST", std::string(), succeeded, failReason);
     if (succeeded && response->data)
     {
-        SystemLogService().addDataTracerLog(payload, 7, response->data->orderId.getValue(0), 1, "新增订单");
+        SystemLogService().addDataTracerLog(payload, 7, response->data->orderId.getValue(0), 1, u8"新增订单");
     }
     return response;
 }
@@ -260,11 +260,11 @@ OrderIdentityJsonVO::Wrapper OrderController::execModifyOrder(const OrderModifyD
         return vo;
     }, &failReason);
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(payload, "订单", "修改订单",
+    SystemLogService().addOperateLog(payload, u8"订单", u8"修改订单",
         "/app/platform/order/modify-order", "POST", std::string(), succeeded, failReason);
     if (succeeded && dto && dto->orderId)
     {
-        SystemLogService().addDataTracerLog(payload, 7, dto->orderId.getValue(0), 2, "修改订单");
+        SystemLogService().addDataTracerLog(payload, 7, dto->orderId.getValue(0), 2, u8"修改订单");
     }
     return response;
 }
@@ -280,11 +280,11 @@ OrderAssignDriverJsonVO::Wrapper OrderController::execAssignDriver(const OrderAs
         return vo;
     }, &failReason);
     // Report the operation to the system log service
-    SystemLogService().addOperateLog(payload, "运单", "派车指派司机",
+    SystemLogService().addOperateLog(payload, u8"运单", u8"派车指派司机",
         "/app/platform/order/assign-driver", "POST", std::string(), succeeded, failReason);
     if (succeeded && response->data)
     {
-        SystemLogService().addDataTracerLog(payload, 6, response->data->waybillId.getValue(0), 1, "派车指派司机");
+        SystemLogService().addDataTracerLog(payload, 6, response->data->waybillId.getValue(0), 1, u8"派车指派司机");
     }
     return response;
 }

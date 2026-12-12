@@ -20,6 +20,8 @@
 #include "OrderLookupController.h"
 #include "service/order/OrderLookupService.h"
 
+#include <openssl/asn1.h>
+#include <algorithm>
 #include <charconv>
 #include <stdexcept>
 
@@ -27,10 +29,60 @@ namespace
 {
 using oatpp::web::protocol::http::QueryParams;
 
+// Reject incomplete sequences, overlong encodings and non-scalar values before querying MySQL.
+bool validQueryText(const std::string& text)
+{
+	const auto bytes = reinterpret_cast<const unsigned char*>(text.data());
+	for (std::size_t i = 0; i < text.size();)
+	{
+		unsigned long code = 0;
+		const int available = static_cast<int>((std::min)(text.size() - i, std::size_t{4}));
+		const int length = UTF8_getc(bytes + i, available, &code);
+		if (length <= 0 || code == 0 || (code >= 0xd800 && code <= 0xdfff) || code > 0x10ffff)
+		{
+			return false;
+		}
+		i += length;
+	}
+	return true;
+}
+
 std::string readText(const QueryParams& params, const char* name)
 {
 	const auto raw = params.get(name);
-	return raw ? URIUtil::urlDecode(*raw) : std::string{};
+	if (!raw)
+	{
+		return {};
+	}
+	std::string text;
+	text.reserve(raw->size());
+	for (std::size_t i = 0; i < raw->size(); ++i)
+	{
+		const char ch = (*raw)[i];
+		if (ch != '%')
+		{
+			text.push_back(ch == '+' ? ' ' : ch);
+			continue;
+		}
+		if (raw->size() - i < 3)
+		{
+			throw std::invalid_argument(name);
+		}
+		const auto digits = raw->data() + i + 1;
+		unsigned byte = 0;
+		const auto parsed = std::from_chars(digits, digits + 2, byte, 16);
+		if (parsed.ec != std::errc{} || parsed.ptr != digits + 2)
+		{
+			throw std::invalid_argument(name);
+		}
+		text.push_back(static_cast<char>(byte));
+		i += 2;
+	}
+	if (!validQueryText(text))
+	{
+		throw std::invalid_argument(name);
+	}
+	return text;
 }
 
 void readPageValue(const QueryParams& params, const char* name, oatpp::UInt64& value)
@@ -99,21 +151,21 @@ void OrderLookupController::appendResponseExample(oatpp::String& description, co
 
 template<class VO, class Read>
 std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::respondToLookup(
-	std::int64_t enterpriseId, Read read)
+	const PayloadDTO& payload, OrderLookupService::Scope scope, Read read)
 {
 	auto result = VO::createShared();
-#ifndef _RELEASE_DOC_
-	if (enterpriseId <= 0)
-	{
-		result->setStatus(RS_FORBIDDEN);
-		return createDtoResponse(Status::CODE_403, result);
-	}
-#else
-	(void)enterpriseId;
-#endif
 	try
 	{
-		result->success(read());
+#ifndef _RELEASE_DOC_
+		if (!OrderLookupService::canQuery(payload, scope))
+		{
+			result->setStatus(RS_FORBIDDEN);
+			return createDtoResponse(Status::CODE_403, result);
+		}
+#else
+		(void)scope;
+#endif
+		result->success(read(payload.getEnterpriseIdUInt64()));
 		return createDtoResponse(Status::CODE_200, result);
 	}
 	catch (const std::invalid_argument& error)
@@ -131,27 +183,30 @@ std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::
 }
 
 std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryBusinessTypes(
-	std::int64_t enterpriseId)
+	const PayloadDTO& payload)
 {
-	return respondToLookup<BusinessTypesJsonVO>(enterpriseId, [=]
+	return respondToLookup<BusinessTypesJsonVO>(payload, OrderLookupService::Scope::FormOptions,
+		[](std::uint64_t enterpriseId)
 	{
 		return OrderLookupService().listBusinessTypes(enterpriseId);
 	});
 }
 
 std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryCabinetTypes(
-	std::int64_t enterpriseId)
+	const PayloadDTO& payload)
 {
-	return respondToLookup<CabinetTypesJsonVO>(enterpriseId, [=]
+	return respondToLookup<CabinetTypesJsonVO>(payload, OrderLookupService::Scope::FormOptions,
+		[](std::uint64_t enterpriseId)
 	{
 		return OrderLookupService().listCabinetTypes(enterpriseId);
 	});
 }
 
 std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryGoods(
-	std::int64_t enterpriseId, const QueryParams& params)
+	const PayloadDTO& payload, const QueryParams& params)
 {
-	return respondToLookup<GoodsPageJsonVO>(enterpriseId, [&]
+	return respondToLookup<GoodsPageJsonVO>(payload, OrderLookupService::Scope::FormOptions,
+		[&](std::uint64_t enterpriseId)
 	{
 		auto query = GoodsLookupQuery::createShared();
 		readPagination(params, *query.get());
@@ -161,9 +216,10 @@ std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::
 }
 
 std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::execQueryOrders(
-	std::int64_t enterpriseId, const QueryParams& params)
+	const PayloadDTO& payload, const QueryParams& params)
 {
-	return respondToLookup<OrdersPageJsonVO>(enterpriseId, [&]
+	return respondToLookup<OrdersPageJsonVO>(payload, OrderLookupService::Scope::OrderList,
+		[&](std::uint64_t enterpriseId)
 	{
 		auto query = OrderListQuery::createShared();
 		readPagination(params, *query.get());

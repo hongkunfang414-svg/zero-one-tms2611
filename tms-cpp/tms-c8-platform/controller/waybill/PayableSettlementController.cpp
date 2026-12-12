@@ -1,4 +1,4 @@
-/*
+﻿/*
  Copyright Zero One Star. All rights reserved.
 
  @Author: qibai
@@ -68,10 +68,10 @@ PayableSettlementJsonVO::Wrapper PayableSettlementController::execPayableSettlem
 		failReason = e.what();
 	}
 	// Report the operation to the system log service
-	SystemLogService().addOperateLog(payload, "付款单", "应付结算", "/app/platform/waybill/payable-settlement", "POST", std::string(), succeeded, failReason);
+	SystemLogService().addOperateLog(payload, u8"付款单", u8"应付结算", "/app/platform/waybill/payable-settlement", "POST", std::string(), succeeded, failReason);
 	if (succeeded)
 	{
-		SystemLogService().addDataTracerLog(payload, 8, dto->waybillId.getValue(0), 1, "应付结算");
+		SystemLogService().addDataTracerLog(payload, 8, dto->waybillId.getValue(0), 1, u8"应付结算");
 	}
 	return jvo;
 }
