@@ -1,4 +1,18 @@
-# 🚀`zero-one-tms` 
+# 🚀`zero-one-tms`
+
+## C8 公开版
+
+本仓库保留零壹 TMS 团队项目的 C++ 服务、数据库脚本和业务设计资料。项目沿用 [Apache License 2.0](LICENSE)，第三方组件保留各自的许可声明。原作者姓名和提交关系已保留，个人提交邮箱已做隐私处理。含敏感配置的教学附件未随代码发布。
+
+个人实现位于 [订单查询控制器](tms-cpp/tms-c8-platform/controller/order/OrderLookupController.h)、[业务层](tms-cpp/tms-c8-platform/service/order/OrderLookupService.cpp) 和 [数据访问层](tms-cpp/tms-c8-platform/dao/order/OrderLookupDAO.cpp)。四个 GET 接口提供业务类型、柜型、货物和订单列表查询。JavaScript 客户端可使用 `businessTypeIdText`、`cabinetIdText`、`goodsIdText`、`orderIdText` 保留大整数精度。
+
+### 本地运行前
+
+- 按 [C++ 构建说明](tms-cpp/README.md) 配置依赖和本地数据源。请使用自己的数据库凭证和测试环境的 JWT 验签公钥。
+- 使用 Docker Compose 时设置 `NACOS_ADDR`、`NACOS_PASSWORD` 和 `SERVICE_IP`。两个服务的 J2 日志目标默认指向本机，联调时按需修改对应的 `controller/OtherComponent.hpp`。
+- [初始化脚本](documents/02、项目需求/数据库/zo_tms_init_rbac.sql) 中的示例账号没有可用的默认密码。需要登录时，请通过自己的认证服务设置测试密码。
+
+下文为原团队对完整系统的介绍。本分支提供 `tms-cpp` 与 `documents` 两个目录。
 
 TMS相关概念参考：
 
