@@ -251,6 +251,7 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::uint64_t enterpriseId,
 		dto->orderNo = "TDD202610220009";
 		dto->shipperShortName = ZH_WORDS_GETTER("order.list-example.shipperName");
 		dto->dispatcherName = ZH_WORDS_GETTER("order.list-example.dispatcherName");
+		dto->scheduleFlag = 1;
 		dto->status = 30;
 		dto->statusName = ZH_WORDS_GETTER("order.list-example.statusName");
 		dto->loadTime = "2026-10-22 11:44:00";
@@ -273,6 +274,7 @@ OrderPageDTO::Wrapper OrderLookupService::listOrders(std::uint64_t enterpriseId,
 			dto->orderIdText = std::to_string(dto->orderId.getValue(0));
 			dto->shipperShortName = row.shipperShortName;
 			dto->dispatcherName = row.dispatcherName;
+			dto->scheduleFlag = row.order.getScheduleFlag();
 			dto->statusName = statusName(row.order.getStatus(), names);
 			if (const auto loadTime = row.order.getLoadTimePtr())
 			{

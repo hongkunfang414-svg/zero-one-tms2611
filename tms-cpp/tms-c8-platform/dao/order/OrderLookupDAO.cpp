@@ -265,11 +265,12 @@ OrderLookupPage<OrderListRow> OrderLookupDAO::listOrders(std::uint64_t enterpris
 		}
 		item.shipperShortName = row.getString(6).asStdString();
 		item.dispatcherName = row.getString(7).asStdString();
+		item.order.setScheduleFlag(row.getInt(8));
 		return item;
 	});
 	const auto rowQuery =
 		"SELECT o.order_id, o.order_no, o.status, o.load_time, o.unload_time, "
-		"COALESCE(s.short_name, ''), COALESCE(e.actual_name, '')" + from +
+		"COALESCE(s.short_name, ''), COALESCE(e.actual_name, ''), o.schedule_flag" + from +
 		" LEFT JOIN t_employee e ON e.employee_id = o.schedule_id AND e.enterprise_id = o.enterprise_id" +
 		conditions + " ORDER BY o.create_time DESC, o.order_id DESC";
 	return selectPage(connection(), "SELECT COUNT(*)" + from + conditions, rowQuery,

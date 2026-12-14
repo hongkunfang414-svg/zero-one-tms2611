@@ -85,6 +85,21 @@ std::string readText(const QueryParams& params, const char* name)
 	return text;
 }
 
+// Older mobile clients send keywords/status. Reject contradictory filters instead of broadening a query.
+std::string readOrderFilter(const QueryParams& params, const char* name, const char* alias)
+{
+	if (!params.get(alias))
+	{
+		return readText(params, name);
+	}
+	const auto legacy = readText(params, alias);
+	if (params.get(name) && readText(params, name) != legacy)
+	{
+		throw std::invalid_argument(name);
+	}
+	return legacy;
+}
+
 void readPageValue(const QueryParams& params, const char* name, oatpp::UInt64& value)
 {
 	if (!params.get(name))
@@ -223,9 +238,9 @@ std::shared_ptr<OrderLookupController::OutgoingResponse> OrderLookupController::
 	{
 		auto query = OrderListQuery::createShared();
 		readPagination(params, *query.get());
-		query->orderKeyword = readText(params, "orderKeyword");
+		query->orderKeyword = readOrderFilter(params, "orderKeyword", "keywords");
 		query->transportTypes = readText(params, "transportTypes");
-		query->statuses = readText(params, "statuses");
+		query->statuses = readOrderFilter(params, "statuses", "status");
 		query->createdDate = readText(params, "createdDate");
 		return OrderLookupService().listOrders(enterpriseId, query);
 	});

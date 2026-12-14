@@ -54,7 +54,7 @@ public:
         API_M_GET,
         "/app/common/mine/query-privacy-policy",
         getPrivacyPolicy,
-        execGetAgreement("privacy"));
+        execGetAgreement("privacy_agreement"));
 
 private:
     AgreementJsonVO::Wrapper execGetAgreement(const std::string& type);

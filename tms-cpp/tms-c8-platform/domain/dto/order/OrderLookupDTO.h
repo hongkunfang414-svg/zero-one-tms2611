@@ -89,6 +89,8 @@ class OrderSummaryDTO : public oatpp::DTO
 	API_DTO_FIELD_REQUIRE(String, shipperShortName, ZH_WORDS_GETTER("order.list-field.shipperShortName"), true);
 	// Dispatcher name
 	API_DTO_FIELD_REQUIRE(String, dispatcherName, ZH_WORDS_GETTER("order.list-field.dispatcherName"), true);
+	// Driver assignment is separate from the name of the dispatcher.
+	API_DTO_FIELD_REQUIRE(Int32, scheduleFlag, ZH_WORDS_GETTER("order.field.scheduleFlag"), true);
 	// Order status code
 	API_DTO_FIELD_REQUIRE(Int32, status, ZH_WORDS_GETTER("order.list-field.status"), true);
 	// Order status name displayed on the order card

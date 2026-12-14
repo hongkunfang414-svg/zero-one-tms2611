@@ -109,6 +109,7 @@ void SystemLogService::addOperateLog(const PayloadDTO& payload, const std::strin
 		API_CLIENT_CREATE(client, mapper, SystemLogApiClient, J2_LOG_EXECUTOR);
 		const auto response = client->addOperateLog(token, body);
 		const auto httpStatus = response->getStatusCode();
+
 		if (httpStatus < 200 || httpStatus >= 300)
 		{
 			auto errorBody = response->readBodyToString();
